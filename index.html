@@ -1131,8 +1131,10 @@ function parseAgeLabel(t){
   return null;
 }
 function parseEventTitle(t){
-  const dm=t.match(/\b(\d{2,4})\s*(?:yards?|yds?|y|meters?|metres?|m|lc|sc|scy|lcm|scm)\b/i)||t.match(/\b(\d{2,4})\b(?=.*\b(free|back|breast|fly|butter|medley|im|i\.m\.)\b)/i);
-  const dist=dm?+dm[1]:null;
+  // the distance is the number right before the unit or the stroke ("10 & Under 50 Free" is a 50, not a 10)
+  const dm=t.match(/\b(\d{2,4})\s*(?:yards?|yds?|y|meters?|metres?|m|lc|sc|scy|lcm|scm)\b/i)||t.match(/\b(\d{2,4})\s*(?=free|back|breast|fly|butter|medley|im\b|i\.m\.|individual)/i);
+  let dist=dm?+dm[1]:null;
+  if(!dist){ const at=t.search(/free|back|breast|fly|butter|medley|\bim\b|i\.m\.|individual/i); const ns=at>0?[...t.slice(0,at).matchAll(/\b(\d{2,4})\b/g)].map(x=>+x[1]).filter(n=>[25,50,100,200,400,500,800,1000,1500,1650].includes(n)):[]; if(ns.length) dist=ns[ns.length-1]; }
   const relay=/relay/i.test(t);
   let stroke=null;
   if(relay) stroke=/medley/i.test(t)?'MED-R':'FR-R';
@@ -1251,6 +1253,8 @@ function parseSheet(lines,roster,opts){
       const last=toks.length?toks[toks.length-1]:null;
       const seedText=last?(last[1]||last[2]):'NT';
       const seed=parseTime(seedText);
+      const suf=last&&last[1]?(String(last[0]).trim().match(/[0-9]([A-Za-z])$/)||[])[1]:null;   // "35.20L" is a long course seed
+      const seedSuf=!suf||!!SEED_COURSE[suf.toUpperCase()], seedCourse=suf?SEED_COURSE[suf.toUpperCase()]||'':'';
       const nameEnd=last?rest.indexOf(last[0].trim()):rest.length;
       const body=rest.slice(0,nameEnd>0?nameEnd:rest.length);
       if(heat){ heat.n++; if(seed!=null) heat.slowest=Math.max(heat.slowest||0,seed); }
@@ -1271,7 +1275,7 @@ function parseSheet(lines,roster,opts){
         const sw=who.sort((a,b)=>(b.last+b.first).length-(a.last+a.first).length)[0];
         const am=body.match(/\s[MWFB]?(\d{1,2})\s+(?=[A-Za-z]|$)/)||body.match(/\s[MWFB]?(\d{1,2})\s*$/);
         const age=am?+am[1]:null;
-        addEntry({id:ev.num+'-'+(heat?heat.heat:'p'+psychRow)+'-'+lane+'-'+sw.id,ev:ev.idx,hk:heat?heat.k:null,psychRow,lane:heat?lane:null,swimmers:[sw.id],relay:false,seed,seedText,age});
+        addEntry({id:ev.num+'-'+(heat?heat.heat:'p'+psychRow)+'-'+lane+'-'+sw.id,ev:ev.idx,hk:heat?heat.k:null,psychRow,lane:heat?lane:null,swimmers:[sw.id],relay:false,seed,seedText,seedSuf,seedCourse,age});
       }
     }
   }
@@ -1348,6 +1352,136 @@ function parseStdLine(line){
   let gender=''; if(/^(g|f|w)/i.test(g)) gender='F'; else if(/^(b|m)/i.test(g)) gender='M';
   return {name,gender,ageMin:ag.min,ageMax:ag.max,ageLabel:ag.label,dist:info.dist,stroke:info.stroke,course:info.course||'SCY',time};
 }
+/* ======================= the * (new record) =======================
+   Every * in Deckside comes from starIndex0() below. It is worked out fresh from the saved swims each
+   time (never from a stored flag), so it is right again after every save, edit, delete and sync.
+   A swim gets a * only when all of these are true:
+   - it is a real final time: not a DQ, no-show, blank or zero time, not a split, not from a test or
+     canceled day, and not faster than world record pace (a mistap);
+   - it is a new best for that swimmer in that exact event (distance + stroke + course): strictly faster,
+     in whole hundredths, than every earlier valid time they have in it, practice or meet, including the
+     heat sheet seed in the same course. No earlier time means no *. A tie is not a new best;
+   - it is a new White Group record: strictly faster than the record standing when it was swum
+     (an open record has nothing to beat yet, so no *);
+   - the app can tie the time to exactly one swimmer and one event.
+   If any of that can't be known for sure, there is no *. */
+const FAST_PACE={FR:0.34,BK:0.38,BR:0.43,FL:0.37,IM:0.42};   // seconds per yard, just under world record pace
+const SEED_COURSE={Y:'SCY',S:'SCM',L:'LCM'};                   // Hy-Tek marks a seed from another course with a letter
+/* a time in whole hundredths: "1:00.01" is 6001, 59.99 is 5999 */
+function hund(t){ if(t==null||t==='') return null; const x=typeof t==='number'?t:parseTime(String(t)); return x==null||!isFinite(x)?null:Math.round(x*100); }
+/* can this be a real, complete swim of the event? (blank, zero, faster than world record pace or a clock left running: no) */
+function realTime(h,dist,stroke,course){ const p=FAST_PACE[stroke]; if(!(h>0)||!(dist>0)||!p) return false; const yd=course==='SCY'?dist:dist*1.0936; return h>=Math.floor(p*yd*100)&&h<=Math.ceil(4*yd*100); }
+/* the stable key for an event: distance + stroke + course, like "100 BK|SCY" (never the title or a list position) */
+function evKeyOf(ev,course){ return ev.dist+' '+ev.stroke+'|'+(course||'SCY'); }
+/* Walk one list of times oldest first and check each swim against everything before it.
+   Times with the same moment (one heat, or a meet day with no clock time) can't be put in order,
+   so they can only stop each other's *, never earn one. Times with no usable moment stop every *. */
+function sweep(list,start,cb){
+  const wild=[], L=[]; for(const x of list) (Number.isNaN(x.at)?wild:L).push(x);
+  let wildMin=Infinity; for(const x of wild){ if(x.h<wildMin) wildMin=x.h; if(x.row) cb(x.row,false); }
+  L.sort((a,b)=>a.at===b.at?0:a.at<b.at?-1:1);
+  let min=start?start.h:Infinity, en=!!(start&&start.en);
+  for(let i=0;i<L.length;){ let j=i; while(j<L.length&&L[j].at===L[i].at) j++;
+    let m1=Infinity, m2=Infinity, c=-1; for(let k=i;k<j;k++){ const h=L[k].h; if(h<m1){ m2=m1; m1=h; c=k; } else if(h<m2) m2=h; }
+    for(let k=i;k<j;k++){ const x=L[k]; if(!x.row) continue; cb(x.row,en&&x.h<Math.min(min,k===c?m2:m1,wildMin)); }
+    for(let k=i;k<j;k++){ if(L[k].h<min) min=L[k].h; if(L[k].en) en=true; }
+    i=j; }
+}
+/* D = {meets, roster, records, demo}. Returns the swims that get a * ("meetId|entryId"), plus the swims
+   whose time can't be tied to one event (unsure) so nothing else trusts them either. */
+function starIndex0(D){
+  const stars=new Set(), unsure=new Set(), best=new Set(), rec=new Set();
+  if(!D||D.demo) return {stars,unsure,best,rec};
+  const ros={}; for(const s of D.roster||[]) if(s&&s.id) ros[s.id]=s;
+  const pb={}, slots={}; const add=(o,k,x)=>{ (o[k]=o[k]||[]).push(x); };
+  for(const mid in (D.meets||{})){ const m=D.meets[mid]; if(!m||m.canceled||m.test) continue;   // canceled and test days count for nothing
+    const evs=m.events||[], heats=m.heats||[], ents=m.entries||[], swims=m.swims||{};
+    const evK=evs.map(ev=>ev&&ev.dist&&ev.stroke?evKeyOf(ev,ev.course||m.course||'SCY'):'?');
+    // copies of a day merged before v100 could leave two events sharing one swim id or one heat
+    const idK={}, idBad={}, hkK={}, hkBad={}, hTest={}, hGrp={};
+    for(const e of ents){ if(!e) continue; const k=evK[e.ev]||'?', p=idK[e.id]; if(p===undefined) idK[e.id]=k; else if(p!==k) idBad[e.id]=1; }
+    for(const hh of heats){ if(!hh) continue; const k=evK[hh.ev]||'?', p=hkK[hh.k]; if(p===undefined) hkK[hh.k]=k; else if(p!==k) hkBad[hh.k]=1; if(hh.test) hTest[hh.k]=1; if(hh.grp) hGrp[hh.k]=hh.grp; }
+    const day0=dateAt(m.date,'0:00'), noon=dateAt(m.date,'12:00'), seen=new Set();
+    for(const e of ents){
+      if(!e||e.relay||!e.swimmers||!e.swimmers.length||seen.has(e.id)||hTest[e.hk]) continue; seen.add(e.id);
+      const ev=evs[e.ev]; if(!ev||ev.relay||!FAST_PACE[ev.stroke]||!(ev.dist>0)) continue;
+      const course=ev.course||m.course||'SCY', key=evK[e.ev], sid=e.swimmers[0], id=m.id+'|'+e.id;
+      const sure=!idBad[e.id]&&(ev.idx==null||ev.idx===e.ev)&&(hkK[e.hk]===undefined||(!hkBad[e.hk]&&hkK[e.hk]===key));
+      if(!sure) unsure.add(id);
+      // the heat sheet seed is a time they had before this meet. One from another course never counts;
+      // one whose course wasn't recorded (heat sheets loaded before v100) can stop a * but can't earn one
+      if(e.seed!=null){ const h=hund(e.seed), sc=e.seedSuf?(e.seedCourse||course):null;
+        if(realTime(h,ev.dist,ev.stroke,course)&&(sc==null||sc===course)) add(pb,sid+'|'+key,{h,at:day0-1,en:sure&&sc===course}); }
+      const sw=swims[e.id]; if(!sw||sw.dq) continue;   // DQ, no-show or nothing saved
+      const off=hund(sw.official), fin=off!=null?off:hund(sw.time);   // the official time replaces the watch; splits never count
+      if(!realTime(fin,ev.dist,ev.stroke,course)) continue;
+      const at=+(sw.at||noon), no=sw.rec==='no';
+      const row={id,sid,key,h:fin,at};
+      add(pb,sid+'|'+key,{h:fin,at,en:sure&&!no,row});
+      const sm=ros[sid], grp=hGrp[e.hk]||(sm&&sm.group), rt=m.practice?fin:off;   // at a meet only the official time can be a record
+      if(course==='SCY'&&rt!=null&&!no&&sm&&sm.gender&&grp) add(slots,(m.practice?'practice':'meet')+'|'+grp+sm.gender+'|'+ev.dist+' '+ev.stroke,{h:rt,at,en:sure,row});
+    }
+  }
+  // best times typed or pasted in Settings have no date: they can stop a * but never earn one
+  for(const s of D.roster||[]) for(const k in ((s&&s.times)||{})){ const x=k.match(/^(\d+) (\w+)\|(\w+)$/), h=x&&hund(s.times[k]); if(x&&realTime(h,+x[1],x[2],x[3])) add(pb,s.id+'|'+k,{h,at:-Infinity,en:false}); }
+  // the record list; a record you set by hand only falls to a swim after you set it
+  const base={}, pin={};
+  for(const r of D.records||[]){ if(!r||!r.name) continue; const h=hund(r.time); if(!(h>0)) continue; const sk=(r.kind||'meet')+'|'+r.grp+r.g+'|'+r.ev;
+    if(r.pin){ if(!pin[sk]||(r.at||0)>(pin[sk].at||0)) pin[sk]={h,at:r.at||0}; } else if(base[sk]==null||h<base[sk]) base[sk]=h; }
+  for(const k in pb) sweep(pb[k],null,(row,ok)=>{ if(ok) best.add(row.id); });
+  for(const sk in slots){ const P=pin[sk]; const L=P?slots[sk].filter(x=>x.at>P.at):slots[sk];
+    sweep(L,P?{h:P.h,en:true}:base[sk]!=null?{h:base[sk],en:true}:null,(row,ok)=>{ if(ok) rec.add(row.id); }); }
+  for(const id of rec) if(best.has(id)&&!unsure.has(id)) stars.add(id);
+  return {stars,unsure,best,rec};
+}
+/* Swims worth a second look, for Settings > Check saved swims. Read only: nothing is changed here. */
+function swimChecks0(D,idx){
+  const out=[]; if(!D||D.demo) return out; idx=idx||starIndex0(D);
+  const all={};   // swimmer|event -> every valid time, to spot one far faster than the rest
+  for(const mid in (D.meets||{})){ const m=D.meets[mid]; if(!m||m.canceled||m.test) continue; const evs=m.events||[];
+    for(const e of m.entries||[]){ if(!e||e.relay||!e.swimmers||!e.swimmers.length) continue; const ev=evs[e.ev], sw=(m.swims||{})[e.id]; if(!ev||!FAST_PACE[ev.stroke]||!sw||sw.dq) continue;
+      const course=ev.course||m.course||'SCY', h=hund(sw.official!=null?sw.official:sw.time); if(h==null) continue;
+      const x={mid:m.id,eid:e.id,sid:e.swimmers[0],ev,course,h,date:m.date||'',name:m.name||'',why:[]};
+      if(idx.unsure.has(m.id+'|'+e.id)) x.why.push('This saved time is shared with another event, or its heat is a different event');
+      if(!realTime(h,ev.dist,ev.stroke,course)) x.why.push(h<Math.floor(FAST_PACE[ev.stroke]*(course==='SCY'?ev.dist:ev.dist*1.0936)*100)?'Faster than world record pace for a '+ev.dist:'Too slow for a full '+ev.dist+' (clock left running?)');
+      else (all[x.sid+'|'+evKeyOf(ev,course)]=all[x.sid+'|'+evKeyOf(ev,course)]||[]).push(x);
+      if(x.why.length) out.push(x); } }
+  for(const k in all){ const L=all[k]; if(L.length<2) continue; for(const x of L){ const others=L.filter(y=>y!==x).map(y=>y.h); const next=Math.min(...others);
+    if(x.h<next*0.85){ x.why.push('More than 15% faster than any other time they have in this event'); if(!out.includes(x)) out.push(x); } } }
+  return out.sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+}
+/* a heat key no other phone can make: two phones building the same practice day used to make the same keys
+   for different events ("0-1" was whatever event each phone added first), and syncing mixed their times */
+function newHeatKey(ev,n,taken){ const r=()=>(Math.random().toString(36)+'00000').slice(2,6); let k; do{ k=ev.dist+ev.stroke+'-'+n+'-'+Date.now().toString(36).slice(-4)+r()+r(); }while(taken&&taken(k)); return k; }
+/* Before two copies of a meet are combined: line the other copy's heats and swims up with this copy's.
+   The same heat or swim is matched by its key AND its event, so a key that means a different event in the
+   other copy is renamed (the same way on every phone) instead of being mixed into this one. */
+function alignKeys(a,b){
+  b=JSON.parse(JSON.stringify(b)); if(!a||!a.heats||!b.heats) return b;
+  const sigOf=(m,i)=>{ const ev=(m.events||[])[i]; return ev?[ev.dist,ev.stroke,ev.course||'',ev.relay?1:0,m.practice?'':ev.num,m.practice?'':ev.title].join('|'):'?'; };
+  const base=k=>String(k).split('@')[0];
+  const code=s=>{ let h=2166136261; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return (h>>>0).toString(36); };
+  const ren=(list,keyF,aList,aKeyF)=>{ const map={}, used=new Set(), same=new Map(), keys=new Set();
+    for(const y of aList){ const k=aKeyF(y); keys.add(k); const id=base(k)+'#'+sigOf(a,y.ev); if(!same.has(id)) same.set(id,k); }
+    for(const x of list){ const k=keyF(x), s=sigOf(b,x.ev), hit=same.get(base(k)+'#'+s);
+      let to=hit!=null?hit:keys.has(k)?base(k)+'@'+code(s):k;
+      if(hit==null&&used.has(to)) to=base(k)+'@'+code(s+'|'+k); used.add(to); if(to!==k) map[k]=to; }
+    return map; };
+  const hm=ren(b.heats,x=>x.k,a.heats,y=>y.k);
+  const em=ren(b.entries||[],x=>x.id,a.entries||[],y=>y.id);
+  if(!Object.keys(hm).length&&!Object.keys(em).length) return b;
+  const H=k=>hm[k]||k, E=id=>em[id]||id;
+  for(const hh of b.heats) hh.k=H(hh.k);
+  for(const e of b.entries||[]){ e.id=E(e.id); e.hk=H(e.hk); }
+  const mv=(o,f)=>{ if(!o) return o; const n={}; for(const k in o) n[f(k)]=o[k]; return n; };
+  b.swims=mv(b.swims,E);
+  const T={}; for(const k in (b.timers||{})){ const t=b.timers[k]; if(t){ t.hk=H(t.hk||k); t.laps=mv(t.laps,E); t.fin=mv(t.fin,E); if(t.log) t.log=t.log.map(E); } T[H(k)]=t; } b.timers=T;
+  b.gone=mv(b.gone,g=>{ const i=g.indexOf(':'), p=g.slice(0,i), id=g.slice(i+1); return p+':'+(p==='h'||p==='t'?H(id):p==='e'||p==='s'?E(id):id); });
+  b.ed=mv(b.ed,g=>{ const p=g.split(':'); if(p[0]==='h') p[1]=H(p[1]); else if(p[0]==='e'||p[0]==='s') p[1]=E(p[1]); return p.join(':'); });
+  if(b.plan&&b.plan.keys) b.plan.keys=b.plan.keys.map(H);
+  if(b.now&&b.now.k) b.now.k=H(b.now.k);
+  return b;
+}
 </script>
 
 <script>
@@ -1366,7 +1500,7 @@ const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMo
 
 function blank(){ return {v:1,records:[],attendance:{},roster:[],standards:[],meets:{},meetOrder:[],active:null,tags:TAGS_DEFAULT.slice(),coreAt:0,deleted:[],demo:false}; }
 let S=null, localOK=true;
-const APP_V='98';   // keep in step with sw.js CACHE
+const APP_V='100';   // keep in step with sw.js CACHE
 const UI={secOpen:{},tab:'meet',sheet:null,hideDone:true,draft:null,armed:null};
 UI.quickStop=true;
 try{ UI.kiosk=localStorage.getItem(LS+'.kiosk')==='1'; }catch(e){}
@@ -1436,7 +1570,7 @@ function loadLocal(){
   try{ const r=localStorage.getItem(DK); if(r){ S=Object.assign(blank(),JSON.parse(r)); return true; } }catch(e){ localOK=false; }
   return false;
 }
-function writeLocal(){ for(const id in (S&&S.meets)||{}) if(!stampCache[id]) baselineMeet(S.meets[id]); try{ const j=JSON.stringify(S); localStorage.setItem(DK,j); localOK=localStorage.getItem(DK)===j; }catch(e){ localOK=false; } }
+function writeLocal(){ starsStale(); for(const id in (S&&S.meets)||{}) if(!stampCache[id]) baselineMeet(S.meets[id]); try{ const j=JSON.stringify(S); localStorage.setItem(DK,j); localOK=localStorage.getItem(DK)===j; }catch(e){ localOK=false; } }
 /* ---------- merge helpers: nothing either device changed gets dropped ---------- */
 const J=x=>JSON.stringify(x===undefined?null:x);
 const isObj=x=>x&&typeof x==='object'&&!Array.isArray(x);
@@ -1464,7 +1598,7 @@ function mergeCore(L,R,B){ const out={}; const newerR=(R.coreAt||0)>(L.coreAt||0
     if(k==='attendance'){ const o={}, bb=b(k); for(const d of new Set([...Object.keys(l||{}),...Object.keys(r||{})])){ const v=m3((l||{})[d],(r||{})[d],B?((bb||{})[d]||[]):undefined); if(v!==undefined) o[d]=v; } out[k]=o; continue; }
     out[k]=m3(l,r,b(k)); }
   return out; }
-function applyCore(mg){ for(const k of CORE_SYNC){ const v=mg[k]; if(k==='roster'||k==='standards'||k==='records'||k==='deleted'||k==='meetOrder') S[k]=clone(v||[]); else if(k==='attendance') S[k]=clone(v||{}); else if(k==='tags') S[k]=clone(v||TAGS_DEFAULT); else if(k==='curGrp') S[k]=v||''; else if(k==='testMode') S[k]=!!v; else if(k==='draft') S[k]=clone(v||null); else S[k]=v; } }
+function applyCore(mg){ starsStale(); for(const k of CORE_SYNC){ const v=mg[k]; if(k==='roster'||k==='standards'||k==='records'||k==='deleted'||k==='meetOrder') S[k]=clone(v||[]); else if(k==='attendance') S[k]=clone(v||{}); else if(k==='tags') S[k]=clone(v||TAGS_DEFAULT); else if(k==='curGrp') S[k]=v||''; else if(k==='testMode') S[k]=!!v; else if(k==='draft') S[k]=clone(v||null); else S[k]=v; } }
 /* merge a remote core doc into this device. Returns true if this device has something the server doesn't. */
 function takeCore(rc){ const L=localCore(); const mg=mergeCore(L,rc,coreBase()); const before=J(L); applyCore(mg);
   S.coreAt=Math.max(S.coreAt||0,rc.coreAt||0); setCoreBase(rc);
@@ -1481,9 +1615,17 @@ function baselineMeet(m){ if(m&&m.id) stampCache[m.id]=meetFieldSigs(m); }
 function stampMeet(m){ if(!m||!m.id) return; const prev=stampCache[m.id], cur=meetFieldSigs(m);
   if(prev){ const now=Date.now(); m.ed=m.ed||{}; for(const k in cur) if(prev[k]!==cur[k]) m.ed[k]=now; for(const k in prev) if(!(k in cur)) m.ed[k]=now; }
   stampCache[m.id]=cur; }
-function setMeet(id,m){ S.meets[id]=m; baselineMeet(m); return m; }
+function setMeet(id,m){ starsStale(); S.meets[id]=m; baselineMeet(m); return m; }
+/* every * comes from the engine at the end of the core script, worked out from the saved swims again
+   after every change (save, edit, delete, or a copy arriving from another phone) */
+var STARS=null, STARS_FOR=null, DATA_V=0, STARS_V=-1, CHECKS=null, CHECKS_V=-1;
+function starsStale(){ DATA_V++; }
+const starData=()=>({meets:S.meets,roster:S.roster,records:S.records,demo:S.demo});
+function starIndex(){ if(!STARS||STARS_FOR!==S||STARS_V!==DATA_V){ STARS=starIndex0(starData()); STARS_FOR=S; STARS_V=DATA_V; } return STARS; }
+function swimChecks(){ if(!CHECKS||CHECKS_V!==DATA_V||STARS_FOR!==S){ const idx=starIndex(); CHECKS=swimChecks0(starData(),idx); CHECKS_V=DATA_V; } return CHECKS; }
+function isStar(m,e){ return !!(m&&e&&!e.relay&&starIndex().stars.has(m.id+'|'+e.id)); }
 function save(scope){
-  const now=Date.now();
+  starsStale(); const now=Date.now();
   if(scope&&scope!=='core'&&S.meets[scope]){ stampMeet(S.meets[scope]); S.meets[scope].updatedAt=now; sync.dirty.add('meet_'+scope); }
   S.coreAt=now; sync.dirty.add('core');
   writeLocal(); scheduleFlush(); paintSync(); if(sync.db&&subs.meetId!==S.active) watchMeet();
@@ -1582,6 +1724,7 @@ function meetSig(m){ const c={...m}; delete c.updatedAt; return JSON.stringify(c
 function mergeMeet(a,b){
   if(!a) return clone(b); if(!b) return clone(a);
   if((a.rev||0)!==(b.rev||0)) return clone((a.rev||0)>(b.rev||0)?a:b);   // heat sheet re-loaded: newest load wins
+  b=alignKeys(a,b);   // a heat or swim key that means a different event in the other copy gets its own name, never mixed in
   const newer=(a.updatedAt||0)>=(b.updatedAt||0)?a:b, O=newer===a?b:a; const M=clone(newer);
   const gone={...(O.gone||{})}; for(const k in (M.gone||{})) gone[k]=Math.max(gone[k]||0,M.gone[k]); if(Object.keys(gone).length) M.gone=gone;
   M.events=M.events||[]; M.heats=M.heats||[]; M.entries=M.entries||[]; M.swims=M.swims||{}; M.timers=M.timers||{};
@@ -1602,9 +1745,11 @@ function mergeMeet(a,b){
   for(const k in M.timers) if((gone['t:'+k]||0)>=(M.timers[k].t0||0)&&gone['t:'+k]) delete M.timers[k];
   /* two phones timing one heat: once every lane has a finish from either phone, the heat is done */
   for(const k in M.timers){ const T=M.timers[k]; if(!T||T.done||!T.t0) continue; const es=M.entries.filter(e=>e.hk===k); if(es.length&&es.every(e=>T.fin&&T.fin[e.id])){ T.done=true; T.doneAt=Math.max(...es.map(e=>{ const a=T.laps&&T.laps[e.id]; return T.t0+(a&&a.length?a[a.length-1]:0)+((e.offset||0)*1000); })); } }
+  const oIds=new Set((O.entries||[]).map(e=>e.id));
   for(const id in (O.swims||{})){ const OS=O.swims[id], MS=M.swims[id];
     if(!MS){ M.swims[id]=clone(OS); continue; }
-    if(OS.time!=null&&(MS.time==null||(OS.at||0)>(MS.at||0))){ Object.assign(MS,{time:OS.time,splits:clone(OS.splits),splitDist:OS.splitDist,at:OS.at}); if(OS.dq!=null) MS.dq=OS.dq; if(OS.official!=null) MS.official=OS.official; }
+    if(!oIds.has(id)) continue;   // a leftover time whose swim isn't in that copy can't be checked, so it never replaces one here
+    if(OS.time!=null&&(MS.time==null||(OS.at||0)>(MS.at||0))){ Object.assign(MS,{time:OS.time,splits:OS.splits?clone(OS.splits):undefined,splitDist:OS.splitDist,at:OS.at}); if(OS.dq!=null) MS.dq=OS.dq; if(OS.official!=null) MS.official=OS.official; }
     if((!MS.tags||!MS.tags.length)&&OS.tags&&OS.tags.length) MS.tags=clone(OS.tags); if(!MS.note&&OS.note) MS.note=OS.note; if(!MS.rec&&OS.rec&&MS.time===OS.time) MS.rec=OS.rec; }
   for(const id in M.swims){ const g=gone['s:'+id]; const sw=M.swims[id]; if(g&&sw.time!=null&&(sw.at||0)<=g){ delete sw.time; delete sw.splits; } }
   if(O.plan&&(!M.plan||(O.plan.at||0)>(M.plan.at||0))) M.plan=clone(O.plan);
@@ -2083,11 +2228,13 @@ function viewPractice(m){
 const IM_ORDER=['FL','BK','BR','FR'];
 const STROKE_SORT=['FL','BK','BR','FR','IM'];
 function boardData(m){
-  const evs=[...m.events].sort((a,b)=>a.course.localeCompare(b.course)||STROKE_SORT.indexOf(a.stroke)-STROKE_SORT.indexOf(b.stroke)||a.dist-b.dist);
+  const evs=[...m.events].sort((a,b)=>(a.course||m.course||'').localeCompare(b.course||m.course||'')||STROKE_SORT.indexOf(a.stroke)-STROKE_SORT.indexOf(b.stroke)||a.dist-b.dist);
   const ids=[...new Set(m.entries.map(e=>e.swimmers[0]))].sort((a,b)=>swName(a).localeCompare(swName(b)));
-  const cell={}; const rb=recordBoard(recKind(m));
+  const cell={};
   const tk=m.test?{}:testKeys(m);   // test sets stay off the board (unless the whole day is a test)
-  for(const e of m.entries){ if(tk[e.hk]) continue; const t=entryTime(m.swims&&m.swims[e.id]); if(t==null) continue; const k=e.swimmers[0]+'|'+e.ev; const c=cell[k]||(cell[k]={best:null,n:0}); c.n++; if(c.best==null||t<c.best) c.best=t; if(!e.relay&&isRecordSwim(m,e,rb)) c.rec=true; }
+  // each cell shows the swimmer's best time today; the * only shows when that very swim earned one
+  for(const e of m.entries){ if(tk[e.hk]) continue; const t=entryTime(m.swims&&m.swims[e.id]); const h=hund(t); if(h==null) continue; const k=e.swimmers[0]+'|'+e.ev; const c=cell[k]||(cell[k]={best:null,bh:null,n:0}); c.n++;
+    if(c.bh==null||h<c.bh){ c.bh=h; c.best=t; c.rec=false; } if(h===c.bh&&!e.relay&&isStar(m,e)) c.rec=true; }
   return {evs,ids,cell};
 }
 function boardTable(m,cols,compact,opts){ opts=opts||{};
@@ -2158,7 +2305,7 @@ function meetResultsTable(m,limit){
   const done=m.entries.filter(e=>{const sw=m.swims&&m.swims[e.id];return sw&&(entryTime(sw)!=null||sw.dq);}).sort((a,b)=>(m.swims[b.id].at||0)-(m.swims[a.id].at||0)).slice(0,limit||1e9);
   if(!done.length) return '';
   return `<table class="board"><thead><tr><th>Swimmer</th><th>Event</th><th class="r">Time</th><th class="r">vs seed</th><th></th></tr></thead><tbody>${done.map(e=>{const sw=m.swims[e.id], ev=m.events[e.ev], t=entryTime(sw);
-    return `<tr><td><b>${esc(e.relay?'Relay':shortName(e.swimmers[0]))}</b></td><td>${esc(ev.dist+' '+STROKE_NAME[ev.stroke])}</td><td class="r"><span class="bt">${sw.dq?'DQ':fmt(t)}${!sw.dq&&!e.relay&&isRecordSwim(m,e)?'<span class="recstar">*</span>':''}</span></td><td class="r">${!sw.dq&&e.seed!=null?`<span class="${dClass(t-e.seed)}">${fmtDiff(t-e.seed)}</span>`:''}</td><td>${sw.dq?'<span class="chip dq">DQ</span>':(!e.relay&&isPR(m,e,sw))?'<span class="chip pr">PR</span>':''}</td></tr>`;}).join('')}</tbody></table>`;
+    return `<tr><td><b>${esc(e.relay?'Relay':shortName(e.swimmers[0]))}</b></td><td>${esc(ev.dist+' '+STROKE_NAME[ev.stroke])}</td><td class="r"><span class="bt">${sw.dq?'DQ':fmt(t)}${!sw.dq&&isStar(m,e)?'<span class="recstar">*</span>':''}</span></td><td class="r">${!sw.dq&&e.seed!=null?`<span class="${dClass(t-e.seed)}">${fmtDiff(t-e.seed)}</span>`:''}</td><td>${sw.dq?'<span class="chip dq">DQ</span>':(!e.relay&&isPR(m,e,sw))?'<span class="chip pr">PR</span>':''}</td></tr>`;}).join('')}</tbody></table>`;
 }
 /* the kids' heat & lane board: every heat for one stroke, both swimmers in a lane shown big */
 function dispHeats(m,st,runK,nextK){
@@ -2222,13 +2369,13 @@ function viewDisplay(m){
     const rows=m.entries.filter(e=>e.hk===last.k).map(e=>{ const sw=m.swims&&m.swims[e.id]; const t=entryTime(sw); const pb=priorBest(e.swimmers[0],ev,ev.course,e.id,sw&&sw.at||Date.now(),true); return {e,t,dq:sw&&sw.dq,pb}; })
       .sort((a,b)=>(a.t??1e9)-(b.t??1e9));
     const running=T&&T.t0&&!T.done;
-    let place=0; const board=recordBoard(recKind(m));
+    let place=0;
     const latest=`<section class="latest"><div class="disp-head"><div><div class="eyebrow">${running?'Swimming now':'Latest'}</div><div class="disp-title">${esc(last.planHeat?heatLabel(m,last.k):ev.dist+' '+STROKE_NAME[ev.stroke])}</div></div>${running?`<div class="lt-clock" data-dclock="${T.t0}">${fmt((Date.now()-T.t0)/1000)}</div>`:(!T||!T.t0)?'<span class="chip blocks">Getting ready</span>':''}</div>
       ${rows.map(r=>{ const has=r.t!=null&&!r.dq; if(has) place++; const d=has&&r.pb?r.t-r.pb.time:null;
-        return `<div class="lt-row"><span class="lt-pl">${has?place:''}</span><span class="lt-nm">${esc(swName(r.e.swimmers[0]))}${has?cutBadge(r.e.swimmers[0],ev,r.t,r.pb&&r.pb.time):''}</span><span class="lt-t">${r.dq?'DQ':has?fmt(r.t):(running?'…':'—')}${has&&isRecordSwim(m,r.e,board)?'<span class="recstar">*</span>':''}</span><span class="lt-d ${dClass(d)}">${d!=null?fmtDiff(d):''}</span></div>`; }).join('')}
+        return `<div class="lt-row"><span class="lt-pl">${has?place:''}</span><span class="lt-nm">${esc(swName(r.e.swimmers[0]))}${has?cutBadge(r.e.swimmers[0],ev,r.t,r.pb&&r.pb.time):''}</span><span class="lt-t">${r.dq?'DQ':has?fmt(r.t):(running?'…':'—')}${has&&isStar(m,r.e)?'<span class="recstar">*</span>':''}</span><span class="lt-d ${dClass(d)}">${d!=null?fmtDiff(d):''}</span></div>`; }).join('')}
     </section>`;
     const t=(m.plan||m.heats.length>1)?boardTable(m,2,true):'';
-    const anyRec=m.entries.some(e=>!e.relay&&isRecordSwim(m,e,board));
+    const anyRec=m.entries.some(e=>isStar(m,e));
     return wrap(strip+`<div class="disp-body ${t?'split':''}">${latest}${t?`<section class="dboard tbl-wrap"><h2>Today's board</h2>${t}</section>`:''}</div>`+(anyRec?'<p class="reclegend"><span class="recstar">*</span> New White Group record</p>':''));
   }
   // meets: the heat being timed (or the last one timed), what's next for our swimmers, and the latest results
@@ -2239,16 +2386,17 @@ function viewDisplay(m){
   if(nk){ const hh=m.heats[idx[nk]], ev=m.events[hh.ev]; const ents=m.entries.filter(e=>e.hk===nk).sort((a,b)=>(a.lane||0)-(b.lane||0));
     strip=`<section class="upnext-strip"><span class="un-t">Up next · E${esc(ev.num)} H${hh.heat} · ${esc(ev.dist+' '+STROKE_NAME[ev.stroke])}</span>${ents.map(e=>`<span class="un-l"><b>L${e.lane??'?'}</b>${esc(e.relay?'Relay':shortName(e.swimmers[0]))}</span>`).join('')}</section>`; }
   let latest='';
-  if(last){ const ev=m.events[last.ev]; const T=m.timers&&m.timers[last.k]; const running=T&&T.t0&&!T.done; const board=recordBoard(recKind(m));
+  if(last){ const ev=m.events[last.ev]; const T=m.timers&&m.timers[last.k]; const running=T&&T.t0&&!T.done;
     const rows=m.entries.filter(e=>e.hk===last.k).map(e=>{ const sw=m.swims&&m.swims[e.id]; const t=entryTime(sw); const pb=e.relay?null:priorBest(e.swimmers[0],ev,entryCourse(m,ev),e.id,sw&&sw.at||Date.now(),false); const ref=pb?pb.time:e.seed; return {e,t,dq:sw&&sw.dq,ref}; }).sort((a,b)=>(a.t??1e9)-(b.t??1e9));
     let place=0;
     latest=`<section class="latest"><div class="disp-head"><div><div class="eyebrow">${running?'Swimming now':'Latest'}</div><div class="disp-title">${esc('E'+ev.num+' · H'+last.heat+' · '+ev.dist+' '+STROKE_NAME[ev.stroke])}</div></div>${running?`<div class="lt-clock" data-dclock="${T.t0}">${fmt((Date.now()-T.t0)/1000)}</div>`:''}</div>
       ${rows.map(r=>{ const has=r.t!=null&&!r.dq; if(has) place++; const d=has&&r.ref!=null?r.t-r.ref:null;
-        return `<div class="lt-row"><span class="lt-pl">${has?place:''}</span><span class="lt-nm">${esc(r.e.relay?'Relay':swName(r.e.swimmers[0]))}</span><span class="lt-t">${r.dq?'DQ':has?fmt(r.t):(running?'…':'—')}${has&&!r.e.relay&&isRecordSwim(m,r.e,board)?'<span class="recstar">*</span>':''}</span><span class="lt-d ${dClass(d)}">${d!=null?fmtDiff(d):''}</span></div>`; }).join('')}
+        return `<div class="lt-row"><span class="lt-pl">${has?place:''}</span><span class="lt-nm">${esc(r.e.relay?'Relay':swName(r.e.swimmers[0]))}</span><span class="lt-t">${r.dq?'DQ':has?fmt(r.t):(running?'…':'—')}${has&&isStar(m,r.e)?'<span class="recstar">*</span>':''}</span><span class="lt-d ${dClass(d)}">${d!=null?fmtDiff(d):''}</span></div>`; }).join('')}
     </section>`; }
   const t=meetResultsTable(m,14);
   if(!latest&&!t) return wrap(strip+wait);
-  return wrap(strip+`<div class="disp-body ${latest&&t?'split':''}">${latest}${t?`<section class="dboard tbl-wrap"><h2>Results</h2>${t}</section>`:''}</div>`);
+  const anyRec=m.entries.some(e=>isStar(m,e));
+  return wrap(strip+`<div class="disp-body ${latest&&t?'split':''}">${latest}${t?`<section class="dboard tbl-wrap"><h2>Results</h2>${t}</section>`:''}</div>`+(anyRec?'<p class="reclegend"><span class="recstar">*</span> New White Group record</p>':''));
 }
 /* shrink or grow the display text so everything fits on one screen */
 function fitDisplay(){
@@ -2583,7 +2731,7 @@ function startPlan(){
     const ev=practiceEvent(m,distFor(L,st),st,L.course); const R=Math.max(1,(L.reps||{})[st]||1);
     for(let rd=1;rd<=R;rd++) for(let hh=1;hh<=L.H;hh++){
       const rs=luRows(L,st).filter(r=>r.heat===hh);
-      const n=m.heats.filter(x=>x.ev===ev.idx).length+1; const k=ev.idx+'-'+n;
+      const n=m.heats.filter(x=>x.ev===ev.idx).length+1; const k=newHeatKey(ev,n,x=>m.heats.some(h=>h.k===x));
       m.heats.push({test:S.testMode?true:undefined,grp:S.curGrp||'',k,ev:ev.idx,heat:n,planHeat:hh,round:R>1?rd:undefined,rounds:R>1?R:undefined,of:null,startsAt:null,slowest:null,n:rs.length,at:null});
       rs.forEach(r=>m.entries.push({id:'p'+k+'-'+r.id,ev:ev.idx,hk:k,lane:r.lane,slot:r.slot,offset:r.slot?L.sendoff:0,swimmers:[r.id],relay:false,seed:null,seedText:'',age:(swimmer(r.id)||{}).age||null}));
       keys.push(k);
@@ -2612,7 +2760,7 @@ function quickGo(){
   m.timers=m.timers||{}; m.swims=m.swims||{};
   let ev=m.events.find(e=>e.dist===q.dist&&e.stroke===q.stroke&&e.course===q.course);
   if(!ev){ ev={idx:m.events.length,num:String(m.events.length+1),title:q.dist+' '+STROKE_NAME[q.stroke]+' '+q.course,dist:q.dist,stroke:q.stroke,relay:false,course:q.course,gender:'',ageLabel:'',ageMin:null,ageMax:null}; m.events.push(ev); }
-  const n=m.heats.filter(h=>h.ev===ev.idx).length+1; const k=ev.idx+'-'+n;
+  const n=m.heats.filter(h=>h.ev===ev.idx).length+1; const k=newHeatKey(ev,n,x=>m.heats.some(h=>h.k===x));
   m.heats.push({test:S.testMode?true:undefined,grp:S.curGrp||'',k,ev:ev.idx,heat:n,of:null,startsAt:null,slowest:null,n:q.ids.length,at:Date.now()});
   q.ids.forEach((sid,i)=>m.entries.push({id:'p'+k+'-'+sid,ev:ev.idx,hk:k,lane:i+1,swimmers:[sid],relay:false,seed:null,seedText:'',age:(swimmer(sid)||{}).age||null}));
   UI.splitPref=q.dist<=50?25:50;
@@ -3093,6 +3241,10 @@ function viewSetup(m){
       <textarea id="rec-text" rows="6" spellcheck="false" placeholder="Girls A, 50 Back, Emma R, 45.02"></textarea>
       <button class="btn primary" data-act="rec-import">Save records</button></div></details></div>`;
  x=h; } h+=fold('recs','Records',(S.records||[]).length+' records',x);
+  x='';{ const list=swimChecks(); UI.checkN=list.length;
+    let h=`<div class="stack"><p class="hint" style="margin:0">Times that look like they were saved under the wrong event, or can't be real. Nothing here is changed for you: tap one to open it, then fix or delete the time yourself. A time shared with another event, or faster than world record pace, never gets a *.</p>`;
+    h+=list.length?`<div class="list">${list.slice(0,80).map(x=>`<button class="srow" data-act="entry-in" data-meet="${esc(x.mid)}" data-v="${esc(x.eid)}"><span class="clock" style="font-size:14px">${esc((x.date||'').slice(5).replace('-','/'))}<small>${esc((x.name||'').slice(0,14))}</small></span><span class="who"><b>${esc(shortName(x.sid))} · ${x.ev.dist} ${esc(STROKE_NAME[x.ev.stroke]||x.ev.stroke)} ${esc(x.course)}</b><span>${esc(x.why.join(' · '))}</span></span><span class="res"><span class="t">${fmt(x.h/100)}</span></span></button>`).join('')}</div>`:'<p class="small muted" style="margin:0">Nothing looks off.</p>';
+    x=h+'</div>'; } h+=fold('check','Check saved swims',UI.checkN?UI.checkN+' to look at':'Nothing looks off',x);
   x='';{ let h='';   const B=meetBuckets(), cat=B[UI.storeCat]?UI.storeCat:'real', list=B[cat];
   const LAB={real:['Meets','🏁'],race:['Race days','🏊'],prac:['Practices','⏱']};
   h+=`<div class="stack store"><div class="store-tabs" role="tablist">${['real','race','prac'].map(k=>`<button role="tab" data-act="store-cat" data-v="${k}" aria-pressed="${cat===k}"><span class="st-n">${B[k].length}</span><span class="st-l">${LAB[k][0]}</span></button>`).join('')}</div>`;
@@ -3249,7 +3401,7 @@ function sheetTimer(m,hk){
   if(ents.length>1&&!mine) h+=`<div class="qs-bar"><button class="qs-toggle" data-act="qs-toggle" aria-pressed="${!!UI.quickStop}"><span class="sw"></span>Quick stop</button>${quick&&T&&T.t0&&(T.log||[]).length?`<button class="btn sm" data-act="qs-undo">Undo last tap</button>`:''}</div>`;
   if(quick){ h+=quickPad(m,ents,T,laps,pairs);
     if(T&&T.done){ const rs=ents.map(e=>({e,t:entryTime(m.swims&&m.swims[e.id])})).sort((a,b)=>(a.t??1e9)-(b.t??1e9));
-      h+=`<div class="list">${rs.map((r,i)=>`<button class="srow" data-act="entry" data-v="${esc(r.e.id)}"><span class="clock">${i+1}<small>L${r.e.lane}${r.e.offset?' · 2nd':''}</small></span><span class="who"><b>${esc(r.e.relay?'Relay':swName(r.e.swimmers[0]))}</b><span>Tap for notes</span></span><span class="res"><span class="t">${fmt(r.t)}</span>${isRecordSwim(m,r.e)?'<span class="recchip">RECORD</span>':pendingFor(m,r.e)?'<span class="recchip" style="opacity:.75">RECORD?</span>':''}${r.t!=null&&!r.e.relay?cutChip(r.e.swimmers[0],m.events[r.e.ev],entryCourse(m,m.events[r.e.ev]),r.t):''}${(pb=>pb&&r.t!=null?`<span class="small ${dClass(r.t-pb.time)}">${fmtDiff(r.t-pb.time)}</span>`:'')(m.practice?priorBest(r.e.swimmers[0],ev,entryCourse(m,ev),r.e.id,(m.swims[r.e.id]||{}).at,true):null)}</span></button>`).join('')}</div>`; }
+      h+=`<div class="list">${rs.map((r,i)=>`<button class="srow" data-act="entry" data-v="${esc(r.e.id)}"><span class="clock">${i+1}<small>L${r.e.lane}${r.e.offset?' · 2nd':''}</small></span><span class="who"><b>${esc(r.e.relay?'Relay':swName(r.e.swimmers[0]))}</b><span>Tap for notes</span></span><span class="res"><span class="t">${fmt(r.t)}</span>${isStar(m,r.e)?'<span class="recchip">RECORD</span>':pendingFor(m,r.e)?'<span class="recchip" style="opacity:.75">RECORD?</span>':''}${r.t!=null&&!r.e.relay?cutChip(r.e.swimmers[0],m.events[r.e.ev],entryCourse(m,m.events[r.e.ev]),r.t):''}${(pb=>pb&&r.t!=null?`<span class="small ${dClass(r.t-pb.time)}">${fmtDiff(r.t-pb.time)}</span>`:'')(m.practice?priorBest(r.e.swimmers[0],ev,entryCourse(m,ev),r.e.id,(m.swims[r.e.id]||{}).at,true):null)}</span></button>`).join('')}</div>`; }
     h+=timerFooter(m,hh,hk,T); return ['Timer',h]; }
   h+=`<div class="lanes ${pairs?'pairs':ents.length>=3?'multi':''} ${ents.length>=6?'dense':''}">`;
   const cells=[];
@@ -3279,7 +3431,7 @@ function sheetTimer(m,hk){
     if(T&&T.t0) h+=`<div class="row" style="justify-content:flex-end">${dqBtn}</div>`;
     if(lapTxt) h+=`<div class="laps">${lapTxt}</div>`;
     if(T&&T.t0) h+=`<div class="lane-ctl">${fin?`<button class="btn sm primary" data-act="entry" data-v="${esc(e.id)}">Notes &amp; cuts</button>`:(T.done?'<span class="small muted">No time</span>':`<button class="btn sm" data-act="tm-finish" data-v="${esc(e.id)}">Finish now</button>`)}<button class="btn sm ghost" data-act="tm-undo" data-v="${esc(e.id)}" ${n?'':'disabled'}>Undo split</button></div>`;
-    if(fin&&sw&&!e.relay&&isRecordSwim(m,e)) h+=`<div class="row"><span class="recchip">NEW RECORD ✓</span></div>`;
+    if(fin&&sw&&isStar(m,e)) h+=`<div class="row"><span class="recchip">NEW RECORD ✓</span></div>`;
     else if(fin&&sw&&!e.relay&&pendingFor(m,e)) h+=`<div class="row"><span class="recchip">POSSIBLE RECORD</span><button class="btn sm primary" data-act="rec-yes" data-v="${esc(m.id+'|'+e.id)}">Confirm</button><button class="btn sm" data-act="rec-no" data-v="${esc(m.id+'|'+e.id)}">Not a record</button></div>`;
     if(fin&&sw&&m.practice){ const pb=priorBest(e.swimmers[0],ev,entryCourse(m,ev),e.id,sw.at,true); const cc=cutChip(e.swimmers[0],ev,entryCourse(m,ev),entryTime(sw)); if(pb||cc) h+=`<div class="row">${pb?`<span class="chip ${dClass(entryTime(sw)-pb.time)||'later'}">${fmtDiff(entryTime(sw)-pb.time)} vs best</span>`:''}${cc}</div>`; }
     else if(fin&&sw){ const pr=!e.relay&&isPR(m,e,sw); const ev2=m.events[e.ev]; const st=e.relay?[]:standardsFor(myGender(m,e),myAge(m,e),ev2,entryCourse(m,ev2)); const c=cutsFor(entryTime(sw),st);
@@ -3545,9 +3697,10 @@ function applyResults(R,targetId,meta){
   m.events=m.events||[]; m.heats=m.heats||[]; m.entries=m.entries||[]; m.swims=m.swims||{};
   const course=m.course||'SCY'; const day=m.date||todayISO(); let n=0, added=0; const report=[];
   for(const r of R.results){
-    let ev=m.events.find(e=>String(e.num)===String(r.ev.num)&&e.dist===r.ev.dist&&e.stroke===r.ev.stroke)||m.events.find(e=>e.dist===r.ev.dist&&e.stroke===r.ev.stroke&&!e.relay&&m.entries.some(x=>x.ev===e.idx&&x.swimmers.includes(r.sw.id)));
-    if(!ev){ ev={idx:m.events.length,num:String(r.ev.num),title:r.ev.title,dist:r.ev.dist,stroke:r.ev.stroke,relay:false,course:r.ev.course||course,gender:r.ev.gender||'',ageLabel:r.ev.ageLabel||'',ageMin:r.ev.ageMin??null,ageMax:r.ev.ageMax??null}; m.events.push(ev); }
-    let e=m.entries.find(x=>x.ev===ev.idx&&x.swimmers.includes(r.sw.id));
+    const rc=r.ev.course||course;   // never put a yards time on a meters event (or the reverse)
+    let ev=m.events.find(e=>String(e.num)===String(r.ev.num)&&e.dist===r.ev.dist&&e.stroke===r.ev.stroke&&!e.relay&&entryCourse(m,e)===rc)||m.events.find(e=>e.dist===r.ev.dist&&e.stroke===r.ev.stroke&&!e.relay&&entryCourse(m,e)===rc&&m.entries.some(x=>x.ev===e.idx&&!x.relay&&x.swimmers.includes(r.sw.id)));
+    if(!ev){ ev={idx:m.events.length,num:String(r.ev.num),title:r.ev.title,dist:r.ev.dist,stroke:r.ev.stroke,relay:false,course:rc,gender:r.ev.gender||'',ageLabel:r.ev.ageLabel||'',ageMin:r.ev.ageMin??null,ageMax:r.ev.ageMax??null}; m.events.push(ev); }
+    let e=m.entries.find(x=>x.ev===ev.idx&&!x.relay&&x.swimmers.includes(r.sw.id));
     if(!e){ const hk='res-'+ev.idx; if(!m.heats.some(h=>h.k===hk)) m.heats.push({k:hk,ev:ev.idx,heat:1,of:1,fromResults:true}); e={id:'r'+ev.idx+'-'+r.sw.id,ev:ev.idx,hk,lane:null,swimmers:[r.sw.id],seed:null,manual:true}; m.entries.push(e); added++; }
     const evc=entryCourse(m,ev); const before=bestBefore(r.sw.id,ev,evc,day);
     const sw=m.swims[e.id]=m.swims[e.id]||{tags:[],note:''}; if(r.dq){ sw.dq=true; } else { sw.official=r.time; if(sw.time==null){ sw.time=r.time; } sw.at=sw.at||dateAt(day,'12:00'); delete sw.dq; }
@@ -3880,7 +4033,7 @@ document.addEventListener('click',async ev=>{
     case 'rec-undo': { const [mid,eid]=v.split('|'); if(!arm('unrec-'+eid)){ render(); break; } const mm=S.meets[mid]; const sw=mm&&mm.swims&&mm.swims[eid]; if(!sw) break; sw.rec='no'; save(mid); render(); toast('Removed. The old record is back.'); break; }
     case 'rec-yes': case 'rec-no': { const [mid,eid]=v.split('|'); const mm=S.meets[mid]; const sw=mm&&mm.swims&&mm.swims[eid]; if(!sw) break;
       sw.rec=act==='rec-yes'?'yes':'no'; save(mid); render(); if(UI.sheet) renderSheet();
-      if(act==='rec-yes'){ const e=mm.entries.find(x=>x.id===eid); const r=e&&isRecordSwim(mm,e); if(r){ celebrate(r,4000); try{ const sk=JSON.parse(localStorage.getItem(DK+'.recSeen')||'[]'); sk.push(mid+'|'+eid); localStorage.setItem(DK+'.recSeen',JSON.stringify(sk)); }catch(x){} } else toast('Saved'); }
+      if(act==='rec-yes'){ const e=mm.entries.find(x=>x.id===eid); const r=e&&isStar(mm,e)&&isRecordSwim(mm,e); if(r){ celebrate(r,4000); try{ const sk=JSON.parse(localStorage.getItem(DK+'.recSeen')||'[]'); sk.push(mid+'|'+eid); localStorage.setItem(DK+'.recSeen',JSON.stringify(sk)); }catch(x){} } else toast('Saved'); }
       else toast("OK, that one won't count as a record"); break; }
     case 'qs-fold': UI.qsOpen=v==='1'; if(UI.qsOpen){ UI.qsHidden=false; try{ localStorage.removeItem(DK+'.qsHide'); }catch(e){} } render(); break;
     case 'qs-hide': UI.qsHidden=true; UI.qsOpen=false; try{ localStorage.setItem(DK+'.qsHide','1'); }catch(e){} render(); break;
@@ -3953,7 +4106,7 @@ function fieldChange(t,quiet){
     if(f==='sw.note'){ sw.note=val; save(m.id); return; }
   }
   if(f==='rec'){
-    const d=t.dataset; S.records=S.records||[]; let r=S.records.find(x=>x.grp===d.grp&&x.g===d.g&&x.ev===d.ev);
+    const d=t.dataset; S.records=S.records||[]; let r=S.records.find(x=>x.grp===d.grp&&x.g===d.g&&x.ev===d.ev&&(x.kind||'meet')==='meet');
     if(!r){ r={grp:d.grp,g:d.g,ev:d.ev,name:'',time:null,date:null}; S.records.push(r); }
     const v=val.trim();
     if(d.part==='time'){ if(v){ const x=parseTime(v); if(x==null||x<5){ toast('Use a time like 41.17 or 1:27.50'); return; } r.time=x; t.value=fmt(x); } else r.time=null; }
@@ -4046,7 +4199,7 @@ function celebrate(r,ms){
   const close=()=>{ d.remove(); }; d.addEventListener('click',close); setTimeout(close,ms);
 }
 /* the board celebrates each newly confirmed record once */
-function recKeys(){ return [...Object.values(recordBoard('meet')),...Object.values(recordBoard('practice'))].filter(r=>!r.base&&r.mid).map(r=>({k:r.mid+'|'+r.eid,r})); }
+function recKeys(){ return [...Object.values(recordBoard('meet')),...Object.values(recordBoard('practice'))].filter(r=>!r.base&&r.mid&&starIndex().stars.has(r.mid+'|'+r.eid)).map(r=>({k:r.mid+'|'+r.eid,r})); }
 function checkNewRecords(){
   let seen=null; try{ seen=JSON.parse(localStorage.getItem(DK+'.recSeen')||'null'); }catch(e){}
   const now=recKeys(); const keys=now.map(x=>x.k);
@@ -4072,26 +4225,26 @@ function practiceGrpSegs(){ const g=S.curGrp||''; return `<span class="segs" rol
 /* every practice/meet swim that could count toward a White Group record */
 const recKind=m=>m&&m.practice?'practice':'meet';
 function recordSwims(kind){
-  const out=[];
-  for(const mid of allMeetIds()){ const m=S.meets[mid]; if(!m||S.demo) continue; if(kind&&recKind(m)!==kind) continue;
+  const out=[]; if(S.demo) return out; const unsure=starIndex().unsure;
+  for(const mid of allMeetIds()){ const m=S.meets[mid]; if(!m||m.canceled||m.test) continue; if(kind&&recKind(m)!==kind) continue;
     const hg={}; for(const hh of m.heats) if(hh.grp) hg[hh.k]=hh.grp; const tk=testKeys(m);
     // meets: only the official time counts, never the watch. Practices: the timed swim.
-    for(const e of m.entries){ if(e.relay||tk[e.hk]) continue; const sw=m.swims&&m.swims[e.id]; const t=!sw||sw.dq?null:m.practice?entryTime(sw):sw.official; if(t==null) continue;
-      const ev=m.events[e.ev]; if(entryCourse(m,ev)!=='SCY') continue; if(t<ev.dist*0.2) continue; // ignore impossible test taps
+    for(const e of m.entries){ if(e.relay||tk[e.hk]||unsure.has(m.id+'|'+e.id)) continue; const sw=m.swims&&m.swims[e.id]; const t=!sw||sw.dq?null:m.practice?entryTime(sw):sw.official; if(t==null) continue;
+      const ev=m.events[e.ev]; if(!ev||entryCourse(m,ev)!=='SCY') continue; const h=hund(t); if(!realTime(h,ev.dist,ev.stroke,'SCY')) continue; // mistaps faster than world record pace never count
       const sm=swimmer(e.swimmers[0]); const grp=hg[e.hk]||(sm&&sm.group); if(!sm||!grp||!sm.gender) continue;
-      const evk=ev.dist+' '+ev.stroke; out.push({k:grp+sm.gender+'|'+evk,grp,g:sm.gender,ev:evk,t,sm,m,e,sw,auto:!m.practice}); } }
-  return out;
+      const evk=ev.dist+' '+ev.stroke; out.push({k:grp+sm.gender+'|'+evk,grp,g:sm.gender,ev:evk,t:h/100,h,at:+(sw.at||dateAt(m.date,'12:00')),sm,m,e,sw,auto:!m.practice}); } }
+  return out.sort((a,b)=>a.at-b.at);   // oldest first, so a later tie never takes the record
 }
 /* records only change once the coach confirms them (swim.rec==='yes'); 'no' means it was a mistake */
 /* two boards: meet records (official meets + the records you entered) and practice records (practices and race days) */
 function recordBoard(kind){ kind=kind||'meet';
   const out={}, pins={};
   for(const r of (S.records||[]).filter(r=>(r.kind||'meet')===kind&&r.pin)){ if(!r.name||r.time==null) continue; const k=r.grp+r.g+'|'+r.ev; if(!pins[k]||(r.at||0)>(pins[k].at||0)) pins[k]=r; }
-  for(const r of (S.records||[]).filter(r=>(r.kind||'meet')===kind)){ if(!r.name||r.time==null) continue; const k=r.grp+r.g+'|'+r.ev; if(pins[k]){ out[k]={...pins[k],base:true}; continue; } if(!out[k]||r.time<out[k].time) out[k]={...r,base:true}; }
+  for(const r of (S.records||[]).filter(r=>(r.kind||'meet')===kind)){ if(!r.name||r.time==null) continue; const k=r.grp+r.g+'|'+r.ev; if(pins[k]){ out[k]={...pins[k],base:true}; continue; } if(!out[k]||hund(r.time)<hund(out[k].time)) out[k]={...r,base:true}; }
   const base={...out};
   // every swim counts on its own board; a record you remove (rec 'no') stays off; a record you set by hand only falls to a swim faster than it that happened after you set it
   for(const x of recordSwims(kind)){ if(x.sw.rec==='no') continue; const pn=pins[x.k]; if(pn&&(x.sw.at||0)<=(pn.at||0)) continue;
-    if(!out[x.k]||x.t<out[x.k].time) out[x.k]={grp:x.grp,g:x.g,ev:x.ev,time:x.t,name:(x.sm.nick||x.sm.first)+' '+x.sm.last.charAt(0)+'.',date:x.m.date,at:x.sw.at,mid:x.m.id,eid:x.e.id,base:false,was:base[x.k]||null}; }
+    if(!out[x.k]||x.h<hund(out[x.k].time)) out[x.k]={grp:x.grp,g:x.g,ev:x.ev,time:x.t,name:(x.sm.nick||x.sm.first)+' '+x.sm.last.charAt(0)+'.',date:x.m.date,at:x.sw.at,mid:x.m.id,eid:x.e.id,base:false,was:base[x.k]||null}; }
   return out;
 }
 /* swims fast enough to break a record that the coach hasn't confirmed or turned down yet */
@@ -4147,7 +4300,7 @@ function recordEditor(grp){
   for(const [g,gl] of [['M','Boys'],['F','Girls']]){
     h+=`<div class="re-block"><div class="re-h">${gl} · White ${grp}</div>`;
     for(const [ev,nm] of REC_EVENTS){
-      const base=(S.records||[]).find(r=>r.grp===grp&&r.g===g&&r.ev===ev); const cur=b[grp+g+'|'+ev];
+      const base=(S.records||[]).find(r=>r.grp===grp&&r.g===g&&r.ev===ev&&(r.kind||'meet')==='meet'); const cur=b[grp+g+'|'+ev];
       const id=`re-${grp}${g}-${ev.replace(' ','')}`;
       h+=`<div class="re-row"><div class="re-ev">${nm}</div><div class="re-fields">
         <input class="inp re-name" id="${id}-n" placeholder="Name" data-field="rec" data-part="name" data-grp="${grp}" data-g="${g}" data-ev="${ev}" value="${esc(base?base.name:'')}">
@@ -4209,8 +4362,15 @@ function rematch(){
   if(!lines&&sync.db){ toast('Getting the heat sheet…'); ref('raw_'+m.id).get().then(r=>{ const d=r.exists&&r.data(); if(d&&d.lines){ try{ localStorage.setItem(DK+'.raw.'+m.id,JSON.stringify(d.lines)); }catch(e){} rematch(); } else toast('Heat sheet text is not saved online. Load the PDF again here.'); }).catch(()=>toast('Could not reach sync. Try again in a moment.')); return; }
   if(!lines){ toast('Heat sheet text is on another device. Load the PDF again here.'); return; }
   const r=parseSheet(lines,S.roster,{team:m.team||'',lanes:m.lanes||8});
-  const manual=m.entries.filter(e=>e.manual);
-  m.rev=Date.now(); m.events=r.events; m.heats=r.heats; m.entries=[...r.entries,...manual.filter(x=>!r.entries.some(y=>y.id===x.id))];
+  const manual=m.entries.filter(e=>e.manual&&!r.entries.some(y=>y.id===e.id));
+  // swims added by hand or from results stay on their own event (matched by number, distance, stroke and course)
+  // and keep a heat, even if the heat sheet's events come out in a different order this time
+  const esig=ev=>[ev.num,ev.dist,ev.stroke,ev.course||'',ev.relay?1:0].join('|');
+  for(const e of manual){ const ov=m.events[e.ev]; if(!ov) continue; let t=r.events.find(x=>esig(x)===esig(ov)); if(!t){ t={...clone(ov),idx:r.events.length}; r.events.push(t); }
+    const oh=m.heats.find(h=>h.k===e.hk), nh=r.heats.find(h=>h.k===e.hk); e.ev=t.idx;
+    if(nh&&nh.ev!==t.idx) e.hk=e.hk+'@'+t.idx;
+    if(!r.heats.some(h=>h.k===e.hk)){ const hh={...clone(oh||{heat:1,of:1,n:1}),k:e.hk,ev:t.idx}; const at=r.heats.findIndex(h=>h.ev>t.idx); if(at<0) r.heats.push(hh); else r.heats.splice(at,0,hh); } }
+  m.rev=Date.now(); m.events=r.events; m.heats=r.heats; m.entries=[...r.entries,...manual];
   save(m.id); render(); toast('Matched '+r.entries.length+' swims');
 }
 function addEntrySave(){
@@ -4223,7 +4383,7 @@ function addEntrySave(){
     m.heats.splice(at,0,{k,ev:evIdx,heat:heatN,of:null,startsAt:null,slowest:seed,n:1});
   }
   const id=ev.num+'-'+heatN+'-'+lane+'-'+swId+'-m';
-  if(!m.entries.some(e=>e.id===id)) m.entries.push({id,ev:evIdx,hk:k,lane,swimmers:[swId],relay:false,seed,seedText:seed!=null?fmt(seed):'NT',age:(swimmer(swId)||{}).age||null,manual:true});
+  if(!m.entries.some(e=>e.id===id)) m.entries.push({id,ev:evIdx,hk:k,lane,swimmers:[swId],relay:false,seed,seedText:seed!=null?fmt(seed):'NT',seedSuf:true,seedCourse:'',age:(swimmer(swId)||{}).age||null,manual:true});
   save(m.id); closeSheet(); toast('Swim added');
 }
 
