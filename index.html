@@ -1081,6 +1081,41 @@ body:not(.tablemode) .tile>.tile-h{margin-bottom:10px}
 .dl-t{font-variant-numeric:tabular-nums;font-weight:800;font-size:.9em;color:var(--ink);flex:none}
 .dl-t.dq{color:var(--bad)}
 @container tile (min-width:700px){ .hcard-heats{font-size:14px} }
+/* ---------- phone polish: consistent spacing and sizes, nothing cramped or cut off at phone width ---------- */
+.grid2{align-items:end}   /* fields side by side line up even when one label wraps */
+.closebar{flex-wrap:wrap}
+.closebar>span:first-child{flex:1 1 170px}
+.closebar>.cb-acts{display:flex;gap:8px;margin-left:auto;flex:none;overflow:visible}
+.closebar .btn{white-space:nowrap}
+.rfilter{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}   /* pill filters scroll inside themselves, never push the page sideways */
+.rfilter::-webkit-scrollbar{display:none}
+details.fold>summary .fold-t{white-space:nowrap}
+details.fold>summary .small{min-width:0;text-align:right}
+.pdots button{min-height:36px}
+.spacebtn{min-height:36px}
+.spacebtn span{font-size:11px}
+.recgrid .rd{font-size:11px}
+.best-bar [data-act="goal-pct"]{min-width:36px;border:1px solid var(--line);margin:0 4px}
+label.toggle{min-height:40px}
+@media (max-width:560px){
+  .tile-up{width:32px;height:32px}
+  .rfilter button{padding:0 12px}
+  .goal-hero .pd-acts.goal-month .btn{min-height:36px;min-width:40px}
+  .recgrid td.open .rn{display:none}
+  .recgrid td{padding:6px 2px}
+  .recgrid .rt{font-size:16px}
+  .recgrid .rn{font-size:11px}
+  .bigboard{padding:2px}
+  .bigboard .board td,.bigboard .board th{padding:9px 5px}
+  .bigboard .board th{font-size:11.5px}
+  .bigboard .board td{font-size:14px}
+  .bigboard .board td b{font-size:17px}
+  .bigboard .board .bt{font-size:24px}
+  .bigboard .board .bd{font-size:12px}
+  .reps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
+  .reps>.small{grid-column:1/-1}
+  .rep{justify-content:space-between}
+}
 /* ---------- Heats mode: the heats and lanes take over the whole screen ----------
    A fixed layer the size of the screen (works on iPhone, where full screen isn't allowed); the real
    Fullscreen API goes on top where the browser has it. Nothing behind it scrolls. */
@@ -2245,7 +2280,7 @@ function boardCtl(m){
   return `<section class="bctl"><div class="bctl-t">Board · times<small>Taking a break? Put the next heats and lanes up for the kids.</small></div><button class="btn big go" data-act="board-heats" data-v="${esc(nst)}">Show ${esc(strokeEvName(m,nst))} heats</button>${chips}</section>`;
 }
 function closeBar(m){ const what=m.practice?(m.plan?'race day':'practice'):'meet'; const d=new Date((m.date||todayISO())+'T12:00:00').toLocaleDateString([], {weekday:'short',month:'short',day:'numeric'});
-  return `<div class="closebar"><span><span class="small muted">Open: </span><b>${esc(m.practice?d+(m.grp?' · White '+m.grp:''):(m.name||'Meet'))}</b> <span class="small muted">· everything is saved</span></span>${!m.practice&&!m.finished?'<button class="btn sm primary" data-act="finish-meet" data-v="1">Finish meet</button>':''}<button class="btn sm" data-act="close-day">Close ${what}</button></div>`; }
+  return `<div class="closebar"><span><span class="small muted">Open: </span><b>${esc(m.practice?d+(m.grp?' · White '+m.grp:''):(m.name||'Meet'))}</b> <span class="small muted">· everything is saved</span></span><span class="cb-acts">${!m.practice&&!m.finished?'<button class="btn sm primary" data-act="finish-meet" data-v="1">Finish meet</button>':''}<button class="btn sm" data-act="close-day">Close ${what}</button></span></div>`; }
 function practiceStats(m){ let swims=0,drops=0; const dropped=new Set();
   for(const e of m.entries){ const sw=m.swims&&m.swims[e.id]; const t=entryTime(sw); if(t==null||e.relay) continue; swims++;
     const hh=m.heats.find(x=>x.k===e.hk); if(hh&&hh.test&&!m.test) continue; const ev=m.events[e.ev];
@@ -2531,7 +2566,7 @@ function sheetQuick(){
   const seg=(act,vals,cur,lab)=>`<div class="segs" role="group" aria-label="${lab}">${vals.map(([v,t])=>`<button data-act="${act}" data-v="${v}" aria-pressed="${Array.isArray(cur)?cur.includes(v):String(v)===String(cur)}">${t}</button>`).join('')}</div>`;
   const cap=planCapacity(q.heats,q.lanes);
   const nag=!S.curGrp&&UI.grpNag;
-  let h=`<div class="card stack" id="q-grp" style="gap:8px;${nag?'outline:3px solid var(--blocks);outline-offset:-3px':''}">${hasGroups()?`<div class="row" style="justify-content:space-between"><span class="eyebrow">This practice</span>${practiceGrpSegs()}</div><p class="hint" style="margin:0;${!S.curGrp?'color:var(--bad);font-weight:600':''}">${S.curGrp?'Swims timed now count toward White '+S.curGrp+' records.':'Pick White A or White B so swims count toward the records and get a * when a record falls.'}</p>`:'<span class="eyebrow">This practice</span>'}
+  let h=!hasGroups()&&!canTest()?'':`<div class="card stack" id="q-grp" style="gap:8px;${nag?'outline:3px solid var(--blocks);outline-offset:-3px':''}">${hasGroups()?`<div class="row" style="justify-content:space-between"><span class="eyebrow">This practice</span>${practiceGrpSegs()}</div><p class="hint" style="margin:0;${!S.curGrp?'color:var(--bad);font-weight:600':''}">${S.curGrp?'Swims timed now count toward White '+S.curGrp+' records.':'Pick White A or White B so swims count toward the records and get a * when a record falls.'}</p>`:'<span class="eyebrow">This practice</span>'}
     ${canTest()?`<label class="toggle" style="justify-content:space-between;width:100%;${S.testMode?'color:var(--blocks);font-weight:700':''}"><span>Test mode<span class="small muted" style="display:block;font-weight:400">Just trying the app? Times show on the board but never count as best times or records.</span></span><input type="checkbox" data-act="test-mode" ${S.testMode?'checked':''}></label>`:''}</div>`;
   h+=`<div class="card stack"><div class="sec-h"><div class="eyebrow q-count">${qCountText()}</div></div>
     ${rosterChecklist(q)}</div>`;
