@@ -258,7 +258,7 @@ test('a time that old copies left shared between two events gets no *, and shows
 
 // ---------- DQs ----------
 test('DQ reasons: the event\'s stroke first, then False start; relays add Early takeoff; your edited list wins',()=>{
-  const br=dqReasonsFor('BR',false); ok(br.indexOf('Alternating / flutter kick')===0&&br.includes('Scissors kick')&&br.includes('One-hand touch'),'breaststroke list'); eq(br[br.length-1],'False start');
+  const br=dqReasonsFor('BR',false); ok(br.indexOf('Alternating / flutter kick')===0&&br.includes('Scissors kick')&&br.includes('One-hand touch'),'breaststroke list'); eq(br[br.indexOf('Stood on the bottom')+1],'False start','False start comes right after the stroke\'s own reasons'); ok(br.includes('Elbows out of the water')&&br.includes('Unsportsmanlike conduct')&&!br.includes('Early takeoff'),'rulebook reasons; relay ones only for relays');
   ok(!br.includes('Not on the back off the wall'),'no backstroke reasons on a breaststroke');
   ok(dqReasonsFor('FR-R',true).includes('Early takeoff'),'relay');
   eq(dqReasonsFor('BR',false,{BR:['Custom kick'],ANY:['False start']}),['Custom kick','False start']); });

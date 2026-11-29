@@ -1226,12 +1226,12 @@ html.hm-on body{position:fixed;left:0;right:0;width:100%}
 #hm.hm-pl .hm-heat.hm-inline .hm-p.b>span:first-child{font-size:min(clamp(20px,4.4vw,56px),calc(var(--lh)*.6));font-weight:700}
 #hm.hm-pl .hm-heat.hm-inline .hm-p.b .hm-t{font-size:min(clamp(18px,3.8vw,46px),calc(var(--lh)*.5))}
 
-.splitbtn{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:0 10px;border-radius:9px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer;flex:none}
-.splitbtn svg{width:17px;height:17px}.splitbtn b{font-size:11px;border-radius:99px;padding:1px 7px;background:var(--surface2);color:var(--muted)}
-.splitbtn[aria-pressed="true"] b{background:var(--accent);color:var(--accent-ink)}
-.splitbtn[hidden]{display:none}
+.splitsw{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:0 10px;border-radius:9px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer;flex:none}
+.splitsw svg{width:17px;height:17px}.splitsw b{font-size:11px;border-radius:99px;padding:1px 7px;background:var(--surface2);color:var(--muted)}
+.splitsw[aria-pressed="true"] b{background:var(--accent);color:var(--accent-ink)}
+.splitsw[hidden]{display:none}
 @media (min-width:900px){ body.onecard main{max-width:none;padding-inline:28px} }   /* split screen off on a computer: the one card uses the whole width */
-body.lessons-on .splitbtn,body.helping .splitbtn{display:none!important}
+body.lessons-on .splitsw,body.helping .splitsw{display:none!important}
 /* ---------- party mode ---------- */
 .pbar{padding:0 16px 8px;max-width:760px;margin:0 auto}
 .pbar-b{width:100%;display:flex;align-items:center;gap:8px;min-height:40px;border-radius:12px;border:1.5px solid var(--accent);background:var(--accent-soft);color:var(--ink);font:inherit;font-size:14px;padding:4px 12px;cursor:pointer;text-align:left}
@@ -1340,7 +1340,7 @@ body.lessons-on .sheet-h{box-shadow:inset 0 -3px 0 var(--lz)}
     <div class="sync" id="sync" data-s="local"><span class="dot"></span><span id="synctext">On this phone</span></div>
     <button class="fsbtn" id="fsbtn" data-act="fullscreen" aria-label="Full screen" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
     
-    <button class="splitbtn" id="splitbtn" data-act="split" aria-pressed="true" hidden title="Show the cards on your table side by side, or one at a time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></svg><span>Split screen</span><b></b></button>
+    <button class="splitsw" id="splitbtn" data-act="split" aria-pressed="true" hidden title="Show the cards on your table side by side, or one at a time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></svg><span>Split screen</span><b></b></button>
     <button class="fsbtn setbtn" id="setbtn" data-act="gear" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </div>
   <div id="pbar" class="pbar" hidden></div>
@@ -1709,14 +1709,20 @@ function swimChecks0(D,idx){
 /* ======================= DQs =======================
    A DQ is saved on the swim itself (dq + dqReason), next to its time. The * engine above already skips any
    swim with dq, and best times and cuts read times through entryTime(), which gives nothing for a DQ. */
+/* USA Swimming rulebook, Article 101 (strokes, starts, relays) and 102.21 (general). Most common calls first in each list. */
 const DQ_REASONS={
-  FR:['No touch at the turn','Walking on or pushing off the bottom','Pulling on the lane rope','Did not finish the distance'],
-  BK:['Not on the back off the wall','Past vertical toward the breast','Non-continuous turning action','Not on the back at the finish','Submerged past 15 meters','No touch at the turn'],
-  BR:['Alternating / flutter kick','Scissors kick','Downward butterfly kick','Arms not simultaneous','Hands brought beyond the hips','Head did not break the surface','Not one arm stroke then one kick','One-hand touch','Non-simultaneous touch'],
-  FL:['Alternating kick','Breaststroke kick','Arms not simultaneous','Arms did not recover over the water','One-hand touch','Non-simultaneous touch','Submerged past 15 meters'],
-  IM:['Strokes out of order','Not on the back off the wall (back)','One-hand touch (fly or breast)','Alternating kick (fly or breast)','Scissors kick (breast)','No touch at the turn'],
-  RELAY:['Early takeoff'],
-  ANY:['False start']};
+  FR:['No touch at the turn','Walking on or pushing off the bottom','Pulling on the lane rope','Head did not break the surface by 15 meters','No touch at the finish'],
+  BK:['Not on the back off the wall','Past vertical toward the breast','Non-continuous turning action','Not on the back at the finish','Submerged past 15 meters','No touch at the turn',
+    'Not on the back off the start','Toes over the gutter or top of the touchpad at the start','Standing in or on the gutter at the start','Stood on the bottom'],
+  BR:['Alternating / flutter kick','Scissors kick','Downward butterfly kick','Arms not simultaneous','Hands brought beyond the hips','Head did not break the surface','Not one arm stroke then one kick','One-hand touch','Non-simultaneous touch',
+    'Elbows out of the water','Head not up before the hands turned in on the second stroke','More than one butterfly kick off the wall','Not on the breast','Stood on the bottom'],
+  FL:['Alternating kick','Breaststroke kick','Arms not simultaneous','Arms did not recover over the water','One-hand touch','Non-simultaneous touch','Submerged past 15 meters',
+    'Scissors kick','Not on the breast','Shoulders not past vertical off the wall','More than one arm pull underwater','Went under after surfacing','Stood on the bottom'],
+  IM:['Strokes out of order','Not on the back off the wall (back)','One-hand touch (fly or breast)','Alternating kick (fly or breast)','Scissors kick (breast)','No touch at the turn',
+    'Fly to back turn: not touched with both hands on the breast','Back to breast turn: not on the back at the touch','Breast to free turn: one-hand or non-simultaneous touch','Free leg not on the breast',
+    'Breaststroke kick (fly)','Arms not simultaneous (fly or breast)','Past vertical toward the breast (back)','Hands brought beyond the hips (breast)','Head did not break the surface (breast)','Submerged past 15 meters','Stood on the bottom (not free)'],
+  RELAY:['Early takeoff','Swimmer swam more than one leg','Did not leave the water after their leg','Entered the water before all teams finished','Swam in the wrong order','Started from the top of the back plate'],
+  ANY:['False start','Did not finish','Finished in another lane','Interfered with another swimmer','Delay of meet','Unsportsmanlike conduct','Illegal swimsuit or device']};
 /* the reasons to offer for an event: its stroke first, then the ones for any event. custom = your edited lists */
 function dqReasonsFor(stroke,relay,custom){ const g=k=>(custom&&Array.isArray(custom[k])?custom[k]:DQ_REASONS[k])||[];
   const st=relay?(stroke==='MED-R'?'IM':'FR'):stroke; return [...new Set([...g(st),...(relay?g('RELAY'):[]),...g('ANY')].map(x=>String(x).trim()).filter(Boolean))]; }
@@ -1912,7 +1918,7 @@ const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMo
 
 function blank(){ return {v:1,records:[],attendance:{},roster:[],standards:[],meets:{},meetOrder:[],active:null,tags:TAGS_DEFAULT.slice(),coreAt:0,deleted:[],demo:false}; }
 let S=null, localOK=true;
-const APP_V='105';   // keep in step with sw.js CACHE
+const APP_V='106';   // keep in step with sw.js CACHE
 const UI={secOpen:{},tab:'meet',sheet:null,hideDone:true,draft:null,armed:null};
 UI.quickStop=true;
 try{ UI.kiosk=localStorage.getItem(LS+'.kiosk')==='1'; }catch(e){}
