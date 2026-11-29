@@ -24,9 +24,9 @@ function grab(src,head){   // the source of one top-level function or const, by 
 const ctx={console,Math,Date,JSON,Set,Map,Number,String,Object,Array,isFinite,RegExp,Promise};
 vm.createContext(ctx);
 vm.runInContext(core,ctx,{filename:'index.html#core'});
-vm.runInContext([grab(app,'const clone='),grab(app,'const MEET_STRUCT='),grab(app,'const SW_FIELDS='),grab(app,'function mergeMeet(a,b)'),
-  'this.T={hund,realTime,starIndex0,swimChecks0,alignKeys,newHeatKey,mergeMeet,parseEventTitle,parseSheet,parseTime};'].join('\n'),ctx,{filename:'index.html#app'});
-const {hund,starIndex0,swimChecks0,newHeatKey,mergeMeet,parseEventTitle,parseSheet,parseTime}=ctx.T;
+vm.runInContext([grab(app,'const clone='),grab(app,'const MEET_STRUCT='),grab(app,'const SW_FIELDS='),grab(app,'function mergeMeet(a,b)'),grab(app,'function entryTime(sw)'),
+  'this.T={hund,realTime,starIndex0,swimChecks0,alignKeys,newHeatKey,mergeMeet,parseEventTitle,parseSheet,parseTime,dqSet,dqClear,dqRestore,dqReasonsFor,entryTime};'].join('\n'),ctx,{filename:'index.html#app'});
+const {hund,starIndex0,swimChecks0,newHeatKey,mergeMeet,parseEventTitle,parseSheet,parseTime,dqSet,dqClear,dqRestore,dqReasonsFor,entryTime}=ctx.T;
 
 // ---------- a tiny test runner ----------
 let pass=0, fail=0; const fails=[];
@@ -255,6 +255,26 @@ test('a time that old copies left shared between two events gets no *, and shows
   p2.entries.push({id:'p0-2-ben',ev:0,hk:'0-2',swimmers:['ben']},{id:'p0-2-ben',ev:1,hk:'0-2',swimmers:['ben']});
   p2.swims['p0-2-ben']={time:31,at:at(3,10)};
   const d=D([p1,p2],r); ok(!star(d,p2,'p0-2-ben')); ok(swimChecks0(d).some(x=>x.eid==='p0-2-ben'&&/shared/.test(x.why.join()))); });
+
+// ---------- DQs ----------
+test('DQ reasons: the event\'s stroke first, then False start; relays add Early takeoff; your edited list wins',()=>{
+  const br=dqReasonsFor('BR',false); ok(br.indexOf('Alternating / flutter kick')===0&&br.includes('Scissors kick')&&br.includes('One-hand touch'),'breaststroke list'); eq(br[br.length-1],'False start');
+  ok(!br.includes('Not on the back off the wall'),'no backstroke reasons on a breaststroke');
+  ok(dqReasonsFor('FR-R',true).includes('Early takeoff'),'relay');
+  eq(dqReasonsFor('BR',false,{BR:['Custom kick'],ANY:['False start']}),['Custom kick','False start']); });
+test('saving a DQ keeps the time and stores the reason; Undo puts the swim back exactly',()=>{
+  const sw={time:41.2,splits:[20,41.2],at:5,tags:[],note:''}; const before=JSON.stringify(sw);
+  const prev=dqSet(sw,'Scissors kick'); eq([sw.dq,sw.dqReason,sw.time],[true,'Scissors kick',41.2]);
+  dqRestore(sw,prev); eq(JSON.stringify(sw),before,'undo');
+  const p2=dqSet(sw,'Other','  15m on the turn '); eq(sw.dqReason,'Other: 15m on the turn'); dqSet(sw,'One-hand touch'); dqRestore(sw,p2); eq(JSON.stringify(sw),before,'undo after a change');
+  const s3={time:30,dq:true,dqReason:'False start'}; const p3=dqClear(s3); ok(!s3.dq&&s3.dqReason===undefined&&s3.time===30,'remove keeps the time'); dqRestore(s3,p3); eq([s3.dq,s3.dqReason],[true,'False start'],'undo the remove'); });
+test('a DQ\'d swim never gets a *, never counts as a best time or for a cut; undoing the DQ brings the * back',()=>{
+  const r=[rec('A','M','50 BR',45)];
+  const p1=day('p1',2), p2=day('p2',3); sw(p1,'ben','50 BR',46); const a=sw(p2,'ben','50 BR',44);
+  ok(star(D([p1,p2],r),p2,a),'before the DQ');
+  const prev=dqSet(p2.swims[a],'Scissors kick'); const d=D([p1,p2],r);
+  ok(!star(d,p2,a)&&!starIndex0(d).best.has(p2.id+'|'+a),'DQ: no *, not a best time'); eq(entryTime(p2.swims[a]),null,'no time for cuts or bests');
+  dqRestore(p2.swims[a],prev); ok(star(D([p1,p2],r),p2,a),'after Undo'); });
 
 // ---------- heat sheets remember each seed's course ----------
 test('heat sheet seeds keep their course letter (35.20L is long course)',()=>{

@@ -1116,6 +1116,26 @@ label.toggle{min-height:40px}
   .reps>.small{grid-column:1/-1}
   .rep{justify-content:space-between}
 }
+/* ---------- DQ picker: a panel at the bottom, the lanes above it stay tappable ---------- */
+#dqp{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:95;max-height:62vh;overflow:auto;overscroll-behavior:contain;background:var(--surface);color:var(--ink);border:2px solid var(--bad);border-radius:18px;box-shadow:0 10px 40px rgba(0,0,0,.35);padding:12px;display:flex;flex-direction:column;gap:10px;max-width:640px;margin:0 auto}
+#dqp .dqp-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+#dqp .dqp-t{display:flex;flex-direction:column;gap:2px}#dqp .dqp-t b{font-size:18px}#dqp .dqp-t span{font-size:13px;color:var(--muted)}
+#dqp .dqp-x{min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface2);font-size:18px}
+#dqp .dqp-now{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--bad-soft);border-radius:12px;padding:8px 10px;font-size:14px}
+#dqp .dqp-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+#dqp .dqp-r{min-height:52px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface2);color:var(--ink);font:inherit;font-weight:700;font-size:15px;line-height:1.2;padding:6px 10px;text-align:left}
+#dqp .dqp-r.on{border-color:var(--bad);background:var(--bad-soft)}
+#dqp .dqp-o{display:flex;gap:8px}#dqp .dqp-o .inp{flex:1;min-width:0}
+#dqp .dqp-f{display:flex;justify-content:flex-end}
+#dqp .dqp-run{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:8px 0}#dqp .dqp-run>span{font-size:13px;color:var(--muted);font-weight:700}
+#dqp .dqp-stops{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}#dqp .dqp-stop{flex:0 0 auto;min-height:52px;min-width:84px;border-radius:12px;border:0;background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:800;font-size:15px;padding:6px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:manipulation}#dqp .dqp-stop i{font-style:normal;font-size:12px;opacity:.85}
+.toast-undo{margin-left:12px;border:0;background:transparent;color:var(--blocks);font:inherit;font-weight:800;text-decoration:underline;padding:6px 4px;cursor:pointer}
+.qs-dq{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.qs-dq .dqbtn{min-width:0;padding:0 10px}
+.dq-why{color:var(--bad);font-weight:700;margin-right:auto}
+.dq-box{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.dql{display:flex;flex-direction:column;gap:12px}.dql-r{display:flex;flex-direction:column;gap:4px}
+.dql-i{display:flex;justify-content:space-between;gap:10px;border:0;background:var(--surface2);border-radius:10px;padding:10px 12px;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+.dql-why{color:var(--bad);font-weight:700;text-align:right}
 /* ---------- Heats mode: the heats and lanes take over the whole screen ----------
    A fixed layer the size of the screen (works on iPhone, where full screen isn't allowed); the real
    Fullscreen API goes on top where the browser has it. Nothing behind it scrolls. */
@@ -1224,6 +1244,7 @@ html.hm-on body{position:fixed;left:0;right:0;width:100%}
 <nav class="nav hand" aria-label="Your cards"><div class="nav-in" id="hand"></div></nav>
 <div id="sheet" hidden></div>
 <div id="hm" hidden role="dialog" aria-modal="true" aria-label="Heats mode"></div>
+<div id="dqp" hidden role="dialog" aria-label="DQ reason"></div>
 <div id="toast" class="toast" hidden></div>
 
 <script id="core">
@@ -1577,6 +1598,25 @@ function swimChecks0(D,idx){
     if(x.h<next*0.85){ x.why.push('More than 15% faster than any other time they have in this event'); if(!out.includes(x)) out.push(x); } } }
   return out.sort((a,b)=>(b.date||'').localeCompare(a.date||''));
 }
+/* ======================= DQs =======================
+   A DQ is saved on the swim itself (dq + dqReason), next to its time. The * engine above already skips any
+   swim with dq, and best times and cuts read times through entryTime(), which gives nothing for a DQ. */
+const DQ_REASONS={
+  FR:['No touch at the turn','Walking on or pushing off the bottom','Pulling on the lane rope','Did not finish the distance'],
+  BK:['Not on the back off the wall','Past vertical toward the breast','Non-continuous turning action','Not on the back at the finish','Submerged past 15 meters','No touch at the turn'],
+  BR:['Alternating / flutter kick','Scissors kick','Downward butterfly kick','Arms not simultaneous','Hands brought beyond the hips','Head did not break the surface','Not one arm stroke then one kick','One-hand touch','Non-simultaneous touch'],
+  FL:['Alternating kick','Breaststroke kick','Arms not simultaneous','Arms did not recover over the water','One-hand touch','Non-simultaneous touch','Submerged past 15 meters'],
+  IM:['Strokes out of order','Not on the back off the wall (back)','One-hand touch (fly or breast)','Alternating kick (fly or breast)','Scissors kick (breast)','No touch at the turn'],
+  RELAY:['Early takeoff'],
+  ANY:['False start']};
+/* the reasons to offer for an event: its stroke first, then the ones for any event. custom = your edited lists */
+function dqReasonsFor(stroke,relay,custom){ const g=k=>(custom&&Array.isArray(custom[k])?custom[k]:DQ_REASONS[k])||[];
+  const st=relay?(stroke==='MED-R'?'IM':'FR'):stroke; return [...new Set([...g(st),...(relay?g('RELAY'):[]),...g('ANY')].map(x=>String(x).trim()).filter(Boolean))]; }
+const dqText=(reason,note)=>reason==='Other'?(note&&String(note).trim()?'Other: '+String(note).trim().slice(0,80):'Other'):String(reason);
+/* mark a swim DQ (its time stays). Returns what it was before, for Undo */
+function dqSet(sw,reason,note){ const prev={dq:sw.dq,dqReason:sw.dqReason}; sw.dq=true; sw.dqReason=dqText(reason,note); return prev; }
+function dqClear(sw){ const prev={dq:sw.dq,dqReason:sw.dqReason}; delete sw.dq; delete sw.dqReason; return prev; }
+function dqRestore(sw,prev){ if(prev&&prev.dq) sw.dq=prev.dq; else delete sw.dq; if(prev&&prev.dqReason!=null) sw.dqReason=prev.dqReason; else delete sw.dqReason; }
 /* a heat key no other phone can make: two phones building the same practice day used to make the same keys
    for different events ("0-1" was whatever event each phone added first), and syncing mixed their times */
 function newHeatKey(ev,n,taken){ const r=()=>(Math.random().toString(36)+'00000').slice(2,6); let k; do{ k=ev.dist+ev.stroke+'-'+n+'-'+Date.now().toString(36).slice(-4)+r()+r(); }while(taken&&taken(k)); return k; }
@@ -1710,7 +1750,7 @@ function m3(L,R,B){   // three-way merge: keep whatever each side changed since 
   if(L===undefined) return R; if(R===undefined) return L; return L; }
 const toMap=(arr,kf)=>{ const o={}; for(const x of arr||[]) o[kf(x)]=x; return o; };
 function fromMap(o,L,R,kf){ const ks=[...new Set([...(L||[]).map(kf),...(R||[]).map(kf)])].filter(k=>o[k]!==undefined); return ks.map(k=>o[k]); }
-const CORE_SYNC=['fixBFree2','fixBFree','goalPct','roster','standards','tags','records','attendance','deleted','meetOrder','curGrp','fix30','fix330','draft'];
+const CORE_SYNC=['dqReasons','fixBFree2','fixBFree','goalPct','roster','standards','tags','records','attendance','deleted','meetOrder','curGrp','fix30','fix330','draft'];
 function localCore(){ const o={}; for(const k of CORE_SYNC) o[k]=clone(S[k]===undefined?null:S[k]); o.coreAt=S.coreAt||0; return o; }
 function coreBase(){ try{ return JSON.parse(localStorage.getItem(DK+'.coreBase')||'null'); }catch(e){ return null; } }
 function setCoreBase(d){ try{ const o={}; for(const k of CORE_SYNC) o[k]=d[k]===undefined?null:d[k]; localStorage.setItem(DK+'.coreBase',JSON.stringify(o)); }catch(e){} }
@@ -2427,7 +2467,7 @@ function finishedMeetView(m){
   if(!rows.length) return h+`<div class="card empty"><h3>No swims saved</h3><p>Load the official results to fill this meet in.</p></div>`;
   h+=`<div class="card tbl-wrap"><table class="board"><thead><tr><th>Swimmer</th><th>Event</th><th class="r">Watch</th><th class="r">Official</th><th></th></tr></thead><tbody>${rows.map(e=>{ const sw=m.swims[e.id], ev=m.events[e.ev];
     return `<tr class="tap" data-act="swimmer" data-v="${esc(e.swimmers[0])}"><td><b>${esc(shortName(e.swimmers[0]))}</b></td><td>${esc(ev.dist+' '+STROKE_NAME[ev.stroke])}</td><td class="r">${sw.time!=null?fmt(sw.time):'<span class="muted">—</span>'}</td><td class="r"><span class="bt">${sw.dq?'DQ':sw.official!=null?fmt(sw.official):'<span class="muted">—</span>'}</span></td><td>${sw.dq?'<span class="chip dq">DQ</span>':isPR(m,e,sw)?'<span class="chip pr">PR</span>':''}</td></tr>`; }).join('')}</tbody></table></div>`;
-  return h; }
+  return h+dqListHTML(m); }
 function meetResultsTable(m,limit){
   const idx=heatIndex(m);
   const done=m.entries.filter(e=>{const sw=m.swims&&m.swims[e.id];return sw&&(entryTime(sw)!=null||sw.dq);}).sort((a,b)=>(m.swims[b.id].at||0)-(m.swims[a.id].at||0)).slice(0,limit||1e9);
@@ -3374,7 +3414,7 @@ function viewPlaces(){ const m=M();
     dq.forEach(id=>{ h+=`<li class="pl-r tap" data-act="swimmer" data-v="${esc(id)}"><span class="pl-p">–</span><span class="pl-nm"><b>${esc(shortName(id))}</b></span><span class="pl-t"><span class="chip dq">DQ</span></span></li>`; });
     h+='</ol></section>'; }
   if(!any) h+=`<div class="card empty"><p style="margin:0">No times yet${g!=='all'?' for White '+esc(g):''}. Places fill in as each heat finishes.</p></div>`;
-  return h; }
+  return h+dqListHTML(m); }
 function viewSwimmers(){
   let h=`<section class="stack"><div class="sec-h"><h2>Swimmers</h2><button class="btn sm" data-act="sheet" data-v="roster">Edit roster</button></div>`;
   if(!S.roster.length) return h+`<div class="card empty"><h3>No roster yet</h3><p>Paste your group's names in Settings.</p></div></section>`;
@@ -3599,6 +3639,7 @@ function renderSheet(){
   try{
     if(s.type==='timer'){ [title,body]=sheetTimer(m,s.v); }
     else if(s.type==='entry'){ [title,body]=sheetEntry(m,s.v); }
+    else if(s.type==='dq-reasons'){ [title,body]=sheetDQReasons(); }
     else if(s.type==='swimmer'){ [title,body]=sheetSwimmer(s.v); }
     else if(s.type==='text'){ title=s.title||'Copy'; body=`<p class="hint">Select all and copy.</p><textarea class="copytext" rows="14" readonly>${esc(s.v||'')}</textarea>`; }
     else if(s.type==='pick'){ [title,body]=sheetPick(m); }
@@ -3657,6 +3698,7 @@ function sheetTimer(m,hk){
   if(!(T&&T.done)) h+=lanesBar(ents,m);
   if(ents.length>1&&!mine) h+=`<div class="qs-bar"><button class="qs-toggle" data-act="qs-toggle" aria-pressed="${!!UI.quickStop}"><span class="sw"></span>Quick stop</button>${quick&&T&&T.t0&&(T.log||[]).length?`<button class="btn sm" data-act="qs-undo">Undo last tap</button>`:''}</div>`;
   if(quick){ h+=quickPad(m,ents,T,laps,pairs);
+    if(T&&T.t0) h+=`<div class="qs-dq"><span class="small muted">DQ</span>${ents.map(e=>{ const s=m.swims&&m.swims[e.id]; return `<button class="dqbtn ${s&&s.dq?'on':''}" data-act="tm-dq" data-v="${esc(e.id)}">${esc(e.relay?'Relay':shortName(e.swimmers[0]))}${s&&s.dq?' ✓':''}</button>`; }).join('')}</div>`;
     if(T&&T.done){ const rs=ents.map(e=>({e,t:entryTime(m.swims&&m.swims[e.id])})).sort((a,b)=>(a.t??1e9)-(b.t??1e9));
       h+=`<div class="list">${rs.map((r,i)=>`<button class="srow" data-act="entry" data-v="${esc(r.e.id)}"><span class="clock">${i+1}<small>L${r.e.lane}${r.e.offset?' · 2nd':''}</small></span><span class="who"><b>${esc(r.e.relay?'Relay':swName(r.e.swimmers[0]))}</b><span>Tap for notes</span></span><span class="res"><span class="t">${fmt(r.t)}</span>${isStar(m,r.e)?'<span class="recchip">RECORD</span>':pendingFor(m,r.e)?'<span class="recchip" style="opacity:.75">RECORD?</span>':''}${r.t!=null&&!r.e.relay?cutChip(r.e.swimmers[0],m.events[r.e.ev],entryCourse(m,m.events[r.e.ev]),r.t):''}${(pb=>pb&&r.t!=null?`<span class="small ${dClass(r.t-pb.time)}">${fmtDiff(r.t-pb.time)}</span>`:'')(m.practice?priorBest(r.e.swimmers[0],ev,entryCourse(m,ev),r.e.id,(m.swims[r.e.id]||{}).at,true):null)}</span></button>`).join('')}</div>`; }
     h+=timerFooter(m,hh,hk,T); return ['Timer',h]; }
@@ -3685,7 +3727,7 @@ function sheetTimer(m,hk){
     h+=`<div class="lane ${solo?'solo':''}"><div class="lane-top"><div><b>${esc(nm)}</b><div class="small muted">${e.lane!=null?'Lane '+e.lane:'Lane ?'}${pairs?(off?' · 2nd, +'+off+'s':' · 1st'):''} · ${m.practice?(()=>{const pb=priorBest(e.swimmers[0],ev,entryCourse(m,ev),e.id,sw&&sw.at||Date.now(),true);return 'best '+(pb?fmt(pb.time):'—');})():'seed '+esc(e.seed!=null?fmt(e.seed):'NT')}${e.relay&&e.swimmers.length?' · '+e.swimmers.map(shortName).map(esc).join(', '):''}</div></div>
       <span class="t" ${fin?'':`data-clock="${esc(e.id)}" data-off="${off}"`}>${fin?fmt(arr[arr.length-1]/1000):(T&&T.t0?clockText((Date.now()-T.t0)/1000-off):'—')}</span></div>`;
     if(T&&T.t0&&!fin&&!T.done) h+=`<button class="splitbtn ${isLast?'fin':''}" data-act="tm-split" data-v="${esc(e.id)}">${isLast?'Finish':'Split '+(n+1)+'/'+laps}</button>`;
-    if(T&&T.t0) h+=`<div class="row" style="justify-content:flex-end">${dqBtn}</div>`;
+    if(T&&T.t0) h+=`<div class="row" style="justify-content:flex-end">${sw&&sw.dq?`<span class="small dq-why">${esc(sw.dqReason||'DQ')}</span>`:''}${dqBtn}</div>`;
     if(lapTxt) h+=`<div class="laps">${lapTxt}</div>`;
     if(T&&T.t0) h+=`<div class="lane-ctl">${fin?`<button class="btn sm primary" data-act="entry" data-v="${esc(e.id)}">Notes &amp; cuts</button>`:(T.done?'<span class="small muted">No time</span>':`<button class="btn sm" data-act="tm-finish" data-v="${esc(e.id)}">Finish now</button>`)}<button class="btn sm ghost" data-act="tm-undo" data-v="${esc(e.id)}" ${n?'':'disabled'}>Undo split</button></div>`;
     if(fin&&sw&&isStar(m,e)) h+=`<div class="row"><span class="recchip">NEW RECORD ✓</span></div>`;
@@ -3780,8 +3822,8 @@ function sheetEntry(m,eid){
   }
   // official + dq
   h+=`<div class="card stack"><div class="grid2"><label class="f">Official time (from results)<input id="off-${esc(e.id)}" inputmode="decimal" placeholder="1:05.29" data-field="sw.official" data-v="${esc(e.id)}" value="${sw.official!=null?fmt(sw.official):''}"></label>
-    <label class="f">DQ reason<input id="dqr-${esc(e.id)}" data-field="sw.dqReason" data-v="${esc(e.id)}" value="${esc(sw.dqReason||'')}" placeholder="e.g. 15m, one-hand touch"></label></div>
-    <label class="toggle"><input type="checkbox" id="dq-${esc(e.id)}" data-act="dq" data-v="${esc(e.id)}" ${sw.dq?'checked':''}>Disqualified</label></div>`;
+    </div>
+    <div class="dq-box">${sw.dq?`<span><span class="chip dq">DQ</span> ${esc(sw.dqReason||'No reason given')}</span><span class="row" style="gap:8px"><button class="btn sm" data-act="tm-dq" data-v="${esc(e.id)}">Change reason</button><button class="btn sm danger" data-act="dq-remove-e" data-v="${esc(e.id)}">Remove DQ</button></span>`:`<span class="small muted">Not disqualified</span><button class="btn sm" data-act="tm-dq" data-v="${esc(e.id)}">Mark DQ</button>`}</div></div>`;
   // notes
   const tags=[...new Set([...(S.tags||[]),...(sw.tags||[])])];
   h+=`<div class="card stack"><div class="eyebrow">Notes for the talk after</div><div class="tags">${tags.map(tg=>`<button class="tag" data-act="tag" data-v="${esc(e.id)}" data-tag="${esc(tg)}" aria-pressed="${(sw.tags||[]).includes(tg)}">${esc(tg)}</button>`).join('')}</div>
@@ -3897,7 +3939,7 @@ function sheetSwimmer(id){
     if(x.m.id!==lastM){ lastM=x.m.id; const ak='mdel-'+x.m.id; const n=Object.values(x.m.swims||{}).filter(w=>w&&(w.time!=null||w.official!=null)).length;
       h+=`<div class="slog-m"><span><b>${esc(x.m.name||(x.m.practice?'Practice':'Meet'))}</b> <span class="small muted">${esc(x.m.date||'')}</span></span><button class="btn sm danger ${UI.armed===ak?'armed':''}" data-act="meet-del" data-v="${esc(x.m.id)}">${UI.armed===ak?'Tap again: delete the whole meet ('+n+' swims, every swimmer)':'Delete meet'}</button></div>`; }
     const dk='sdel-'+x.m.id+'|'+x.e.id;
-    h+=`<div class="slog-r"><button class="srow" data-act="entry-in" data-meet="${esc(x.m.id)}" data-v="${esc(x.e.id)}"><span class="clock" style="font-size:14px">${esc((x.m.date||'').slice(5).replace('-','/'))}<small>${esc((x.m.name||'').slice(0,14))}</small></span><span class="who"><b>${x.ev.dist} ${STROKE_NAME[x.ev.stroke]} ${x.course}</b><span>${esc((x.sw.tags||[]).join(', ')||x.sw.note||'')}</span></span><span class="res"><span class="t">${x.sw.dq?'DQ':fmt(x.time)}</span>${(pb=>pb&&x.time!=null?`<span class="small ${dClass(x.time-pb.time)}">${fmtDiff(x.time-pb.time)}</span>`:'')(priorBest(id,x.ev,x.course,x.e.id,x.at,x.practice))}${x.sw.dq?'<span class="chip dq">DQ</span>':x.practice?'<span class="chip later">Practice</span>':pr?'<span class="chip pr">PR</span>':''}</span></button><button class="slog-x ${UI.armed===dk?'armed':''}" data-act="swim-del" data-meet="${esc(x.m.id)}" data-v="${esc(x.e.id)}" aria-label="Delete this time">${UI.armed===dk?'Delete?':'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>'}</button></div>`; }
+    h+=`<div class="slog-r"><button class="srow" data-act="entry-in" data-meet="${esc(x.m.id)}" data-v="${esc(x.e.id)}"><span class="clock" style="font-size:14px">${esc((x.m.date||'').slice(5).replace('-','/'))}<small>${esc((x.m.name||'').slice(0,14))}</small></span><span class="who"><b>${x.ev.dist} ${STROKE_NAME[x.ev.stroke]} ${x.course}</b><span>${x.sw.dq?'DQ: '+esc(x.sw.dqReason||'no reason given'):esc((x.sw.tags||[]).join(', ')||x.sw.note||'')}</span></span><span class="res"><span class="t">${x.sw.dq?'DQ':fmt(x.time)}</span>${(pb=>pb&&x.time!=null?`<span class="small ${dClass(x.time-pb.time)}">${fmtDiff(x.time-pb.time)}</span>`:'')(priorBest(id,x.ev,x.course,x.e.id,x.at,x.practice))}${x.sw.dq?'<span class="chip dq">DQ</span>':x.practice?'<span class="chip later">Practice</span>':pr?'<span class="chip pr">PR</span>':''}</span></button><button class="slog-x ${UI.armed===dk?'armed':''}" data-act="swim-del" data-meet="${esc(x.m.id)}" data-v="${esc(x.e.id)}" aria-label="Delete this time">${UI.armed===dk?'Delete?':'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>'}</button></div>`; }
     h+='</div>'; }
   else h+=`<p class="hint">No swims logged yet.</p>`;
   h+=`<p class="hint">Best times and cuts count meet swims only. Practice swims are compared with earlier practice swims: <span class="drop">green −</span> means they dropped time, <span class="gain">red +</span> means they added.</p></section><div class="row"><button class="btn danger ${UI.armed==='rm-sw'?'armed':''}" data-act="rm-swimmer" data-v="${esc(id)}">${UI.armed==='rm-sw'?'Tap again to remove':'Remove from roster'}</button></div>`;
@@ -4040,7 +4082,38 @@ function finalize(m,T,eid){
 
 /* ---------- actions ---------- */
 let toastT=null;
-function toast(msg){ const t=$('#toast'); t.textContent=msg; t.hidden=false; clearTimeout(toastT); toastT=setTimeout(()=>t.hidden=true,2200); }
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.hidden=false; UI.undo=null; clearTimeout(toastT); toastT=setTimeout(()=>t.hidden=true,2200); }
+function toastUndo(msg,fn){ const t=$('#toast'); t.innerHTML=`<span>${esc(msg)}</span><button class="toast-undo" data-act="toast-undo">Undo</button>`; t.hidden=false; UI.undo=fn; clearTimeout(toastT); toastT=setTimeout(()=>{ t.hidden=true; UI.undo=null; },6000); }
+/* ---------- DQ picker: one tap opens it, one tap on a reason saves and closes. It never touches a timer,
+   and the lanes stay tappable while it's open (it's a small panel, not a full-screen dialog). ---------- */
+function dqOpen(mid,eid){ UI.dqp={mid,eid,other:false}; paintDQ(); }
+function dqClose(){ UI.dqp=null; paintDQ(); }
+function paintDQ(){ const el=$('#dqp'); if(!el) return; const p=UI.dqp; const m=p&&S.meets[p.mid]; const e=m&&m.entries.find(x=>x.id===p.eid);
+  if(!e){ el.hidden=true; el.innerHTML=''; UI.dqp=null; return; }
+  const ev=m.events[e.ev]||{}; const sw=(m.swims||{})[e.id]||{}; const list=dqReasonsFor(ev.stroke,!!(e.relay||ev.relay),S.dqReasons);
+  const nm=e.relay?'Relay '+(e.team||''):swName(e.swimmers[0]);
+  let h=`<div class="dqp-h"><div class="dqp-t"><b>DQ · ${esc(nm)}</b><span>${esc((ev.dist||'')+' '+(STROKE_NAME[ev.stroke]||''))}${e.lane!=null?' · Lane '+e.lane:''}</span></div><button class="dqp-x" data-act="dq-close" aria-label="Close">✕</button></div>`;
+  if(sw.dq) h+=`<div class="dqp-now"><span>Now: <b>${esc(sw.dqReason||'DQ, no reason')}</b></span><button class="btn sm danger" data-act="dq-remove">Remove DQ</button></div>`;
+  const T=m.timers&&m.timers[e.hk]; const left=T&&T.t0&&!T.done?m.entries.filter(x=>x.hk===e.hk&&x.id!==e.id&&!T.fin[x.id]):[];
+  if(left.length) { const N=Math.max(1,Math.round((ev.dist||0)/(T.splitDist||ev.dist||1)));
+    h+=`<div class="dqp-run"><span>Still swimming · same as their lane button</span><div class="dqp-stops">${left.map(x=>{ const n=((T.laps||{})[x.id]||[]).length; const lab=n+1<N?'Split '+(n+1)+'/'+N:'Stop';
+      return `<button class="dqp-stop" data-act="tm-split" data-v="${esc(x.id)}"><i>${x.lane!=null?'L'+x.lane+' · ':''}${lab}</i>${esc(x.relay?'Relay':shortName(x.swimmers[0]))}</button>`; }).join('')}</div></div>`; }
+  h+=`<div class="dqp-list">${list.map((r,i)=>`<button class="dqp-r ${sw.dq&&sw.dqReason===r?'on':''}" data-act="dq-pick" data-v="${i}">${esc(r)}</button>`).join('')}${p.other?'':`<button class="dqp-r" data-act="dq-other">Other…</button>`}</div>`;
+  if(p.other) h+=`<div class="dqp-o"><input class="inp" id="dqp-note" maxlength="80" placeholder="Short note (optional)" autocomplete="off"><button class="btn primary" data-act="dq-other-save">Save</button></div>`;
+  h+=`<div class="dqp-f"><button class="btn sm ghost" data-act="dq-edit">Edit this list</button></div>`;
+  el.innerHTML=h; el.hidden=false; if(p.other){ const i=$('#dqp-note'); if(i) i.focus(); } }
+function dqApply(mid,eid,reason,note){ const m=S.meets[mid]; if(!m) return; m.swims=m.swims||{}; const sw=m.swims[eid]=m.swims[eid]||{tags:[],note:''};
+  const prev=reason==null?dqClear(sw):dqSet(sw,reason,note); save(m.id); dqClose(); rer();
+  const e=m.entries.find(x=>x.id===eid); const who=e?(e.relay?'Relay':shortName(e.swimmers[0])):'';
+  toastUndo(reason==null?'DQ removed · '+who:'DQ · '+who+' · '+sw.dqReason,()=>{ const mm=S.meets[mid], s2=mm&&mm.swims&&mm.swims[eid]; if(!s2) return; dqRestore(s2,prev); save(mid); rer(); toast('Undone'); }); }
+/* a meet's DQs, grouped by swimmer */
+function dqListHTML(m){ if(!m||!m.entries) return ''; const by={}; let n=0;
+  for(const e of m.entries){ const sw=m.swims&&m.swims[e.id]; if(!sw||!sw.dq) continue; const k=e.relay?'relay:'+(e.team||''):e.swimmers[0]; (by[k]=by[k]||[]).push({e,sw}); n++; }
+  if(!n) return ''; const nm=k=>k.startsWith('relay:')?'Relay '+k.slice(6):swName(k);
+  return `<section class="stack dq-list"><div class="sec-h"><h2>DQs</h2><span class="small muted">${n}</span></div><div class="card dql">${Object.keys(by).sort((a,b)=>nm(a).localeCompare(nm(b))).map(k=>`<div class="dql-r"><b>${esc(nm(k))}</b>${by[k].map(({e,sw})=>{ const ev=m.events[e.ev]||{}; return `<button class="dql-i" data-act="entry-in" data-meet="${esc(m.id)}" data-v="${esc(e.id)}"><span>${esc((m.practice?'':'E'+(ev.num||'')+' · ')+(ev.dist||'')+' '+(STROKE_NAME[ev.stroke]||''))}</span><span class="dql-why">${esc(sw.dqReason||'No reason given')}</span></button>`; }).join('')}</div>`).join('')}</div></section>`; }
+function sheetDQReasons(){ const c=S.dqReasons||{}; const rows=[['FR','Freestyle'],['BK','Backstroke'],['BR','Breaststroke'],['FL','Butterfly'],['IM','IM'],['RELAY','Relays'],['ANY','Any event']];
+  return ['DQ reasons',`<p class="hint" style="margin:0">One reason per line. The picker shows the event's stroke first, then "Any event", then Other with a note.</p>${rows.map(([k,t])=>`<label class="f">${t}<textarea class="inp" rows="${Math.max(2,((c[k]||DQ_REASONS[k]).length))}" data-dqr="${k}" spellcheck="false">${esc((c[k]||DQ_REASONS[k]).join('\n'))}</textarea></label>`).join('')}
+    <div class="row"><button class="btn primary" data-act="dqr-save">Save lists</button><button class="btn ghost" data-act="dqr-reset">Back to the standard lists</button></div>`]; }
 function delSwim(mm,v){ const sw=mm&&mm.swims&&mm.swims[v]; if(!sw) return false;
   delete sw.time; delete sw.splits; delete sw.rec; delete sw.official; delete sw.dq; mm.gone=mm.gone||{}; mm.gone['s:'+v]=Date.now();
   const e=mm.entries.find(x=>x.id===v); const T=e&&mm.timers&&mm.timers[e.hk]; if(T){ if(T.laps) delete T.laps[v]; if(T.fin) delete T.fin[v]; }
@@ -4049,14 +4122,14 @@ function deleteMeet(id){ if(!S.meets[id]) return; delete S.meets[id]; S.meetOrde
 function arm(key){ if(UI.armed===key){ UI.armed=null; return true; } UI.armed=key; setTimeout(()=>{ if(UI.armed===key){ UI.armed=null; UI.sheet?renderSheet():render(); } },3500); return false; }
 function rer(){ UI.sheet?renderSheet():render(); }
 
-let lastFastTap=0;
+let lastFastTap=0, lastFastXY=[0,0];
 function doSplit(m,v,finishNow,now){
   const e=m.entries.find(x=>x.id===v); if(!e) return; const T=m.timers&&m.timers[e.hk]; if(!T||!T.t0||T.fin[v]) return;
   const ms=now-T.t0-(e.offset||0)*1000; if(ms<=0){ toast('They haven\'t left yet'); return; }
   (T.laps[v]=T.laps[v]||[]).push(ms); (T.log=T.log||[]).push(v); buzz();
   const ev0=m.events[e.ev]; const laps=Math.max(1,Math.round(ev0.dist/T.splitDist));
   if(finishNow||T.laps[v].length>=laps) finalize(m,T,v);
-  renderSheet(); save(m.id);
+  renderSheet(); save(m.id); if(UI.dqp) paintDQ();
 }
 function undoSplit(m,v){
   const e=m.entries.find(x=>x.id===v); if(!e) return; const T=m.timers[e.hk]; if(!T||!T.laps[v]||!T.laps[v].length) return; T.laps[v].pop();
@@ -4066,11 +4139,12 @@ function undoSplit(m,v){
 /* record the time on touch-down, not on lift, so close finishes are accurate */
 document.addEventListener('pointerdown',ev=>{
   const b=ev.target.closest('[data-act="tm-split"]'); if(!b||b.disabled||ev.button>0) return;
-  const now=Date.now(); ev.preventDefault(); lastFastTap=now;
+  const now=Date.now(); ev.preventDefault(); lastFastTap=now; lastFastXY=[ev.clientX,ev.clientY];
   const m=M(); if(m) doSplit(m,b.dataset.v,b.dataset.finish==='1',now);
 },{passive:false});
 document.addEventListener('click',async ev=>{
-  if(Date.now()-lastFastTap<700&&ev.target.closest('.qpad,.lanes')) return; // the tap was already used to record a time
+  // the tap was already used to record a time (the lanes repaint under the finger, so ignore a click at the same spot)
+  if(Date.now()-lastFastTap<700&&ev.target.closest('.qpad,.lanes,.dqp-stops')&&Math.hypot(ev.clientX-lastFastXY[0],ev.clientY-lastFastXY[1])<40) return;
   const b=ev.target.closest('[data-act]'); if(!b) return;
   if(b.tagName==='INPUT'&&b.type==='checkbox') return; // handled on change
   const act=b.dataset.act, v=b.dataset.v, m=M();
@@ -4187,7 +4261,17 @@ document.addEventListener('click',async ev=>{
     case 'ml-all': UI.myLanes=[]; try{ localStorage.setItem(DK+'.myLanes','[]'); }catch(e){} renderSheet(); break;
     case 'ml-lane': { const l=+v; const a=new Set(UI.myLanes||[]); a.has(l)?a.delete(l):a.add(l); UI.myLanes=[...a].sort((x,y)=>x-y); try{ localStorage.setItem(DK+'.myLanes',JSON.stringify(UI.myLanes)); }catch(e){} renderSheet(); break; }
     case 'ml-start': UI.noStart=!UI.noStart; try{ localStorage.setItem(DK+'.noStart',UI.noStart?'1':'0'); }catch(e){} renderSheet(); break;
-    case 'tm-dq': { m.swims=m.swims||{}; const sw=m.swims[v]=m.swims[v]||{tags:[],note:''}; sw.dq=!sw.dq; sw.at=Date.now(); save(m.id); toast(sw.dq?'Marked DQ':'DQ removed'); renderSheet(); break; }
+    case 'tm-dq': if(m) dqOpen(m.id,v); break;
+    case 'dq-close': dqClose(); break;
+    case 'dq-pick': { const p=UI.dqp; const mm=p&&S.meets[p.mid]; const e=mm&&mm.entries.find(x=>x.id===p.eid); if(!e) break; const ev=mm.events[e.ev]||{}; const r=dqReasonsFor(ev.stroke,!!(e.relay||ev.relay),S.dqReasons)[+v]; if(r) dqApply(p.mid,p.eid,r); break; }
+    case 'dq-other': if(UI.dqp){ UI.dqp.other=true; paintDQ(); } break;
+    case 'dq-other-save': { const p=UI.dqp; if(p) dqApply(p.mid,p.eid,'Other',(($('#dqp-note')||{}).value||'')); break; }
+    case 'dq-remove': { const p=UI.dqp; if(p) dqApply(p.mid,p.eid,null); break; }
+    case 'dq-remove-e': if(m) dqApply(m.id,v,null); break;
+    case 'dq-edit': dqClose(); openSheet({type:'dq-reasons'}); break;
+    case 'dqr-save': { const o={}; document.querySelectorAll('[data-dqr]').forEach(t=>{ o[t.dataset.dqr]=t.value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean); }); S.dqReasons=o; save('core'); closeSheet(); toast('DQ reasons saved'); break; }
+    case 'dqr-reset': S.dqReasons=null; save('core'); renderSheet(); toast('Back to the standard lists'); break;
+    case 'toast-undo': { const f=UI.undo; UI.undo=null; $('#toast').hidden=true; if(f) f(); break; }
     case 'tm-split': case 'tm-finish': { if(act==='tm-split'&&Date.now()-lastFastTap<800) break; doSplit(m,v,act==='tm-finish'||b.dataset.finish==='1',Date.now()); break; }
     case 'qs-toggle': UI.quickStop=!UI.quickStop; try{ localStorage.setItem(DK+'.qs',UI.quickStop?'1':'0'); }catch(e){} renderSheet(); break;
     case 'qs-undo': { const s0=UI.sheet; const T=m.timers&&m.timers[s0&&s0.v]; if(!T||!T.log||!T.log.length) break; const eid=T.log.pop(); undoSplit(m,eid); break; }
