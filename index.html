@@ -1224,6 +1224,52 @@ html.hm-on body{position:fixed;left:0;right:0;width:100%}
 #hm.hm-pl .hm-heat.hm-inline .hm-p{flex:1 1 0;min-width:0;align-items:baseline}
 #hm.hm-pl .hm-heat.hm-inline .hm-p.b>span:first-child{font-size:min(clamp(20px,4.4vw,56px),calc(var(--lh)*.6));font-weight:700}
 #hm.hm-pl .hm-heat.hm-inline .hm-p.b .hm-t{font-size:min(clamp(18px,3.8vw,46px),calc(var(--lh)*.5))}
+
+/* ---------- party mode ---------- */
+.pbar{padding:0 16px 8px;max-width:760px;margin:0 auto}
+.pbar-b{width:100%;display:flex;align-items:center;gap:8px;min-height:40px;border-radius:12px;border:1.5px solid var(--accent);background:var(--accent-soft);color:var(--ink);font:inherit;font-size:14px;padding:4px 12px;cursor:pointer;text-align:left}
+.pbar-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pbar-n{flex:none;border-radius:99px;padding:2px 8px;font-size:12px;font-weight:800;background:var(--surface2);color:var(--ink)}
+.pbar-n.bad{background:var(--bad);color:#fff}.pbar-n.warn{background:var(--blocks);color:var(--blocks-ink)}
+#pq{position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top,0px));z-index:410;max-width:520px;margin:0 auto;background:var(--surface);color:var(--ink);border:2px solid var(--accent);border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.3);padding:12px;display:flex;flex-direction:column;gap:10px}
+#pq .pq-t{font-size:16px}#pq .pq-b{display:flex;gap:8px;flex-wrap:wrap}#pq .pq-b .btn{min-height:44px;flex:1}#pq .pq-b .ghost{flex:0 0 auto}
+.p-big{min-height:56px;font-size:17px;font-weight:800;width:100%}
+.p-steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.p-code{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px;border:1.5px solid var(--line);border-radius:16px;background:var(--surface)}
+.p-code-v{font-family:var(--display);font-weight:800;font-size:44px;letter-spacing:.08em;line-height:1}
+.p-qr{width:min(240px,70vw);aspect-ratio:1;background:#fff;border-radius:12px;padding:6px}.p-qr svg{width:100%;height:100%;display:block}
+.p-req{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border:1.5px solid var(--accent);border-radius:14px;background:var(--accent-soft)}
+.p-req-b{display:flex;gap:8px}.p-req-b .btn{min-height:44px;min-width:88px}
+.p-mem{gap:10px}.p-mem-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.p-mem-h b{font-size:17px}
+.p-lanes{display:flex;flex-direction:column;gap:6px}
+.p-sws{display:flex;flex-wrap:wrap;gap:6px}.p-sws button{min-height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:700;font-size:14px;padding:0 10px}
+.p-sws button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.p-st{font-size:13px;font-weight:700;color:var(--muted)}.p-st.ok{color:var(--good)}.p-st.wait{color:var(--blocks-ink);background:var(--blocks);border-radius:99px;padding:2px 8px}.p-st.bad{color:#fff;background:var(--bad);border-radius:99px;padding:2px 8px}
+:root[data-theme="dark"] .p-st.ok{color:var(--good)}
+.p-pick{display:flex;flex-direction:column;gap:6px}
+.p-cands{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.p-cand{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:64px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface2);color:var(--ink);font:inherit;padding:8px 10px;cursor:pointer;text-align:left}
+.p-cand b{font-size:20px}.p-cand i{font-style:normal;font-size:12px;color:var(--muted)}.p-cand.on{border-color:var(--accent);background:var(--accent-soft)}.p-cand.on i{color:var(--accent);font-weight:800}
+.p-spin{width:34px;height:34px;margin:0 auto;border-radius:50%;border:4px solid var(--line);border-top-color:var(--accent);animation:pspin 1s linear infinite}
+@keyframes pspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){ .p-spin{animation:none} }
+body.helping .nav.hand,body.helping #spacebtn,body.helping #setbtn,body.helping #fsbtn,body.helping #meetname{display:none!important}
+body.helping{--nav-h:0px}
+.help-view{max-width:640px;margin:0 auto;padding-bottom:32px;display:flex;flex-direction:column;gap:12px}
+.welcome.help{padding-top:12px}
+.help-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}.help-top b{font-size:18px}
+.help-sync{display:flex;justify-content:center}
+.help-heat{display:flex;flex-direction:column;gap:8px;padding:12px}.help-heat.cur{border:2.5px solid var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}.help-heat.done{opacity:.78}
+.help-hh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.help-hh .hm-badge{flex:none;border-radius:99px;padding:3px 9px;font-size:12px;font-weight:800;background:var(--accent);color:#fff}.help-hh .hm-badge.run{background:var(--swim)}
+.help-lanes{display:flex;flex-direction:column;gap:4px}
+.help-l{display:flex;align-items:center;gap:10px;min-height:36px;padding:2px 6px;border-radius:9px;color:var(--muted)}
+.help-l.mine{color:var(--ink);background:var(--surface2);font-weight:700}
+.help-l .hm-ln{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--surface);border:1.5px solid var(--line);font-weight:800;font-size:14px;color:var(--ink)}
+.help-l.mine .hm-ln{background:var(--accent);border-color:var(--accent);color:#fff}
+.help-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hm-s{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:900}
+.hm-s.ok{background:var(--good-soft);color:var(--good)}.hm-s.wait{background:var(--blocks);color:var(--blocks-ink)}.hm-s.bad{background:var(--bad);color:#fff}
 </style>
 
 </head>
@@ -1238,6 +1284,7 @@ html.hm-on body{position:fixed;left:0;right:0;width:100%}
     
     <button class="fsbtn setbtn" id="setbtn" data-act="gear" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </div>
+  <div id="pbar" class="pbar" hidden></div>
   <div class="rope"></div>
 </header>
 <main id="main"></main>
@@ -1245,6 +1292,7 @@ html.hm-on body{position:fixed;left:0;right:0;width:100%}
 <div id="sheet" hidden></div>
 <div id="hm" hidden role="dialog" aria-modal="true" aria-label="Heats mode"></div>
 <div id="dqp" hidden role="dialog" aria-label="DQ reason"></div>
+<div id="pq" hidden role="alertdialog" aria-label="Join request"></div>
 <div id="toast" class="toast" hidden></div>
 
 <script id="core">
@@ -1649,6 +1697,111 @@ function alignKeys(a,b){
   if(b.now&&b.now.k) b.now.k=H(b.now.k);
   return b;
 }
+/* ======================= Party mode =======================
+   Helpers time on their own phones. A timer only ever starts and stops from a tap on that phone: the network
+   carries finished swims (time, splits, DQ) and nothing else. Every finished swim is saved on the phone first
+   and waits in an outbox until the server says it has it. Each helper has one report per swim, numbered (rev),
+   so sending the same report again after a dropped connection can never make a second copy. */
+const PARTY_ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+function partyCode(c){ return String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,''); }
+function partyCodeOk(c){ const x=partyCode(c); return x.length===6&&[...x].every(ch=>PARTY_ABC.includes(ch)); }
+/* What helpers are sent: the heats and who swims in them, first name and last initial. Never a time, a note,
+   the roster, or anything from Lessons. A lesson is never a party meet. */
+function partySnapshot(m,roster){
+  if(!m||m.lesson||m.party||!Array.isArray(m.entries)) return null;
+  const ros={}; for(const s of roster||[]) if(s&&s.id) ros[s.id]=s;
+  const names={};
+  const entries=m.entries.filter(e=>e&&e.id&&e.hk).map(e=>{ const sw=(e.swimmers||[]).filter(Boolean);
+    for(const sid of sw){ const s=ros[sid]; if(s&&!names[sid]) names[sid]={first:String(s.nick||s.first||''),last:String(s.last||'').charAt(0)+(s.last?'.':'')}; }
+    return {id:e.id,ev:e.ev,hk:e.hk,lane:e.lane??null,slot:e.slot||0,offset:e.offset||0,swimmers:sw,relay:!!e.relay,team:e.relay?String(e.team||''):'',seed:e.seed??null}; });
+  const used=new Set(entries.map(e=>e.hk));
+  return {v:1,id:m.id,name:String(m.name||''),date:m.date||'',course:m.course||'SCY',startTime:m.startTime||null,turnover:m.turnover||null,lanes:(m.plan&&m.plan.L)||m.lanes||null,
+    events:(m.events||[]).map(ev=>({idx:ev.idx,num:String(ev.num??''),title:String(ev.title||''),dist:ev.dist,stroke:ev.stroke,relay:!!ev.relay,course:ev.course||'',gender:ev.gender||'',ageLabel:ev.ageLabel||''})),
+    heats:(m.heats||[]).filter(h=>h&&used.has(h.k)).map(h=>({k:h.k,ev:h.ev,heat:h.heat,of:h.of??null,est:!!h.est,startsAt:h.startsAt??null})),
+    entries,names};
+}
+/* a helper times only the swims in their lanes, or the swimmers they were given */
+function partyMine(snap,lanes,swimmers){ const L=new Set((lanes||[]).map(Number)), W=new Set(swimmers||[]);
+  return ((snap&&snap.entries)||[]).filter(e=>(e.lane!=null&&L.has(+e.lane))||(e.swimmers&&e.swimmers.length&&W.has(e.swimmers[0]))); }
+/* the meet the helper's timer runs on. Its timers and swims are the helper's own, kept on their phone. */
+function partyHelpMeet(P){ const s=P.snap||{}; const ents=partyMine(s,P.lanes,P.swimmers); const hk=new Set(ents.map(e=>e.hk));
+  P.timers=P.timers||{}; P.swims=P.swims||{};
+  return {id:'party:'+P.id,party:true,name:s.name||'Meet',date:s.date||'',course:s.course||'SCY',startTime:s.startTime||null,turnover:s.turnover||null,lanes:s.lanes||null,
+    events:s.events||[],heats:(s.heats||[]).filter(h=>hk.has(h.k)),entries:ents,names:s.names||{},swims:P.swims,timers:P.timers,practice:false}; }
+/* one swim as a report: just the result, the same fields the host saves */
+function partyRep(sw){ sw=sw||{}; const t=sw.time!=null&&isFinite(+sw.time)?round2(+sw.time):null;
+  return {time:t,splits:t!=null&&Array.isArray(sw.splits)&&sw.splits.length?sw.splits.map(x=>round2(+x)):null,split_dist:t!=null&&sw.splitDist?+sw.splitDist:null,dq:!!sw.dq,dq_reason:sw.dq?String(sw.dqReason||''):''}; }
+/* compare every swim on this phone with what was last queued and queue whatever changed (a new time, a DQ,
+   a time taken back). Returns how many reports were queued. */
+function partyQueue(P){ P.outbox=P.outbox||{}; P.last=P.last||{}; let n=0;
+  const put=(eid,sw)=>{ const rep=partyRep(sw), j=JSON.stringify(rep), was=P.last[eid];
+    if(was===j) return; if(was===undefined&&rep.time==null&&!rep.dq) return;   // nothing to say about a swim never timed
+    const rev=((P.outbox[eid]&&P.outbox[eid].rev)||0)+1;
+    P.outbox[eid]=Object.assign({entry_id:eid},rep,{rev,at:+((sw&&sw.at)||Date.now())}); P.last[eid]=j; n++; };
+  for(const eid in (P.swims||{})) put(eid,P.swims[eid]);
+  for(const eid in P.last) if(!(P.swims&&P.swims[eid])) put(eid,null);
+  return n; }
+function partyPending(P){ const A=P.acked||{}, B=P.bad||{};
+  return Object.values(P.outbox||{}).filter(x=>x.rev>(A[x.entry_id]||0)&&!(B[x.entry_id]&&B[x.entry_id].rev>=x.rev)); }
+/* the server turned these down (a lane that isn't theirs any more). They stay on the phone to show the coach. */
+function partyRefused(P){ const B=P.bad||{}, A=P.acked||{}; return Object.values(P.outbox||{}).filter(x=>B[x.entry_id]&&B[x.entry_id].rev>=x.rev&&x.rev>(A[x.entry_id]||0)); }
+/* send what's waiting. rpc(name,args) resolves to {data,error}; a throw or an error means no connection,
+   and everything simply stays queued for the next try. Never throws. */
+async function partyFlush(P,rpc){
+  const items=partyPending(P); if(!items.length) return {sent:0,pending:0};
+  const batch=items.slice(0,100).map(x=>({...x}));
+  let res; try{ res=await rpc('deckside_party_submit',{p_party:P.id,p_rows:batch,p_pending:items.length-batch.length}); }catch(e){ return {sent:0,pending:items.length,offline:true}; }
+  if(!res||res.error) return {sent:0,pending:items.length,offline:true};
+  const d=res.data||{};
+  if(d.member) P.member=d.member; if(d.party) P.party=d.party;
+  if(d.error) return {sent:0,pending:items.length,refused:d.error};
+  P.acked=P.acked||{}; P.bad=P.bad||{};
+  for(const x of d.ok||[]){ if((P.acked[x.entry_id]||0)<x.rev) P.acked[x.entry_id]=x.rev; if(P.bad[x.entry_id]&&P.bad[x.entry_id].rev<=x.rev) delete P.bad[x.entry_id]; }
+  for(const x of d.rejected||[]){ const it=batch.find(b=>b.entry_id===x.entry_id); if(it) P.bad[x.entry_id]={rev:it.rev,why:x.why||'refused'}; }
+  return {sent:(d.ok||[]).length,pending:partyPending(P).length}; }
+
+/* ---- the host's side: helpers' reports land on the host's own swims ----
+   sw.reports = {helperId: {by, time, splits, splitDist, dq, dqReason, rev, at}}: every report, kept.
+   sw.src = whose time is in use (missing = the host's own); sw.by = their name; sw.own = the host's own time
+   while a helper's is in use. A time in use is never swapped for someone else's without the host picking it. */
+function partyCands(sw){ const out=[]; if(!sw) return out;
+  if(!sw.src&&sw.time!=null) out.push({key:'me',by:'You',time:+sw.time,splits:sw.splits||null,splitDist:sw.splitDist||null,at:sw.at||null});
+  else if(sw.src&&sw.own&&sw.own.time!=null) out.push({key:'me',by:'You',time:+sw.own.time,splits:sw.own.splits||null,splitDist:sw.own.splitDist||null,at:sw.own.at||null});
+  for(const k in (sw.reports||{})){ const r=sw.reports[k]; if(r&&r.time!=null) out.push({key:k,by:r.by||'Helper',time:+r.time,splits:r.splits||null,splitDist:r.splitDist||null,at:r.at||null}); }
+  return out; }
+function partySig(sw){ return partyCands(sw).map(c=>c.key+':'+hund(c.time)).sort().join(','); }
+/* two people timed it and the times differ: the host picks. Picking settles it until another time comes in. */
+function partyNeedsPick(sw){ const c=partyCands(sw); return new Set(c.map(x=>hund(x.time))).size>1&&sw.pickSig!==partySig(sw); }
+function partyUse(sw,key){
+  if(key==='me'){ if(sw.src&&sw.own){ Object.assign(sw,{time:sw.own.time,splits:sw.own.splits||undefined,splitDist:sw.own.splitDist||undefined,at:sw.own.at||sw.at}); } delete sw.src; delete sw.by; delete sw.own; delete sw.rec; return true; }
+  const r=sw.reports&&sw.reports[key]; if(!r||r.time==null) return false;
+  if(!sw.src&&sw.time!=null) sw.own={time:sw.time,splits:sw.splits||null,splitDist:sw.splitDist||null,at:sw.at||null};
+  sw.time=r.time; if(r.splits) sw.splits=r.splits.slice(); else delete sw.splits; if(r.splitDist) sw.splitDist=r.splitDist; else delete sw.splitDist;
+  sw.at=r.at||sw.at||Date.now(); sw.src=key; sw.by=r.by||'Helper'; delete sw.rec; return true; }
+function partyPick(sw,key){ const ok=partyUse(sw,key); if(ok) sw.pickSig=partySig(sw); return ok; }
+/* rows: from the times table. names: helperId -> name. Returns the swims that changed. */
+function partyApply(m,rows,names){ const changed=[]; if(!m) return changed; m.swims=m.swims||{};
+  const ids=new Set((m.entries||[]).map(e=>e.id));
+  for(const row of rows||[]){ const eid=row&&row.entry_id, uid=row&&row.user_id; if(!eid||!uid||!ids.has(eid)) continue;
+    const sw=m.swims[eid]=m.swims[eid]||{tags:[],note:''}; const rs=sw.reports=sw.reports||{}; const prev=rs[uid];
+    if(prev&&(prev.rev||0)>=(+row.rev||0)) continue;
+    const t=row.time==null||row.time===''?null:round2(+row.time);
+    rs[uid]={by:(names&&names[uid])||(prev&&prev.by)||'Helper',time:t,splits:Array.isArray(row.splits)?row.splits.map(x=>round2(+x)):null,splitDist:row.split_dist?+row.split_dist:null,
+      dq:!!row.dq,dqReason:row.dq?String(row.dq_reason||''):'',rev:+row.rev||1,at:row.finished_at?Date.parse(row.finished_at)||null:null};
+    const r=rs[uid];
+    if(r.time!=null){ if(sw.time==null||sw.src===uid) partyUse(sw,uid); }   // nobody had a time yet, or it's their own time corrected
+    else if(sw.src===uid){ const alt=partyCands(sw).find(c=>c.key!==uid);   // they took their time back
+      if(alt) partyUse(sw,alt.key); else { delete sw.time; delete sw.splits; delete sw.splitDist; delete sw.src; delete sw.by; delete sw.rec; } }
+    if(r.dq&&!sw.dq){ dqSet(sw,r.dqReason||'DQ'); sw.dqBy=uid; }   // the same DQ save the host's own DQ button makes
+    else if(r.dq&&sw.dq&&sw.dqBy===uid) sw.dqReason=dqText(r.dqReason||'DQ');
+    else if(!r.dq&&sw.dq&&sw.dqBy===uid){ dqClear(sw); delete sw.dqBy; }
+    changed.push(eid); }
+  return changed; }
+/* which swims each approved helper times: entryId -> [names] */
+function partyOwnersOf(entries,members){ const o={};
+  for(const u in members||{}){ const mb=members[u]; if(!mb||mb.status!=='approved') continue; const L=new Set((mb.lanes||[]).map(Number)), W=new Set(mb.swimmers||[]);
+    for(const e of entries||[]) if((e.lane!=null&&L.has(+e.lane))||(e.swimmers&&e.swimmers.length&&W.has(e.swimmers[0]))) (o[e.id]=o[e.id]||[]).push(mb.name||'Helper'); }
+  return o; }
 </script>
 
 <script>
@@ -1667,7 +1820,7 @@ const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMo
 
 function blank(){ return {v:1,records:[],attendance:{},roster:[],standards:[],meets:{},meetOrder:[],active:null,tags:TAGS_DEFAULT.slice(),coreAt:0,deleted:[],demo:false}; }
 let S=null, localOK=true;
-const APP_V='101';   // keep in step with sw.js CACHE
+const APP_V='102';   // keep in step with sw.js CACHE
 const UI={secOpen:{},tab:'meet',sheet:null,hideDone:true,draft:null,armed:null};
 UI.quickStop=true;
 try{ UI.kiosk=localStorage.getItem(LS+'.kiosk')==='1'; }catch(e){}
@@ -1773,7 +1926,7 @@ function takeCore(rc){ const L=localCore(); const mg=mergeCore(L,rc,coreBase());
   return {ahead:J(M2)!==J(R), changed:J(M2)!==J(Object.fromEntries(CORE_SYNC.map(k=>[k,L[k]])))}; }
 /* per-field change times inside a meet, so the latest edit of each field wins (not the latest save of the whole meet) */
 const MEET_STRUCT=['events','heats','entries','swims','timers','gone','plan','updatedAt','ed','rev','id'];
-const SW_FIELDS=['tags','note','dq','dqReason','official','rec'];
+const SW_FIELDS=['tags','note','dq','dqReason','official','rec','reports','pickSig','dqBy'];
 const stampCache={};
 function meetFieldSigs(m){ const o={}; for(const k in m) if(!MEET_STRUCT.includes(k)) o['k:'+k]=J(m[k]);
   for(const id in (m.swims||{})){ const sw=m.swims[id]; if(!sw) continue; for(const f of SW_FIELDS) if(sw[f]!==undefined) o['s:'+id+':'+f]=J(sw[f]); }
@@ -1792,13 +1945,20 @@ function starIndex(){ if(!STARS||STARS_FOR!==S||STARS_V!==DATA_V){ STARS=starInd
 function swimChecks(){ if(!CHECKS||CHECKS_V!==DATA_V||STARS_FOR!==S){ const idx=starIndex(); CHECKS=swimChecks0(starData(),idx); CHECKS_V=DATA_V; } return CHECKS; }
 function isStar(m,e){ return !!(m&&e&&!e.relay&&starIndex().stars.has(m.id+'|'+e.id)); }
 function save(scope){
+  if(OFF.m&&scope===OFF.m.id){ if(OFF.save) OFF.save(); return; }   // a helper's copy saves to its own place, never the team data
+  if(HP&&scope===HP.meetId) hostSnapSoon(scope);   // party on: helpers get any change to the heats
   starsStale(); const now=Date.now();
   if(scope&&scope!=='core'&&S.meets[scope]){ stampMeet(S.meets[scope]); S.meets[scope].updatedAt=now; sync.dirty.add('meet_'+scope); }
   S.coreAt=now; sync.dirty.add('core');
   writeLocal(); scheduleFlush(); paintSync(); if(sync.db&&subs.meetId!==S.active) watchMeet();
 }
 const M=()=>S.meets[S.active]||null;
-const swimmer=id=>S.roster.find(s=>s.id===id);
+/* meets that live outside the team data (a party helper's own copy). OFF.m is set only while one of those
+   screens is open; everywhere else MM() is exactly M() and nothing changes. */
+const OFF={m:null,save:null,names:null,paint:null};
+const MM=()=>OFF.m||M();
+const meetById=id=>(OFF.m&&OFF.m.id===id)?OFF.m:S.meets[id];
+const swimmer=id=>(OFF.names&&OFF.names[id])||S.roster.find(s=>s.id===id);
 const swName=id=>{const s=swimmer(id);return s?(s.nick||s.first)+' '+s.last:'Unknown';};
 const shortName=id=>{const s=swimmer(id);return s?(s.nick||s.first)+' '+s.last.charAt(0)+'.':'?';};
 
@@ -1916,7 +2076,7 @@ function mergeMeet(a,b){
   for(const id in (O.swims||{})){ const OS=O.swims[id], MS=M.swims[id];
     if(!MS){ M.swims[id]=clone(OS); continue; }
     if(!oIds.has(id)) continue;   // a leftover time whose swim isn't in that copy can't be checked, so it never replaces one here
-    if(OS.time!=null&&(MS.time==null||(OS.at||0)>(MS.at||0))){ Object.assign(MS,{time:OS.time,splits:OS.splits?clone(OS.splits):undefined,splitDist:OS.splitDist,at:OS.at}); if(OS.dq!=null) MS.dq=OS.dq; if(OS.official!=null) MS.official=OS.official; }
+    if(OS.time!=null&&(MS.time==null||(OS.at||0)>(MS.at||0))){ Object.assign(MS,{time:OS.time,splits:OS.splits?clone(OS.splits):undefined,splitDist:OS.splitDist,at:OS.at}); if(OS.dq!=null) MS.dq=OS.dq; if(OS.official!=null) MS.official=OS.official; for(const f of ['src','by','own']){ if(OS[f]===undefined) delete MS[f]; else MS[f]=clone(OS[f]); } }
     if((!MS.tags||!MS.tags.length)&&OS.tags&&OS.tags.length) MS.tags=clone(OS.tags); if(!MS.note&&OS.note) MS.note=OS.note; if(!MS.rec&&OS.rec&&MS.time===OS.time) MS.rec=OS.rec; }
   for(const id in M.swims){ const g=gone['s:'+id]; const sw=M.swims[id]; if(g&&sw.time!=null&&(sw.at||0)<=g){ delete sw.time; delete sw.splits; } }
   if(O.plan&&(!M.plan||(O.plan.at||0)>(M.plan.at||0))) M.plan=clone(O.plan);
@@ -1925,6 +2085,8 @@ function mergeMeet(a,b){
   for(const k of new Set([...Object.keys(newer),...Object.keys(O)])){ if(MEET_STRUCT.includes(k)||!oWins('k:'+k)) continue; if(O[k]===undefined) delete M[k]; else M[k]=clone(O[k]); }
   for(const id in (O.swims||{})){ const OS=O.swims[id], MS=M.swims[id]; if(!OS||!MS) continue; for(const f of SW_FIELDS) if(oWins('s:'+id+':'+f)){ if(OS[f]===undefined) delete MS[f]; else MS[f]=clone(OS[f]); } }
   for(const id in (newer.swims||{})){ const NS=newer.swims[id], MS=M.swims[id]; if(!NS||!MS) continue; for(const f of SW_FIELDS){ const k='s:'+id+':'+f; if((ea[k]||0)>(eo[k]||0)){ if(NS[f]===undefined) delete MS[f]; else MS[f]=clone(NS[f]); } } }
+  // party mode: every helper report from either copy is kept (newest of each)
+  for(const id in M.swims){ const MS=M.swims[id]; for(const src of [O.swims&&O.swims[id],newer.swims&&newer.swims[id]]){ const R=src&&src.reports; if(!R) continue; const to=MS.reports=MS.reports||{}; for(const u in R) if(!to[u]||(to[u].rev||0)<(R[u].rev||0)) to[u]=clone(R[u]); } }
   for(const e of M.entries){ if(!oWins('e:'+e.id)) continue; const src=(O.entries||[]).find(x=>x.id===e.id); if(src&&map[src.ev]!=null&&hk.has(src.hk)) Object.assign(e,clone(src),{ev:map[src.ev]}); }
   M.heats.forEach((hh,i)=>{ if(!oWins('h:'+hh.k)) return; const src=(O.heats||[]).find(x=>x.k===hh.k); if(src&&map[src.ev]!=null) M.heats[i]={...clone(src),ev:map[src.ev]}; });
   const ed={...ea}; for(const k in eo) ed[k]=Math.max(ed[k]||0,eo[k]); if(Object.keys(ed).length) M.ed=ed;
@@ -2053,7 +2215,8 @@ function viewWelcome(){ const mode=UI.wMode||'up', busy=UI.wBusy?'disabled':'';
   return `<section class="welcome"><div class="w-brand">Deckside</div><p class="w-tag">The swim meet and practice timer built by a coach, for coaches. Time heats, track best times, and keep team records, right from the pool deck.</p>
     <div class="card stack w-card">${UI.wNote?`<div class="banner"><span>${esc(UI.wNote)}</span></div>`:''}${form}</div>
     ${mode!=='reset'&&welcomed()?'<button class="btn ghost" data-act="w-close">Not now, back to the app</button>':''}
-    ${mode!=='reset'&&!welcomed()?`<button class="btn w-demo" data-act="w-demo">Try the demo first</button><p class="hint w-fine">Your account keeps your team safe and synced across your phone and the pool computer. Only you can see your swimmers.</p>`:''}</section>`; }
+    ${mode!=='reset'&&!welcomed()?`<button class="btn w-demo" data-act="w-demo">Try the demo first</button><p class="hint w-fine">Your account keeps your team safe and synced across your phone and the pool computer. Only you can see your swimmers.</p>`:''}
+    ${mode!=='reset'?'<button class="btn ghost" data-act="join-open">Helping a coach time? Join a party</button>':''}</section>`; }
 async function sbSignOut(){
   try{ if(supa) await supa.auth.signOut(); }catch(e){}
   if(subs.core){ subs.core(); subs.core=null; } if(subs.meet){ subs.meet(); subs.meet=null; subs.meetId=null; }
@@ -2192,6 +2355,7 @@ function priorBest(swId,ev,course,excludeId,beforeAt,practice){
 
 /* ---------- rendering ---------- */
 function render(){ paintSpace();
+  if(helpOn()){ paintHelp(); return; } document.body.classList.remove('helping');
   const wel=needsWelcome(); document.body.classList.toggle('welcoming',wel);
   if(wel){ $('#main').innerHTML=`<div class="view">${viewWelcome()}</div>`; return; }
   if(UI.kiosk) UI.tab='display';
@@ -2336,7 +2500,7 @@ function boardCtl(m){
   return `<section class="bctl"><div class="bctl-t">Board · times<small>Taking a break? Put the next heats and lanes up for the kids.</small></div><button class="btn big go" data-act="board-heats" data-v="${esc(nst)}">Show ${esc(strokeEvName(m,nst))} heats</button>${chips}</section>`;
 }
 function closeBar(m){ const what=m.practice?(m.plan?'race day':'practice'):'meet'; const d=new Date((m.date||todayISO())+'T12:00:00').toLocaleDateString([], {weekday:'short',month:'short',day:'numeric'});
-  return `<div class="closebar"><span><span class="small muted">Open: </span><b>${esc(m.practice?d+(m.grp?' · White '+m.grp:''):(m.name||'Meet'))}</b> <span class="small muted">· everything is saved</span></span><span class="cb-acts">${!m.practice&&!m.finished?'<button class="btn sm primary" data-act="finish-meet" data-v="1">Finish meet</button>':''}<button class="btn sm" data-act="close-day">Close ${what}</button></span></div>`; }
+  return `<div class="closebar"><span><span class="small muted">Open: </span><b>${esc(m.practice?d+(m.grp?' · White '+m.grp:''):(m.name||'Meet'))}</b> <span class="small muted">· everything is saved</span></span><span class="cb-acts">${!m.finished&&m.entries.length?`<button class="btn sm" data-act="party">${HP&&HP.meetId===m.id&&HP.status==='open'?'Party on':'Party'}</button>`:''}${!m.practice&&!m.finished?'<button class="btn sm primary" data-act="finish-meet" data-v="1">Finish meet</button>':''}<button class="btn sm" data-act="close-day">Close ${what}</button></span></div>`; }
 function practiceStats(m){ let swims=0,drops=0; const dropped=new Set();
   for(const e of m.entries){ const sw=m.swims&&m.swims[e.id]; const t=entryTime(sw); if(t==null||e.relay) continue; swims++;
     const hh=m.heats.find(x=>x.k===e.hk); if(hh&&hh.test&&!m.test) continue; const ev=m.events[e.ev];
@@ -3578,6 +3742,7 @@ function viewSetup(m){
       <div class="row"><button class="btn primary" data-act="prof-save">Save profile</button></div>${coachesBox()}</div>`:`
     <div class="row"><button class="btn primary" data-act="open-welcome" data-v="in">Sign in</button><button class="btn" data-act="open-welcome" data-v="up">Create account</button></div>
     <p class="hint" style="margin:0">Use the same account on your phone and the pool computer.</p>`}
+    <div class="backup-box"><div><b>Help time a meet</b><span class="small muted">Join another coach's party with their code</span></div><button class="btn" data-act="join-open">Join a party</button></div>
     <div class="backup-box"><div><b>Backup</b><span class="small muted">${S.lastBackup?'Last downloaded '+esc(new Date(S.lastBackup).toLocaleDateString([], {month:'short',day:'numeric'})):'Keep a copy of everything on this device'}</span></div><div class="row"><button class="btn primary" data-act="dl-backup">Download backup</button><button class="btn" data-act="sheet" data-v="restore">Restore</button><button class="btn ghost" data-act="copy-backup">Copy as text</button></div></div></div>`;
  x=h; } h+=fold('sync','Account &amp; sync',sync.db?((sync.profile&&sync.profile.name)||sync.email||'Signed in')+' · synced'+agoText(sync.lastOk):'Not signed in',x);
   if(loaded&&UI.qsHidden&&!UI.qsOpen) h+=`<div class="row" style="justify-content:center"><button class="btn sm ghost" data-act="qs-fold" data-v="1">Show quick setup</button></div>`;
@@ -3602,8 +3767,8 @@ function dockSheet(){ const el=$('#sheet'); if(!el) return; const on=sheetDocked
   if(on){ const r=document.querySelector('.tile[data-card="meet"]').getBoundingClientRect(); el.style.setProperty('--dt',r.top+'px'); el.style.setProperty('--dl',r.left+'px'); el.style.setProperty('--dw',r.width+'px'); el.style.setProperty('--dh',r.height+'px'); } }
 window.addEventListener('resize',()=>{ if(UI.sheet) dockSheet(); });
 function openSheet(s){
-  if(s&&s.type==='timer'){ const m0=M(); if(m0&&UI.clockOff===m0.id&&cardShown('meet')) setClockOff(null); }
-  if(s&&s.type==='timer'&&clockInCard()){ const m=M(); UI.clock={v:s.v,meet:m&&m.id}; if(UI.sheet){ UI.sheet=null; $('#sheet').hidden=true; $('#sheet').innerHTML=''; } rememberSheet(); render(); return; }
+  if(s&&s.type==='timer'&&!OFF.m){ const m0=M(); if(m0&&UI.clockOff===m0.id&&cardShown('meet')) setClockOff(null); }
+  if(s&&s.type==='timer'&&!OFF.m&&clockInCard()){ const m=M(); UI.clock={v:s.v,meet:m&&m.id}; if(UI.sheet){ UI.sheet=null; $('#sheet').hidden=true; $('#sheet').innerHTML=''; } rememberSheet(); render(); return; }
   UI.sheet=s; renderSheet(); rememberSheet(); }
 /* ---------- the Meet card is just the clock now: results live on the Heats, Places and Display cards ---------- */
 try{ UI.clockOff=localStorage.getItem(DK+'.clockOff')||null; }catch(e){}
@@ -3634,11 +3799,12 @@ function viewClock(m){
 function paintClock(){ const tb=document.querySelector('.tbody[data-card="meet"]'); const m=M(); if(!tb||!clockInCard()) return; const v=tb.querySelector(':scope>.view'); if(v) v.innerHTML=viewClock(m); startTick(); }
 function closeSheet(){ UI.sheet=null; $('#sheet').hidden=true; $('#sheet').innerHTML=''; rememberSheet(); render(); }
 function renderSheet(){
-  const el=$('#sheet'); const s=UI.sheet; if(!s){ el.hidden=true; paintClock(); return; }
-  const m=M(); let title='',body='';
+  const el=$('#sheet'); const s=UI.sheet; if(!s){ el.hidden=true; if(OFF.m&&OFF.paint) OFF.paint(); else paintClock(); return; }
+  const m=MM(); let title='',body='';
   try{
     if(s.type==='timer'){ [title,body]=sheetTimer(m,s.v); }
     else if(s.type==='entry'){ [title,body]=sheetEntry(m,s.v); }
+    else if(s.type==='party'){ [title,body]=sheetParty(); }
     else if(s.type==='dq-reasons'){ [title,body]=sheetDQReasons(); }
     else if(s.type==='swimmer'){ [title,body]=sheetSwimmer(s.v); }
     else if(s.type==='text'){ title=s.title||'Copy'; body=`<p class="hint">Select all and copy.</p><textarea class="copytext" rows="14" readonly>${esc(s.v||'')}</textarea>`; }
@@ -3668,6 +3834,7 @@ function renderSheet(){
   el.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="sheet-h"><h3>${esc(title)}</h3><button class="x" data-act="close" aria-label="Close">×</button></div><div class="sheet-b"><div class="sheet-in">${body}</div></div></div>`;
   el.hidden=false; const b=el.querySelector('.sheet-b'); if(b&&s.keepScroll) b.scrollTop=scroll; s.keepScroll=true;
   if(s.type==='timer') startTick();
+  if(s.type==='party'){ paintQR(); UI.pSig=partySheetSig(); }
   if(s.type==='quick'&&UI.qSearch){ const i=el.querySelector('.pick-search'); if(i) filterPick(i); }
   dockSheet();
 }
@@ -3682,7 +3849,7 @@ function sheetTimer(m,hk){
   const splitDist=Math.min(sd,ev.dist);
   const laps=Math.max(1,Math.round(ev.dist/splitDist));
   const est=estimates(m);
-  let h=`<div class="tm-head"><div class="eyebrow">${m.practice?(hh.planHeat?esc(heatLabel(m,hk))+' of '+m.plan.H:'Practice · Set '+(i+1)):`E${esc(ev.num)} · Heat ${hh.heat}${hh.of?' of '+hh.of:''}${hh.est?' (est.)':''} · ~${clock(est[i])}`}</div><div class="muted">${esc(ev.title)}</div></div>`;
+  let h=`<div class="tm-head"><div class="eyebrow">${m.practice?(hh.planHeat?esc(heatLabel(m,hk))+' of '+m.plan.H:'Practice · Set '+(i+1)):`E${esc(ev.num)} · Heat ${hh.heat}${hh.of?' of '+hh.of:''}${hh.est?' (est.)':''}${m.party?'':' · ~'+clock(est[i])}`}</div><div class="muted">${esc(ev.title)}</div></div>`;
   h+=`<div class="tm-clock t" data-clock="main">${T&&T.t0?fmt(((T.doneAt||Date.now())-T.t0)/1000):'0.00'}</div>`;
   if(!T||!T.t0){
     if(!(UI.quickStop&&ents.length>1)) h+=`<div class="row" style="justify-content:center"><span class="small muted">Splits every</span><div class="segs" role="group" aria-label="Split distance">${[25,50,100].filter(d=>d<=ev.dist&&ev.dist%d===0).map(d=>`<button data-act="split-dist" data-v="${d}" aria-pressed="${d===splitDist}">${d}</button>`).join('')}</div></div>`;
@@ -3693,14 +3860,16 @@ function sheetTimer(m,hk){
   }
   const solo=ents.length===1;
   const pairs=ents.some(e=>e.offset);
-  const mine=UI.myLanes&&UI.myLanes.length?UI.myLanes:null;
-  const quick=UI.quickStop&&ents.length>1&&!mine;
-  if(!(T&&T.done)) h+=lanesBar(ents,m);
-  if(ents.length>1&&!mine) h+=`<div class="qs-bar"><button class="qs-toggle" data-act="qs-toggle" aria-pressed="${!!UI.quickStop}"><span class="sw"></span>Quick stop</button>${quick&&T&&T.t0&&(T.log||[]).length?`<button class="btn sm" data-act="qs-undo">Undo last tap</button>`:''}</div>`;
+  const mine=m.party?null:(UI.myLanes&&UI.myLanes.length?UI.myLanes:null);
+  const pOwn=hostOwners(m), pw=e=>!!(pOwn[e.id]&&!(mine&&mine.includes(e.lane))), anyOwn=ents.some(pw);   // party: lanes a helper times
+  const quick=UI.quickStop&&ents.length>1&&!mine&&!anyOwn;
+  if(m.party){ const st=helpSync(); h+=`<div class="help-sync"><span data-hbar class="p-st ${st.cls}">${esc(st.txt)}</span></div>`; }
+  if(!(T&&T.done)&&!m.party) h+=lanesBar(ents,m);
+  if(ents.length>1&&!mine&&!anyOwn) h+=`<div class="qs-bar"><button class="qs-toggle" data-act="qs-toggle" aria-pressed="${!!UI.quickStop}"><span class="sw"></span>Quick stop</button>${quick&&T&&T.t0&&(T.log||[]).length?`<button class="btn sm" data-act="qs-undo">Undo last tap</button>`:''}</div>`;
   if(quick){ h+=quickPad(m,ents,T,laps,pairs);
     if(T&&T.t0) h+=`<div class="qs-dq"><span class="small muted">DQ</span>${ents.map(e=>{ const s=m.swims&&m.swims[e.id]; return `<button class="dqbtn ${s&&s.dq?'on':''}" data-act="tm-dq" data-v="${esc(e.id)}">${esc(e.relay?'Relay':shortName(e.swimmers[0]))}${s&&s.dq?' ✓':''}</button>`; }).join('')}</div>`;
     if(T&&T.done){ const rs=ents.map(e=>({e,t:entryTime(m.swims&&m.swims[e.id])})).sort((a,b)=>(a.t??1e9)-(b.t??1e9));
-      h+=`<div class="list">${rs.map((r,i)=>`<button class="srow" data-act="entry" data-v="${esc(r.e.id)}"><span class="clock">${i+1}<small>L${r.e.lane}${r.e.offset?' · 2nd':''}</small></span><span class="who"><b>${esc(r.e.relay?'Relay':swName(r.e.swimmers[0]))}</b><span>Tap for notes</span></span><span class="res"><span class="t">${fmt(r.t)}</span>${isStar(m,r.e)?'<span class="recchip">RECORD</span>':pendingFor(m,r.e)?'<span class="recchip" style="opacity:.75">RECORD?</span>':''}${r.t!=null&&!r.e.relay?cutChip(r.e.swimmers[0],m.events[r.e.ev],entryCourse(m,m.events[r.e.ev]),r.t):''}${(pb=>pb&&r.t!=null?`<span class="small ${dClass(r.t-pb.time)}">${fmtDiff(r.t-pb.time)}</span>`:'')(m.practice?priorBest(r.e.swimmers[0],ev,entryCourse(m,ev),r.e.id,(m.swims[r.e.id]||{}).at,true):null)}</span></button>`).join('')}</div>`; }
+      h+=`<div class="list">${rs.map((r,i)=>`<button class="srow" ${m.party?'':'data-act="entry"'} data-v="${esc(r.e.id)}"><span class="clock">${i+1}<small>L${r.e.lane}${r.e.offset?' · 2nd':''}</small></span><span class="who"><b>${esc(r.e.relay?'Relay':swName(r.e.swimmers[0]))}</b><span>${m.party?helpMarkText(r.e.id):'Tap for notes'}</span></span><span class="res"><span class="t">${fmt(r.t)}</span>${isStar(m,r.e)?'<span class="recchip">RECORD</span>':pendingFor(m,r.e)?'<span class="recchip" style="opacity:.75">RECORD?</span>':''}${r.t!=null&&!r.e.relay&&!m.party?cutChip(r.e.swimmers[0],m.events[r.e.ev],entryCourse(m,m.events[r.e.ev]),r.t):''}${(pb=>pb&&r.t!=null?`<span class="small ${dClass(r.t-pb.time)}">${fmtDiff(r.t-pb.time)}</span>`:'')(m.practice?priorBest(r.e.swimmers[0],ev,entryCourse(m,ev),r.e.id,(m.swims[r.e.id]||{}).at,true):null)}</span></button>`).join('')}</div>`; }
     h+=timerFooter(m,hh,hk,T); return ['Timer',h]; }
   h+=`<div class="lanes ${pairs?'pairs':ents.length>=3?'multi':''} ${ents.length>=6?'dense':''}">`;
   const cells=[];
@@ -3713,7 +3882,7 @@ function sheetTimer(m,hk){
     const arr=T&&T.laps[e.id]||[]; const fin=T&&T.fin[e.id]; const sw=m.swims&&m.swims[e.id];
     const nm=e.relay?'Relay '+(e.team||''):swName(e.swimmers[0]);
     const dqBtn=`<button class="dqbtn ${sw&&sw.dq?'on':''}" data-act="tm-dq" data-v="${esc(e.id)}" aria-pressed="${!!(sw&&sw.dq)}">${sw&&sw.dq?'DQ ✓':'DQ'}</button>`;
-    if(mine&&!mine.includes(e.lane)){ h+=`<div class="lane other"><div class="lane-top"><div><b>${esc(nm)}</b><div class="small muted">Lane ${e.lane??'?'} · timed on the other phone</div></div><span class="t">${sw&&sw.dq?'DQ':fin?fmt(arr[arr.length-1]/1000):(T&&T.t0?'…':'—')}</span></div></div>`; continue; }
+    if(pw(e)||(mine&&!mine.includes(e.lane))){ const byH=pw(e); h+=`<div class="lane other"><div class="lane-top"><div><b>${esc(nm)}</b><div class="small muted">Lane ${e.lane??'?'} · ${byH?'timed by '+esc(pOwn[e.id].join(' & ')):'timed on the other phone'}</div></div><span class="t">${sw&&sw.dq?'DQ':fin?fmt(arr[arr.length-1]/1000):byH&&sw&&sw.time!=null?fmt(sw.time):(T&&T.t0?'…':'—')}</span></div>${byH&&sw&&partyNeedsPick(sw)?`<button class="btn sm" data-act="entry" data-v="${esc(e.id)}">2 times: pick one</button>`:''}</div>`; continue; }
     const n=arr.length; const isLast=n===laps-1;
     const lapTxt=arr.map((ms,j)=>`<span>${(j+1)*splitDist}: <b>${fmt(ms/1000)}</b>${j>0?' ('+fmt((ms-arr[j-1])/1000)+')':''}</span>`).join('');
     if(ents.length>=6){
@@ -3721,7 +3890,7 @@ function sheetTimer(m,hk){
       h+=`<div class="lane"><div class="lane-top"><b>${esc(nm)}</b><span class="t" ${fin?'':`data-clock="${esc(e.id)}" data-off="${off}"`}>${fin?fmt(arr[arr.length-1]/1000):(T&&T.t0?clockText((Date.now()-T.t0)/1000-off):'')}</span></div>
         <div class="dmeta"><span>L${e.lane}${pairs?(off?' · 2nd':' · 1st'):''}${lastS&&!fin?' · '+lastS:''}</span>${T&&T.t0&&n?`<button class="btn sm ghost" data-act="tm-undo" data-v="${esc(e.id)}">Undo</button>`:''}</div>
         ${T&&T.t0&&!fin&&!T.done?`<button class="splitbtn ${isLast?'fin':''}" data-act="tm-split" data-v="${esc(e.id)}">${isLast?'Finish':'Split '+(n+1)+'/'+laps}</button>`:''}
-        <div class="row" style="gap:6px">${fin?`<button class="btn sm" data-act="entry" data-v="${esc(e.id)}">Notes</button>`:''}${T&&T.t0?dqBtn:''}</div></div>`;
+        <div class="row" style="gap:6px">${fin&&!m.party?`<button class="btn sm" data-act="entry" data-v="${esc(e.id)}">Notes</button>`:''}${T&&T.t0?dqBtn:''}</div></div>`;
       continue;
     }
     h+=`<div class="lane ${solo?'solo':''}"><div class="lane-top"><div><b>${esc(nm)}</b><div class="small muted">${e.lane!=null?'Lane '+e.lane:'Lane ?'}${pairs?(off?' · 2nd, +'+off+'s':' · 1st'):''} · ${m.practice?(()=>{const pb=priorBest(e.swimmers[0],ev,entryCourse(m,ev),e.id,sw&&sw.at||Date.now(),true);return 'best '+(pb?fmt(pb.time):'—');})():'seed '+esc(e.seed!=null?fmt(e.seed):'NT')}${e.relay&&e.swimmers.length?' · '+e.swimmers.map(shortName).map(esc).join(', '):''}</div></div>
@@ -3729,11 +3898,11 @@ function sheetTimer(m,hk){
     if(T&&T.t0&&!fin&&!T.done) h+=`<button class="splitbtn ${isLast?'fin':''}" data-act="tm-split" data-v="${esc(e.id)}">${isLast?'Finish':'Split '+(n+1)+'/'+laps}</button>`;
     if(T&&T.t0) h+=`<div class="row" style="justify-content:flex-end">${sw&&sw.dq?`<span class="small dq-why">${esc(sw.dqReason||'DQ')}</span>`:''}${dqBtn}</div>`;
     if(lapTxt) h+=`<div class="laps">${lapTxt}</div>`;
-    if(T&&T.t0) h+=`<div class="lane-ctl">${fin?`<button class="btn sm primary" data-act="entry" data-v="${esc(e.id)}">Notes &amp; cuts</button>`:(T.done?'<span class="small muted">No time</span>':`<button class="btn sm" data-act="tm-finish" data-v="${esc(e.id)}">Finish now</button>`)}<button class="btn sm ghost" data-act="tm-undo" data-v="${esc(e.id)}" ${n?'':'disabled'}>Undo split</button></div>`;
+    if(T&&T.t0) h+=`<div class="lane-ctl">${fin&&m.party?'<span class="small muted">Saved</span>':fin?`<button class="btn sm primary" data-act="entry" data-v="${esc(e.id)}">Notes &amp; cuts</button>`:(T.done?'<span class="small muted">No time</span>':`<button class="btn sm" data-act="tm-finish" data-v="${esc(e.id)}">Finish now</button>`)}<button class="btn sm ghost" data-act="tm-undo" data-v="${esc(e.id)}" ${n?'':'disabled'}>Undo split</button></div>`;
     if(fin&&sw&&isStar(m,e)) h+=`<div class="row"><span class="recchip">NEW RECORD ✓</span></div>`;
     else if(fin&&sw&&!e.relay&&pendingFor(m,e)) h+=`<div class="row"><span class="recchip">POSSIBLE RECORD</span><button class="btn sm primary" data-act="rec-yes" data-v="${esc(m.id+'|'+e.id)}">Confirm</button><button class="btn sm" data-act="rec-no" data-v="${esc(m.id+'|'+e.id)}">Not a record</button></div>`;
     if(fin&&sw&&m.practice){ const pb=priorBest(e.swimmers[0],ev,entryCourse(m,ev),e.id,sw.at,true); const cc=cutChip(e.swimmers[0],ev,entryCourse(m,ev),entryTime(sw)); if(pb||cc) h+=`<div class="row">${pb?`<span class="chip ${dClass(entryTime(sw)-pb.time)||'later'}">${fmtDiff(entryTime(sw)-pb.time)} vs best</span>`:''}${cc}</div>`; }
-    else if(fin&&sw){ const pr=!e.relay&&isPR(m,e,sw); const ev2=m.events[e.ev]; const st=e.relay?[]:standardsFor(myGender(m,e),myAge(m,e),ev2,entryCourse(m,ev2)); const c=cutsFor(entryTime(sw),st);
+    else if(fin&&sw&&!m.party){ const pr=!e.relay&&isPR(m,e,sw); const ev2=m.events[e.ev]; const st=e.relay?[]:standardsFor(myGender(m,e),myAge(m,e),ev2,entryCourse(m,ev2)); const c=cutsFor(entryTime(sw),st);
       h+=`<div class="row">${pr?'<span class="chip pr">PR</span>':''}${e.seed!=null?`<span class="chip ${dClass(entryTime(sw)-e.seed)||'later'}">${fmtDiff(entryTime(sw)-e.seed)} vs seed</span>`:''}${c.hit.slice(-1).map(x=>`<span class="chip cut">${esc(x.name)} cut</span>`).join('')}${c.next?`<span class="chip miss">${fmt(entryTime(sw)-c.next.time)} to ${esc(c.next.name)}</span>`:''}</div>`; }
     h+='</div>';
   }
@@ -3743,6 +3912,7 @@ function sheetTimer(m,hk){
 }
 function timerFooter(m,hh,hk,T){
   let h='';
+  if(m.party&&T&&T.done){ const nk=helpNext(m,hk); if(nk){ const nh=m.heats.find(x=>x.k===nk); const ne=m.events[nh.ev]||{}; h+=`<button class="btn primary" data-act="timer" data-v="${esc(nk)}" style="min-height:64px;font-size:18px">Next: E${esc(ne.num||'')} Heat ${nh.heat} ›</button>`; } }
   if(T&&T.done){ const pr=pendingRecords().filter(x=>x.m.id===m.id&&x.e.hk===hk); h+=recConfirmHTML(pr); }
   if(m.practice&&m.plan&&hh.planHeat){ const nk=nextPlanHeat(m,hk);
     // never get stuck: end a heat that's still running, or skip one that hasn't started
@@ -3791,6 +3961,7 @@ function sheetEntry(m,eid){
   const t=entryTime(sw);
   const nm=e.relay?'Relay '+(e.team||''):swName(e.swimmers[0]);
   let h=`<div><div class="eyebrow">E${esc(ev.num)} · H${hh?hh.heat:'?'} · ${e.lane!=null?'Lane '+e.lane:'Lane ?'}</div><h2 class="up-name" style="font-size:30px">${esc(nm)}</h2><div class="muted">${esc(ev.title)}${e.relay&&e.swimmers.length?' · '+e.swimmers.map(swName).map(esc).join(', '):''}</div></div>`;
+  h+=partyWhoHTML(m,e,sw);
   if(sw.time!=null||sw.official!=null||sw.dq){
     h+=`<div class="card stack"><div class="row" style="justify-content:space-between;align-items:flex-end"><div><div class="eyebrow">${sw.dq?'Disqualified':sw.official!=null?'Official time':'Hand time'}</div><div class="bigtime t">${sw.dq?'DQ':fmt(t)}</div>${sw.official!=null&&sw.time!=null?`<div class="small muted">Hand ${fmt(sw.time)}</div>`:''}</div>
       <div class="row">${!sw.dq&&!e.relay&&isPR(m,e,sw)?'<span class="chip pr">PR</span>':''}</div></div>
@@ -4060,9 +4231,10 @@ function sheetAddEntry(m){
 let rafOn=false, wake=null;
 function startTick(){ if(rafOn) return; rafOn=true; requestAnimationFrame(tick); }
 function tick(){
-  const m=M(); const s=UI.sheet&&UI.sheet.type==='timer'?UI.sheet:(clockInCard()&&document.querySelector('.tbody[data-card="meet"] .clk')?{type:'timer',v:clockKey(m)}:null);
+  const m=MM(); const s=UI.sheet&&UI.sheet.type==='timer'?UI.sheet:(clockInCard()&&document.querySelector('.tbody[data-card="meet"] .clk')?{type:'timer',v:clockKey(m)}:null);
   if(!s||s.type!=='timer'||!m){ rafOn=false; return; }
   const T=m.timers&&m.timers[s.v];
+  if(m.party&&!(tick.hb>Date.now()-1000)){ tick.hb=Date.now(); paintHelpBar(); }
   if(T&&T.t0&&!T.done){ const now=Date.now(); document.querySelectorAll('[data-clock]').forEach(el=>{ el.textContent=clockText((now-T.t0)/1000-(+(el.dataset.off||0))); });
     document.querySelectorAll('[data-wait]').forEach(el=>{ const left=(+el.dataset.wait)-(now-T.t0)/1000; if(left>0) el.textContent='Go in '+Math.ceil(left); else { el.textContent=el.dataset.next||''; el.removeAttribute('data-wait'); } }); }
   requestAnimationFrame(tick);
@@ -4070,14 +4242,16 @@ function tick(){
 async function keepAwake(on){ try{ if(on&&!wake&&navigator.wakeLock){ wake=await navigator.wakeLock.request('screen'); wake.addEventListener('release',()=>{wake=null;}); } if(!on&&wake){ await wake.release(); wake=null; } }catch(e){} }
 function clockText(t){ return t<0?'Go in '+Math.ceil(-t):fmt(t); }
 function buzz(){ try{ navigator.vibrate&&navigator.vibrate(25); }catch(e){} }
+/* party mode: a time the coach timed (or cleared) himself is his own, not a helper's */
+function noSrc(sw){ if(sw){ delete sw.src; delete sw.by; delete sw.own; } }
 function finalize(m,T,eid){
   const arr=T.laps[eid]; if(!arr||!arr.length) return;
   m.swims=m.swims||{}; const prev=m.swims[eid]||{tags:[],note:''};
-  m.swims[eid]=Object.assign({},prev,{time:round2(arr[arr.length-1]/1000),splits:arr.map(x=>round2(x/1000)),splitDist:T.splitDist,at:T.t0}); delete m.swims[eid].rec;
+  m.swims[eid]=Object.assign({},prev,{time:round2(arr[arr.length-1]/1000),splits:arr.map(x=>round2(x/1000)),splitDist:T.splitDist,at:T.t0}); delete m.swims[eid].rec; noSrc(m.swims[eid]);
   T.fin[eid]=true;
-  try{ const e0=m.entries.find(x=>x.id===eid); const r=e0&&pendingFor(m,e0); if(r){ setTimeout(()=>toast('Possible record! '+swName(e0.swimmers[0])+' · '+recEvName(r.ev)+' · '+fmt(r.t)+'. Confirm it below.'),50); try{ navigator.vibrate&&navigator.vibrate([60,60,60,60,120]); }catch(x){} } }catch(x){}
-  const ents=m.entries.filter(e=>e.hk===T.hk);
-  if(ents.every(e=>T.fin[e.id])){ T.done=true; T.doneAt=Date.now(); keepAwake(false); }
+  if(!m.party) try{ const e0=m.entries.find(x=>x.id===eid); const r=e0&&pendingFor(m,e0); if(r){ setTimeout(()=>toast('Possible record! '+swName(e0.swimmers[0])+' · '+recEvName(r.ev)+' · '+fmt(r.t)+'. Confirm it below.'),50); try{ navigator.vibrate&&navigator.vibrate([60,60,60,60,120]); }catch(x){} } }catch(x){}
+  const ents=m.entries.filter(e=>e.hk===T.hk); const own=hostOwners(m), mine=UI.myLanes||[];
+  if(ents.every(e=>T.fin[e.id]||(own[e.id]&&!mine.includes(e.lane)))){ T.done=true; T.doneAt=Date.now(); keepAwake(false); }
 }
 
 /* ---------- actions ---------- */
@@ -4088,7 +4262,7 @@ function toastUndo(msg,fn){ const t=$('#toast'); t.innerHTML=`<span>${esc(msg)}<
    and the lanes stay tappable while it's open (it's a small panel, not a full-screen dialog). ---------- */
 function dqOpen(mid,eid){ UI.dqp={mid,eid,other:false}; paintDQ(); }
 function dqClose(){ UI.dqp=null; paintDQ(); }
-function paintDQ(){ const el=$('#dqp'); if(!el) return; const p=UI.dqp; const m=p&&S.meets[p.mid]; const e=m&&m.entries.find(x=>x.id===p.eid);
+function paintDQ(){ const el=$('#dqp'); if(!el) return; const p=UI.dqp; const m=p&&meetById(p.mid); const e=m&&m.entries.find(x=>x.id===p.eid);
   if(!e){ el.hidden=true; el.innerHTML=''; UI.dqp=null; return; }
   const ev=m.events[e.ev]||{}; const sw=(m.swims||{})[e.id]||{}; const list=dqReasonsFor(ev.stroke,!!(e.relay||ev.relay),S.dqReasons);
   const nm=e.relay?'Relay '+(e.team||''):swName(e.swimmers[0]);
@@ -4102,10 +4276,10 @@ function paintDQ(){ const el=$('#dqp'); if(!el) return; const p=UI.dqp; const m=
   if(p.other) h+=`<div class="dqp-o"><input class="inp" id="dqp-note" maxlength="80" placeholder="Short note (optional)" autocomplete="off"><button class="btn primary" data-act="dq-other-save">Save</button></div>`;
   h+=`<div class="dqp-f"><button class="btn sm ghost" data-act="dq-edit">Edit this list</button></div>`;
   el.innerHTML=h; el.hidden=false; if(p.other){ const i=$('#dqp-note'); if(i) i.focus(); } }
-function dqApply(mid,eid,reason,note){ const m=S.meets[mid]; if(!m) return; m.swims=m.swims||{}; const sw=m.swims[eid]=m.swims[eid]||{tags:[],note:''};
+function dqApply(mid,eid,reason,note){ const m=meetById(mid); if(!m) return; m.swims=m.swims||{}; const sw=m.swims[eid]=m.swims[eid]||{tags:[],note:''};
   const prev=reason==null?dqClear(sw):dqSet(sw,reason,note); save(m.id); dqClose(); rer();
   const e=m.entries.find(x=>x.id===eid); const who=e?(e.relay?'Relay':shortName(e.swimmers[0])):'';
-  toastUndo(reason==null?'DQ removed · '+who:'DQ · '+who+' · '+sw.dqReason,()=>{ const mm=S.meets[mid], s2=mm&&mm.swims&&mm.swims[eid]; if(!s2) return; dqRestore(s2,prev); save(mid); rer(); toast('Undone'); }); }
+  toastUndo(reason==null?'DQ removed · '+who:'DQ · '+who+' · '+sw.dqReason,()=>{ const mm=meetById(mid), s2=mm&&mm.swims&&mm.swims[eid]; if(!s2) return; dqRestore(s2,prev); save(mid); rer(); toast('Undone'); }); }
 /* a meet's DQs, grouped by swimmer */
 function dqListHTML(m){ if(!m||!m.entries) return ''; const by={}; let n=0;
   for(const e of m.entries){ const sw=m.swims&&m.swims[e.id]; if(!sw||!sw.dq) continue; const k=e.relay?'relay:'+(e.team||''):e.swimmers[0]; (by[k]=by[k]||[]).push({e,sw}); n++; }
@@ -4115,7 +4289,7 @@ function sheetDQReasons(){ const c=S.dqReasons||{}; const rows=[['FR','Freestyle
   return ['DQ reasons',`<p class="hint" style="margin:0">One reason per line. The picker shows the event's stroke first, then "Any event", then Other with a note.</p>${rows.map(([k,t])=>`<label class="f">${t}<textarea class="inp" rows="${Math.max(2,((c[k]||DQ_REASONS[k]).length))}" data-dqr="${k}" spellcheck="false">${esc((c[k]||DQ_REASONS[k]).join('\n'))}</textarea></label>`).join('')}
     <div class="row"><button class="btn primary" data-act="dqr-save">Save lists</button><button class="btn ghost" data-act="dqr-reset">Back to the standard lists</button></div>`]; }
 function delSwim(mm,v){ const sw=mm&&mm.swims&&mm.swims[v]; if(!sw) return false;
-  delete sw.time; delete sw.splits; delete sw.rec; delete sw.official; delete sw.dq; mm.gone=mm.gone||{}; mm.gone['s:'+v]=Date.now();
+  delete sw.time; delete sw.splits; delete sw.rec; delete sw.official; delete sw.dq; noSrc(sw); mm.gone=mm.gone||{}; mm.gone['s:'+v]=Date.now();
   const e=mm.entries.find(x=>x.id===v); const T=e&&mm.timers&&mm.timers[e.hk]; if(T){ if(T.laps) delete T.laps[v]; if(T.fin) delete T.fin[v]; }
   save(mm.id); return true; }
 function deleteMeet(id){ if(!S.meets[id]) return; delete S.meets[id]; S.meetOrder=S.meetOrder.filter(x=>x!==id); S.deleted=[...(S.deleted||[]),id]; sync.dirty.add('del_'+id); if(sync.db) ref('raw_'+id).delete().catch(()=>{}); if(S.active===id) S.active=S.meetOrder[0]||null; try{localStorage.removeItem(DK+'.raw.'+id);}catch(e){} save('core'); }
@@ -4133,21 +4307,21 @@ function doSplit(m,v,finishNow,now){
 }
 function undoSplit(m,v){
   const e=m.entries.find(x=>x.id===v); if(!e) return; const T=m.timers[e.hk]; if(!T||!T.laps[v]||!T.laps[v].length) return; T.laps[v].pop();
-  if(T.fin[v]){ delete T.fin[v]; T.done=false; delete T.doneAt; const sw=m.swims[v]; if(sw){ delete sw.time; delete sw.splits; } }
+  if(T.fin[v]){ delete T.fin[v]; T.done=false; delete T.doneAt; const sw=m.swims[v]; if(sw){ delete sw.time; delete sw.splits; noSrc(sw); } }
   save(m.id); renderSheet();
 }
 /* record the time on touch-down, not on lift, so close finishes are accurate */
 document.addEventListener('pointerdown',ev=>{
   const b=ev.target.closest('[data-act="tm-split"]'); if(!b||b.disabled||ev.button>0) return;
   const now=Date.now(); ev.preventDefault(); lastFastTap=now; lastFastXY=[ev.clientX,ev.clientY];
-  const m=M(); if(m) doSplit(m,b.dataset.v,b.dataset.finish==='1',now);
+  const m=MM(); if(m) doSplit(m,b.dataset.v,b.dataset.finish==='1',now);
 },{passive:false});
 document.addEventListener('click',async ev=>{
   // the tap was already used to record a time (the lanes repaint under the finger, so ignore a click at the same spot)
   if(Date.now()-lastFastTap<700&&ev.target.closest('.qpad,.lanes,.dqp-stops')&&Math.hypot(ev.clientX-lastFastXY[0],ev.clientY-lastFastXY[1])<40) return;
   const b=ev.target.closest('[data-act]'); if(!b) return;
   if(b.tagName==='INPUT'&&b.type==='checkbox') return; // handled on change
-  const act=b.dataset.act, v=b.dataset.v, m=M();
+  const act=b.dataset.act, v=b.dataset.v, m=MM();
   switch(act){
     case 'tab': UI.attEdit=false; if(v==='setup') UI.tab='setup'; else if(CARD_IDS.includes(v)) putDown(v); else UI.tab=UI.table[UI.table.length-1]||''; try{localStorage.setItem(LS+'.tab',UI.tab);}catch(e){} if(UI.sheet){UI.sheet=null;$('#sheet').hidden=true;} render(); window.scrollTo(0,0); break;
     case 'card': { if(UI.sheet&&!(sheetDocked()&&v!=='meet')){UI.sheet=null;$('#sheet').hidden=true;} UI.attEdit=false;
@@ -4263,7 +4437,7 @@ document.addEventListener('click',async ev=>{
     case 'ml-start': UI.noStart=!UI.noStart; try{ localStorage.setItem(DK+'.noStart',UI.noStart?'1':'0'); }catch(e){} renderSheet(); break;
     case 'tm-dq': if(m) dqOpen(m.id,v); break;
     case 'dq-close': dqClose(); break;
-    case 'dq-pick': { const p=UI.dqp; const mm=p&&S.meets[p.mid]; const e=mm&&mm.entries.find(x=>x.id===p.eid); if(!e) break; const ev=mm.events[e.ev]||{}; const r=dqReasonsFor(ev.stroke,!!(e.relay||ev.relay),S.dqReasons)[+v]; if(r) dqApply(p.mid,p.eid,r); break; }
+    case 'dq-pick': { const p=UI.dqp; const mm=p&&meetById(p.mid); const e=mm&&mm.entries.find(x=>x.id===p.eid); if(!e) break; const ev=mm.events[e.ev]||{}; const r=dqReasonsFor(ev.stroke,!!(e.relay||ev.relay),S.dqReasons)[+v]; if(r) dqApply(p.mid,p.eid,r); break; }
     case 'dq-other': if(UI.dqp){ UI.dqp.other=true; paintDQ(); } break;
     case 'dq-other-save': { const p=UI.dqp; if(p) dqApply(p.mid,p.eid,'Other',(($('#dqp-note')||{}).value||'')); break; }
     case 'dq-remove': { const p=UI.dqp; if(p) dqApply(p.mid,p.eid,null); break; }
@@ -4271,15 +4445,35 @@ document.addEventListener('click',async ev=>{
     case 'dq-edit': dqClose(); openSheet({type:'dq-reasons'}); break;
     case 'dqr-save': { const o={}; document.querySelectorAll('[data-dqr]').forEach(t=>{ o[t.dataset.dqr]=t.value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean); }); S.dqReasons=o; save('core'); closeSheet(); toast('DQ reasons saved'); break; }
     case 'dqr-reset': S.dqReasons=null; save('core'); renderSheet(); toast('Back to the standard lists'); break;
+    case 'party': openSheet({type:'party'}); paintParty(); break;
+    case 'party-start': hostStart(); break;
+    case 'party-copy': { const l=joinLink(HP.code); try{ await navigator.clipboard.writeText(l); toast('Join link copied'); }catch(e){ openSheet({type:'text',title:'Join link',v:l}); } break; }
+    case 'party-share': { try{ await navigator.share({title:'Help me time',text:'Join my Deckside party: code '+fmtCode(HP.code),url:joinLink(HP.code)}); }catch(e){} break; }
+    case 'party-ok': hostMember(v,'approved'); break;
+    case 'party-no': hostMember(v,'denied'); break;
+    case 'pq-later': { const mem=HP&&HP.members||{}; UI.pqHide=Object.keys(mem).filter(u=>mem[u].status==='pending').sort((a,b)=>String(mem[a].requested_at).localeCompare(String(mem[b].requested_at))).join(','); paintParty(); break; }
+    case 'party-lane': { const [u,l]=v.split('|'); const mb=HP&&HP.members[u]; if(!mb) break; const L=new Set(mb.lanes||[]); L.has(+l)?L.delete(+l):L.add(+l); hostMember(u,null,[...L].sort((a,b)=>a-b),null); break; }
+    case 'party-swopen': UI.pSw=UI.pSw===v?null:v; renderSheet(); break;
+    case 'party-sw': { const i=v.indexOf('|'), u=v.slice(0,i), sid=v.slice(i+1); const mb=HP&&HP.members[u]; if(!mb) break; const W=new Set(mb.swimmers||[]); W.has(sid)?W.delete(sid):W.add(sid); hostMember(u,null,null,[...W]); break; }
+    case 'party-rm': if(!arm('p-rm-'+v)){ renderSheet(); break; } hostMember(v,'removed'); break;
+    case 'party-end': if(!arm('p-end')){ renderSheet(); break; } hostEnd(); break;
+    case 'party-done': hostDone(); break;
+    case 'party-pick': { const i=v.indexOf('|'), eid=v.slice(0,i), key=v.slice(i+1); const hm=hostMeet()||m; const sw=hm&&hm.swims&&hm.swims[eid]; if(!sw) break; if(partyPick(sw,key)){ save(hm.id); toast('Using '+(key==='me'?'your':(sw.by||'their')+"'s")+' time · '+fmt(sw.time)); } rer(); paintParty(); break; }
+    case 'join-open': UI.joinOpen=true; UI.joinCode=UI.joinCode||''; if(UI.sheet){ UI.sheet=null; $('#sheet').hidden=true; } render(); window.scrollTo(0,0); break;
+    case 'join-cancel': UI.joinOpen=false; render(); break;
+    case 'join-go': helpJoin(); break;
+    case 'join-again': if(JP){ UI.joinCode=JP.code; const keep=JP; JP=null; jpSave(); UI.joinOpen=true; render(); setTimeout(()=>{ const n=$('#j-name'); if(n&&!n.value) n.value=keep.name||''; },0); } break;
+    case 'help-leave': { if(JP&&partyPending(JP).length&&!arm('help-leave')){ toast("Times are still sending. Tap again to leave anyway (they'd be lost)."); break; } helpLeave(); break; }
+    case 'help-all': UI.helpAll=!UI.helpAll; render(); break;
     case 'toast-undo': { const f=UI.undo; UI.undo=null; $('#toast').hidden=true; if(f) f(); break; }
     case 'tm-split': case 'tm-finish': { if(act==='tm-split'&&Date.now()-lastFastTap<800) break; doSplit(m,v,act==='tm-finish'||b.dataset.finish==='1',Date.now()); break; }
     case 'qs-toggle': UI.quickStop=!UI.quickStop; try{ localStorage.setItem(DK+'.qs',UI.quickStop?'1':'0'); }catch(e){} renderSheet(); break;
     case 'qs-undo': { const s0=UI.sheet; const T=m.timers&&m.timers[s0&&s0.v]; if(!T||!T.log||!T.log.length) break; const eid=T.log.pop(); undoSplit(m,eid); break; }
     case 'tm-undo': { const T=m.timers[(m.entries.find(x=>x.id===v)||{}).hk]; if(T&&T.log){ const i=T.log.lastIndexOf(v); if(i>=0) T.log.splice(i,1); } undoSplit(m,v); break; }
-    case 'tm-reset': { if(!arm('tm-reset')){ renderSheet(); break; } const T=m.timers[v]; if(T){ m.gone=m.gone||{}; const gt=Date.now(); m.gone['t:'+v]=gt; m.entries.filter(e=>e.hk===v).forEach(e=>m.gone['s:'+e.id]=gt); for(const id in T.fin){ const sw=m.swims[id]; if(sw){ delete sw.time; delete sw.splits; delete sw.rec; } } delete m.timers[v]; } keepAwake(false); save(m.id); renderSheet(); break; }
+    case 'tm-reset': { if(!arm('tm-reset')){ renderSheet(); break; } const T=m.timers[v]; if(T){ m.gone=m.gone||{}; const gt=Date.now(); m.gone['t:'+v]=gt; m.entries.filter(e=>e.hk===v).forEach(e=>m.gone['s:'+e.id]=gt); for(const id in T.fin){ const sw=m.swims[id]; if(sw){ delete sw.time; delete sw.splits; delete sw.rec; noSrc(sw); } } delete m.timers[v]; } keepAwake(false); save(m.id); renderSheet(); break; }
     case 'tag': { m.swims=m.swims||{}; const sw=m.swims[v]=m.swims[v]||{tags:[],note:''}; sw.tags=sw.tags||[]; const tg=b.dataset.tag; sw.tags=sw.tags.includes(tg)?sw.tags.filter(x=>x!==tg):[...sw.tags,tg]; save(m.id); renderSheet(); break; }
     case 'add-tag': { const inp=$('#newtag'); const tg=(inp.value||'').trim(); if(!tg) break; if(!S.tags.includes(tg)) S.tags.push(tg); m.swims=m.swims||{}; const sw=m.swims[v]=m.swims[v]||{tags:[],note:''}; sw.tags=[...new Set([...(sw.tags||[]),tg])]; save(m.id); renderSheet(); break; }
-    case 'clear-time': { if(!arm('clr-'+v)){ renderSheet(); break; } const sw=m.swims[v]; if(sw){ delete sw.time; delete sw.splits; } const e=m.entries.find(x=>x.id===v); const T=m.timers&&m.timers[e.hk]; if(T){ delete T.fin[v]; delete T.laps[v]; T.done=false; } save(m.id); renderSheet(); break; }
+    case 'clear-time': { if(!arm('clr-'+v)){ renderSheet(); break; } const sw=m.swims[v]; if(sw){ delete sw.time; delete sw.splits; noSrc(sw); } const e=m.entries.find(x=>x.id===v); const T=m.timers&&m.timers[e.hk]; if(T){ delete T.fin[v]; delete T.laps[v]; T.done=false; } save(m.id); renderSheet(); break; }
     case 'rm-entry': { if(!arm('rm-'+v)){ renderSheet(); break; } m.gone=m.gone||{}; m.gone['e:'+v]=Date.now(); m.entries=m.entries.filter(x=>x.id!==v); if(m.swims) delete m.swims[v]; save(m.id); closeSheet(); break; }
     case 'rm-swimmer': { if(!arm('rm-sw')){ renderSheet(); break; } const sm=swimmer(v); if(sm){ sm.out=Date.now(); for(const d in (S.attendance||{})) if(d>=todayISO()) S.attendance[d]=S.attendance[d].filter(x=>x!==v); } save('core'); closeSheet(); render(); toast(swName(v)+' removed. Past times are kept.'); break; }
     case 'att-rm': { if(!arm('att-rm-'+v)){ render(); break; } const sm=swimmer(v); if(sm){ sm.out=Date.now(); for(const d in (S.attendance||{})) if(d>=todayISO()) S.attendance[d]=S.attendance[d].filter(x=>x!==v); } save('core'); render(); toast(swName(v)+' removed from the roster. Past times are kept.'); break; }
@@ -4838,6 +5032,273 @@ function demoState(){
   return st;
 }
 
+/* ======================= Party mode (screens and network) =======================
+   Nothing here runs unless a party is started (host) or joined (helper). Timers never start or stop from the
+   network: helpers time on their own phones and only finished swims travel, through the outbox in the core. */
+const PH_KEY='deckside.partyHost', PJ_KEY='deckside.partyHelp';
+var HP=null, JP=null;   // var: read by save() and render(), which can run before this line
+try{ HP=JSON.parse(localStorage.getItem(PH_KEY)||'null'); }catch(e){ HP=null; }
+try{ JP=JSON.parse(localStorage.getItem(PJ_KEY)||'null'); }catch(e){ JP=null; }
+function hpSave(){ try{ if(HP) localStorage.setItem(PH_KEY,JSON.stringify(HP)); else localStorage.removeItem(PH_KEY); }catch(e){} }
+function jpSave(){ try{ if(JP) localStorage.setItem(PJ_KEY,JSON.stringify(JP)); else localStorage.removeItem(PJ_KEY); }catch(e){} }
+const hostMeet=()=>HP&&S.meets[HP.meetId]||null;
+const hostName=()=>((sync.profile&&sync.profile.name)||'').trim()||'Coach';
+/* the lanes helpers time on the host's phone: entryId -> [names]. Only while the party is open. */
+function hostOwners(m){ return HP&&HP.status==='open'&&m&&m.id===HP.meetId?partyOwnersOf(m.entries,HP.members):{}; }
+function hostPicks(){ const m=hostMeet(); if(!m) return []; return m.entries.filter(e=>partyNeedsPick((m.swims||{})[e.id])); }
+function joinLink(code){ let u=location.origin+location.pathname+'?join='+encodeURIComponent(code); const c=supaConn();
+  if(c&&c.url&&c.url!==DECKSIDE_DB.url){ try{ u+='&db='+btoa(JSON.stringify({url:c.url,key:c.key})).replace(/=+$/,''); }catch(e){} } return u; }
+const fmtCode=c=>String(c||'').replace(/^(...)(...)$/,'$1 $2');
+
+/* ---------- host ---------- */
+let hpT=null, hpBusy=false, hpCh=null, hpSnapT=null;
+function hostLoop(now){ clearTimeout(hpT); if(!HP) return;
+  if(HP.status==='ended'&&Date.now()-(HP.endedAt||0)>12*36e5) return;   // nothing more can come in
+  const iv=document.hidden?20000:(UI.sheet&&UI.sheet.type==='party')?2500:4000; hpT=setTimeout(hostPoll,now?50:iv); }
+async function hostPoll(){
+  if(!HP) return; if(hpBusy||!sync.db){ hostLoop(); return; }
+  hpBusy=true; let changed=[], fresh=[];
+  try{
+    const mr=await withTimeout(sync.db.from('deckside_party_members').select('user_id,name,status,lanes,swimmers,pending,requested_at,last_seen').eq('party_id',HP.id),12000);
+    if(mr.error) throw mr.error;
+    const was=HP.members||{}, mem={};
+    for(const x of mr.data||[]){ mem[x.user_id]={name:x.name,status:x.status,lanes:x.lanes||[],swimmers:x.swimmers||[],pending:x.pending||0,last_seen:x.last_seen,requested_at:x.requested_at};
+      if(x.status==='pending'&&!(was[x.user_id]&&was[x.user_id].status==='pending'&&was[x.user_id].requested_at===x.requested_at)) fresh.push(x.user_id); }
+    HP.members=mem;
+    let q=sync.db.from('deckside_party_times').select('user_id,entry_id,time,splits,split_dist,dq,dq_reason,rev,finished_at,received_at').eq('party_id',HP.id).order('received_at',{ascending:true}).limit(1000);
+    if(HP.since) q=q.gt('received_at',new Date(Date.parse(HP.since)-5000).toISOString());   // a little overlap: rows are applied by rev, so twice is harmless
+    const tr=await withTimeout(q,12000); if(tr.error) throw tr.error;
+    const rows=tr.data||[]; const m=hostMeet();
+    if(rows.length){ HP.since=rows[rows.length-1].received_at; HP.got=(HP.got||0);
+      if(m){ const names={}; for(const u in mem) names[u]=mem[u].name; changed=partyApply(m,rows,names); } }
+    if(m&&changed.length){ save(m.id); HP.got=(HP.got||0)+changed.length;
+      // helper times go through the same record check as the coach's own
+      for(const eid of changed){ const e=m.entries.find(x=>x.id===eid); const r=e&&!e.relay&&pendingFor(m,e); if(r){ toast('Possible record! '+swName(e.swimmers[0])+' · '+recEvName(r.ev)+' · '+fmt(r.t)+'. Confirm it on the swim.'); break; } } }
+    HP.lastOk=Date.now(); HP.err=null;
+  }catch(e){ HP.err=String((e&&e.message)||e); }
+  finally{ hpBusy=false; hpSave(); if(fresh.length){ UI.pqHide=null; buzz(); } if(changed.length) liveRender(); paintParty(); hostLoop(); }
+}
+function hostLive(){ if(hpCh||!HP||!sync.db||HP.status!=='open') return;
+  try{ const poke=()=>hostLoop(true);
+    hpCh=sync.db.channel('party-'+HP.id).on('postgres_changes',{event:'*',schema:'public',table:'deckside_party_members',filter:'party_id=eq.'+HP.id},poke)
+      .on('postgres_changes',{event:'*',schema:'public',table:'deckside_party_times',filter:'party_id=eq.'+HP.id},poke).subscribe(); }catch(e){ hpCh=null; } }
+function hostUnlive(){ try{ if(hpCh&&sync.db) sync.db.removeChannel(hpCh); }catch(e){} hpCh=null; }
+async function hostStart(){
+  const m=M(); const snap=partySnapshot(m,S.roster); if(!snap){ toast('Open a meet with heats first'); return; }
+  if(!sync.db){ toast('Sign in first to host a party'); return; }
+  UI.pBusy=true; renderSheet();
+  try{ const r=await withTimeout(sync.db.rpc('deckside_party_start',{p_meet_id:m.id,p_meet:snap,p_host_name:hostName()}),15000); if(r.error) throw r.error;
+    hostUnlive(); HP={id:r.data.id,code:r.data.code,meetId:m.id,status:'open',at:Date.now(),members:{},since:null,snapSig:JSON.stringify(snap)}; hpSave();
+    hostLive(); hostLoop(true); toast('Party started · code '+fmtCode(HP.code)); }
+  catch(e){ const msg=String((e&&e.message)||e); toast(/deckside_party_start|function|schema cache|does not exist/i.test(msg)?'Party mode needs its one-time setup in Supabase first.':"Couldn't start the party. Check your connection."); }
+  finally{ UI.pBusy=false; renderSheet(); paintParty(); } }
+function hostSnapSoon(id){ if(!HP||HP.status!=='open'||id!==HP.meetId) return; clearTimeout(hpSnapT); hpSnapT=setTimeout(hostSnapPush,1500); }
+async function hostSnapPush(){ if(!HP||HP.status!=='open'||!sync.db) return; const m=hostMeet(); const snap=partySnapshot(m,S.roster); if(!snap) return; const sig=JSON.stringify(snap); if(sig===HP.snapSig) return;
+  try{ const r=await withTimeout(sync.db.rpc('deckside_party_set_meet',{p_party:HP.id,p_meet:snap}),15000); if(r.error) throw r.error; HP.snapSig=sig; hpSave(); }
+  catch(e){ clearTimeout(hpSnapT); hpSnapT=setTimeout(hostSnapPush,10000); } }
+async function hostMember(uid,status,lanes,swimmers){ if(!HP||!sync.db) return; const mb=HP.members[uid]; if(!mb) return; const before=JSON.parse(JSON.stringify(mb));
+  if(status) mb.status=status; if(lanes) mb.lanes=lanes; if(swimmers) mb.swimmers=swimmers; paintParty(); if(UI.sheet&&UI.sheet.type==='timer') renderSheet();
+  try{ const r=await withTimeout(sync.db.rpc('deckside_party_member_set',{p_party:HP.id,p_user:uid,p_status:status||null,p_lanes:lanes||null,p_swimmers:swimmers||null}),12000); if(r.error) throw r.error;
+    hpSave(); if(status==='removed') toast(mb.name+' is out of the party'); if(status==='approved') toast(mb.name+' is in. Give them lanes in the party.'); }
+  catch(e){ Object.assign(mb,before); toast("Couldn't reach the server. Try again."); }
+  paintParty(); if(UI.sheet&&UI.sheet.type==='timer') renderSheet(); hostLoop(true); }
+async function hostEnd(){ if(!HP||!sync.db) return;
+  try{ const r=await withTimeout(sync.db.rpc('deckside_party_end',{p_party:HP.id}),12000); if(r.error) throw r.error;
+    HP.status='ended'; HP.endedAt=Date.now(); hpSave(); hostUnlive(); toast("Party ended. Helpers' last times can still come in."); hostLoop(true); }
+  catch(e){ toast("Couldn't end the party. Check your connection and try again."); }
+  paintParty(); renderSheet(); }
+function hostDone(){ hostUnlive(); clearTimeout(hpT); HP=null; hpSave(); paintParty(); if(UI.sheet&&UI.sheet.type==='party') closeSheet(); else rer(); }
+
+/* QR code for the join link, drawn on this phone (no network needed) */
+let qrLib=null; const qrCache={};
+async function qrSVG(text){ if(qrCache[text]) return qrCache[text]; try{ if(!window.qrcode){ if(!qrLib) qrLib=loadScript('vendor/qrcode.js'); await qrLib; }
+  const q=window.qrcode(0,'M'); q.addData(text); q.make(); const n=q.getModuleCount(), pad=3; let d='';
+  for(let r=0;r<n;r++) for(let c=0;c<n;c++) if(q.isDark(r,c)) d+=`M${c+pad} ${r+pad}h1v1h-1z`;
+  return qrCache[text]=`<svg viewBox="0 0 ${n+pad*2} ${n+pad*2}" role="img" aria-label="QR code to join the party" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`; }
+  catch(e){ return ''; } }
+function paintQR(){ const el=document.getElementById('p-qr'); if(!el||!HP) return; const link=joinLink(HP.code); if(el.dataset.for===link) return;
+  qrSVG(link).then(s=>{ const e2=document.getElementById('p-qr'); if(e2&&s){ e2.innerHTML=s; e2.dataset.for=link; } }); }
+
+function memLine(mb){ const ago=mb.last_seen?agoText(Date.parse(mb.last_seen)):'';
+  if(mb.status!=='approved') return '';
+  if(mb.pending>0) return `<span class="p-st wait">${mb.pending} waiting on their phone${ago?' · seen'+ago:''}</span>`;
+  return `<span class="p-st ok">${mb.last_seen?'All sent · seen'+ago:'Not timing yet'}</span>`; }
+function sheetParty(){
+  const m=M();
+  if(!HP){
+    if(!m||!m.entries||!m.entries.length) return ['Party',`<p class="hint">Open a meet day with heats first, then start the party from it.</p>`];
+    let h=`<div class="stack"><p style="margin:0"><b>Get help timing ${esc(m.name||'this meet')}.</b> Helpers time on their own phones and send you each finished time. They don't need an account or the app.</p>
+      <ol class="p-steps"><li>Start the party. You get a short code and a QR code.</li><li>Helpers scan it, or type the code, and ask to join.</li><li>You approve them and give each one lanes or swimmers.</li></ol>`;
+    h+=sync.db?`<button class="btn primary p-big" data-act="party-start" ${UI.pBusy?'disabled':''}>${UI.pBusy?'Starting…':'Start a party'}</button>`
+      :`<div class="banner"><span>Sign in first. Hosting a party uses your Deckside account.</span><button class="btn sm" data-act="open-welcome" data-v="in">Sign in</button></div>`;
+    h+=`<p class="hint" style="margin:0">Every time is saved on the helper's phone first, so bad pool wifi never loses one. If two people time the same swim, both are kept and you pick.</p></div>`;
+    return ['Party',h]; }
+  const hm=hostMeet(); const mem=HP.members||{}; const ids=Object.keys(mem);
+  const pend=ids.filter(u=>mem[u].status==='pending').sort((a,b)=>String(mem[a].requested_at).localeCompare(String(mem[b].requested_at)));
+  const inn=ids.filter(u=>mem[u].status==='approved').sort((a,b)=>mem[a].name.localeCompare(mem[b].name));
+  const out=ids.filter(u=>mem[u].status==='removed');
+  let h='';
+  if(HP.status==='open'){
+    h+=`<div class="p-code"><div class="eyebrow">Party code</div><div class="p-code-v t">${esc(fmtCode(HP.code))}</div>${(()=>{ const l=joinLink(HP.code); return qrCache[l]?`<div class="p-qr" id="p-qr" data-for="${esc(l)}">${qrCache[l]}</div>`:'<div class="p-qr" id="p-qr"></div>'; })()}
+      <div class="row" style="justify-content:center"><button class="btn sm" data-act="party-copy">Copy join link</button>${navigator.share?'<button class="btn sm" data-act="party-share">Share</button>':''}</div>
+      <p class="hint" style="margin:0;text-align:center">Helpers scan this with their phone's camera. Or they open Deckside, tap Join a party, and type the code.</p></div>`;
+  } else h+=`<div class="banner"><span><b>Party ended</b>${HP.endedAt?' at '+esc(clock(HP.endedAt)):''}. The code doesn't work any more. Times helpers still had on their phones can come in for 12 hours.</span></div>`;
+  if(!hm) h+=`<div class="banner"><span>The meet for this party isn't open on this phone. Times from helpers wait on the server until it is.</span></div>`;
+  if(HP.err&&Date.now()-(HP.lastOk||0)>15000) h+=`<p class="small muted" style="margin:0">Can't reach the server right now. Helpers' times are safe on their phones and come in when you're back online.</p>`;
+  if(pend.length) h+=`<section class="stack"><div class="sec-h"><h2>Asking to join</h2><span class="small muted">${pend.length}</span></div>${pend.map(u=>`<div class="p-req"><b>${esc(mem[u].name)}</b><span class="p-req-b"><button class="btn sm primary" data-act="party-ok" data-v="${esc(u)}">Approve</button><button class="btn sm" data-act="party-no" data-v="${esc(u)}">Deny</button></span></div>`).join('')}</section>`;
+  const picks=hostPicks();
+  if(picks.length&&hm) h+=`<section class="stack"><div class="sec-h"><h2>Two times for one swim</h2><span class="small muted">pick one</span></div>${picks.map(e=>pickRow(hm,e)).join('')}</section>`;
+  const maxL=hm?Math.max(hm.lanes||0,...hm.entries.map(e=>+e.lane||0),1):8;
+  const sws=hm?[...new Set(hm.entries.filter(e=>!e.relay).map(e=>e.swimmers[0]).filter(Boolean))].sort((a,b)=>swName(a).localeCompare(swName(b))):[];
+  h+=`<section class="stack"><div class="sec-h"><h2>Helpers</h2><span class="small muted">${inn.length||'none yet'}</span></div>`;
+  if(!inn.length) h+=`<p class="hint" style="margin:0">Nobody in yet. Requests pop up on your screen as they come in.</p>`;
+  for(const u of inn){ const mb=mem[u]; const L=new Set(mb.lanes||[]), W=new Set(mb.swimmers||[]); const open=UI.pSw===u;
+    h+=`<div class="card stack p-mem"><div class="p-mem-h"><b>${esc(mb.name)}</b>${memLine(mb)}</div>
+      ${HP.status==='open'?`<div class="p-lanes"><span class="small muted">Lanes</span><div class="ml-chips">${Array.from({length:maxL},(_,i)=>i+1).map(l=>`<button data-act="party-lane" data-v="${esc(u)}|${l}" aria-pressed="${L.has(l)}">${l}</button>`).join('')}</div></div>
+      <button class="btn sm ghost" data-act="party-swopen" data-v="${esc(u)}">${open?'Hide swimmers':'Or pick swimmers'}${W.size?' ('+W.size+')':''}</button>
+      ${open?`<div class="p-sws">${sws.map(s=>`<button data-act="party-sw" data-v="${esc(u)}|${esc(s)}" aria-pressed="${W.has(s)}">${esc(swName(s))}</button>`).join('')}</div>`:''}
+      ${!L.size&&!W.size?'<span class="small p-st wait">No lanes yet: they can\'t time until you give them some</span>':''}
+      <div class="row" style="justify-content:flex-end"><button class="btn sm danger ${UI.armed==='p-rm-'+u?'armed':''}" data-act="party-rm" data-v="${esc(u)}">${UI.armed==='p-rm-'+u?'Tap again to remove':'Remove'}</button></div>`:''}</div>`; }
+  if(out.length) h+=`<p class="small muted" style="margin:0">Removed: ${out.map(u=>esc(mem[u].name)).join(', ')}</p>`;
+  h+=`</section>`;
+  h+=`<p class="small muted" style="margin:0">${HP.got?HP.got+' time'+(HP.got===1?'':'s')+' from helpers so far':'No helper times yet'}${HP.lastOk?' · checked'+agoText(HP.lastOk):''}</p>`;
+  if(HP.status==='open') h+=`<button class="btn danger ${UI.armed==='p-end'?'armed':''}" data-act="party-end" style="min-height:52px">${UI.armed==='p-end'?'Tap again to end the party':'End party'}</button>`;
+  else h+=`<button class="btn primary" data-act="party-done" style="min-height:52px">Done, close the party</button>`;
+  return ['Party',h]; }
+/* one swim two people timed: each time with who timed it, tap one to use it */
+function pickRow(m,e){ const sw=m.swims[e.id]; const hh=m.heats.find(x=>x.k===e.hk); const ev=m.events[e.ev]||{};
+  const cur=sw.src||'me';
+  return `<div class="card p-pick"><div class="small muted">E${esc(ev.num||'')} · H${hh?hh.heat:'?'} · Lane ${e.lane??'?'}</div><b>${esc(e.relay?'Relay '+(e.team||''):swName(e.swimmers[0]))}</b>
+    <div class="p-cands">${partyCands(sw).map(c=>`<button class="p-cand ${c.key===cur?'on':''}" data-act="party-pick" data-v="${esc(e.id)}|${esc(c.key)}"><span>${esc(c.by)}</span><b class="t">${fmt(c.time)}</b><i>${c.key===cur?'in use':'use this'}</i></button>`).join('')}</div></div>`; }
+/* who timed a swim, on the swim's own sheet. Shown only when helpers were involved. */
+function partyWhoHTML(m,e,sw){ if(!sw||(!sw.reports&&!sw.src)) return ''; const c=partyCands(sw); if(!c.length&&!sw.dqBy) return '';
+  const cur=sw.src||'me'; const need=partyNeedsPick(sw);
+  let h=`<div class="card stack"><div class="sec-h"><h2 style="font-size:18px">${need?'Two times: pick one':'Timed by'}</h2></div><div class="p-cands">${c.map(x=>`<button class="p-cand ${x.key===cur?'on':''}" data-act="party-pick" data-v="${esc(e.id)}|${esc(x.key)}"><span>${esc(x.by)}</span><b class="t">${fmt(x.time)}</b><i>${x.key===cur?'in use':'use this'}</i></button>`).join('')}</div>`;
+  if(sw.dq&&sw.dqBy) h+=`<p class="small muted" style="margin:0">DQ marked by ${esc(((sw.reports||{})[sw.dqBy]||{}).by||'a helper')}</p>`;
+  for(const k in (sw.reports||{})){ const r=sw.reports[k]; if(r.dq&&k!==sw.dqBy) h+=`<p class="small muted" style="margin:0">${esc(r.by)} also marked DQ: ${esc(r.dqReason||'no reason')}</p>`; }
+  return h+'</div>'; }
+/* the bar under the header while a party is on, and the pop-up for join requests */
+function paintParty(){
+  const bar=document.getElementById('pbar'), pq=document.getElementById('pq');
+  if(bar){ if(!HP){ bar.hidden=true; bar.innerHTML=''; } else { const mem=HP.members||{}; const n=Object.values(mem).filter(x=>x.status==='approved').length, w=Object.values(mem).filter(x=>x.status==='pending').length, p=hostPicks().length;
+      bar.hidden=false; bar.innerHTML=`<button class="pbar-b" data-act="party"><span class="pbar-t"><b>${HP.status==='open'?'Party '+esc(fmtCode(HP.code)):'Party ended'}</b> · ${n} helper${n===1?'':'s'}</span>${w?`<span class="pbar-n bad">${w} asking</span>`:''}${p?`<span class="pbar-n warn">${p} to pick</span>`:''}${HP.err&&Date.now()-(HP.lastOk||0)>15000?'<span class="pbar-n">offline</span>':''}<span aria-hidden="true">›</span></button>`; } }
+  if(pq){ const mem=HP&&HP.status==='open'?HP.members||{}:{}; const pend=Object.keys(mem).filter(u=>mem[u].status==='pending').sort((a,b)=>String(mem[a].requested_at).localeCompare(String(mem[b].requested_at)));
+    const showSheet=UI.sheet&&UI.sheet.type==='party';
+    if(!pend.length||showSheet||UI.pqHide===pend.join(',')){ pq.hidden=true; pq.innerHTML=''; }
+    else { const u=pend[0]; pq.hidden=false; pq.innerHTML=`<div class="pq-t"><b>${esc(mem[u].name)}</b> wants to help time${pend.length>1?` <span class="small">+${pend.length-1} more</span>`:''}</div><div class="pq-b"><button class="btn sm primary" data-act="party-ok" data-v="${esc(u)}">Approve</button><button class="btn sm" data-act="party-no" data-v="${esc(u)}">Deny</button><button class="btn sm ghost" data-act="pq-later" aria-label="Later">Later</button></div>`; } }
+  // redraw the open party sheet only when something on it changed (it would flicker otherwise)
+  if(UI.sheet&&UI.sheet.type==='party'&&!document.activeElement.closest?.('input,textarea')&&partySheetSig()!==UI.pSig) renderSheet();
+}
+function partySheetSig(){ const m=hostMeet();
+  return JSON.stringify([HP&&[HP.status,HP.members,HP.got,!!(HP.err&&Date.now()-(HP.lastOk||0)>15000),HP.lastOk?Math.floor((Date.now()-HP.lastOk)/60000):-1],hostPicks().map(e=>e.id+':'+partySig(m.swims[e.id])+':'+(m.swims[e.id].src||'')),UI.armed,UI.pSw,UI.pBusy,!!sync.db]); }
+
+/* ---------- helper ---------- */
+let pdb=null, jpT=null, jpBusy=false, jpCh=null;
+async function partyDb(){ if(pdb) return pdb; if(!window.supabase) await loadScript('vendor/supabase.js'); const c=(JP&&JP.db)||UI.joinDb||DECKSIDE_DB;
+  pdb=window.supabase.createClient(c.url,c.key,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'deckside.party.auth'}}); return pdb; }   // its own sign-in, apart from any Deckside account on this phone
+async function partyUid(){ const db=await partyDb(); const {data}=await db.auth.getSession(); if(data&&data.session) return data.session.user.id;
+  const r=await db.auth.signInAnonymously(); if(r.error) throw r.error; return r.data.user.id; }
+const helpOn=()=>!!(JP||UI.joinOpen);
+function helpMeet(){ if(!JP||!JP.snap||JP.member!=='approved'||JP.party!=='open') return null; const hm=partyHelpMeet(JP); return hm; }
+/* the helper's timer runs on their own copy, through the same timer code as the coach's */
+function helpBind(){ const hm=helpMeet(); if(!hm){ OFF.m=null; OFF.names=null; OFF.save=null; OFF.paint=null; return; }
+  const names={}; for(const id in (hm.names||{})) names[id]=Object.assign({id},hm.names[id]);
+  OFF.m=hm; OFF.names=names; OFF.save=helpSaved; OFF.paint=()=>render(); }
+function helpSaved(){ if(!JP) return; const n=partyQueue(JP); jpSave(); if(n) helpLoop(true); }
+function helpLoop(now){ clearTimeout(jpT); if(!JP||JP.closed) return; if(JP.member==='denied') return;
+  const busy=partyPending(JP).length||JP.member==='pending'; const iv=document.hidden?15000:busy?3000:5000; jpT=setTimeout(helpPoll,now?50:iv); }
+async function helpPoll(){ if(!JP) return; if(jpBusy){ helpLoop(); return; } jpBusy=true; const before=JSON.stringify([JP.member,JP.party,JP.lanes,JP.swimmers,JP.snapAt,partyPending(JP).length,Object.keys(JP.bad||{}).length]);
+  try{ const db=await partyDb();
+    if(JP.member==='approved'&&partyPending(JP).length){ const r=await partyFlush(JP,(n,a)=>withTimeout(db.rpc(n,a),15000)); if(r.offline) throw new Error('offline'); }
+    const st=await withTimeout(db.rpc('deckside_party_state',{p_party:JP.id,p_since:JP.snap?JP.snapAt:null}),12000); if(st.error) throw st.error; const d=st.data||{};
+    if(d.member==='none') JP.member='removed';
+    else { JP.member=d.member; JP.party=d.party; if(d.name) JP.name=d.name; if(d.host_name) JP.host_name=d.host_name; JP.lanes=d.lanes||[]; JP.swimmers=d.swimmers||[]; if(d.meet){ JP.snap=d.meet; JP.snapAt=d.updated_at; } }
+    if(JP.member==='approved'&&JP.party==='open') helpLive();
+    JP.lastOk=Date.now(); JP.err=null; }
+  catch(e){ JP.err='offline'; }
+  finally{ jpBusy=false;
+    // the party is over or they're out: the meet leaves this phone now. Only times still waiting to go (and their labels) stay.
+    if(JP.member!=='approved'||JP.party!=='open'){ const keep=new Set(partyPending(JP).concat(partyRefused(JP)).map(x=>x.entry_id));
+      JP.snap=null; JP.snapAt=null; JP.swims={}; JP.timers={}; JP.last={}; if(JP.labels) for(const k in JP.labels) if(!keep.has(k)) delete JP.labels[k]; helpUnlive(); }
+    jpSave(); helpBind();
+    const after=JSON.stringify([JP.member,JP.party,JP.lanes,JP.swimmers,JP.snapAt,partyPending(JP).length,Object.keys(JP.bad||{}).length]);
+    if(after!==before){ if(UI.sheet&&UI.sheet.type==='timer'&&!OFF.m){ UI.sheet=null; $('#sheet').hidden=true; } if(!(UI.sheet&&UI.sheet.type==='timer')) render(); else { renderSheet(); paintHelpBar(); } } else paintHelpBar();
+    helpLoop(); } }
+function helpLive(){ if(jpCh||!pdb||!JP||!JP.uid) return; try{ jpCh=pdb.channel('help-'+JP.id).on('postgres_changes',{event:'*',schema:'public',table:'deckside_party_members',filter:'user_id=eq.'+JP.uid},()=>helpLoop(true)).subscribe(); }catch(e){ jpCh=null; } }
+function helpUnlive(){ try{ if(jpCh&&pdb) pdb.removeChannel(jpCh); }catch(e){} jpCh=null; }
+async function helpJoin(){ const code=partyCode(($('#j-code')||{}).value), name=String(($('#j-name')||{}).value||'').trim().slice(0,40);
+  if(!partyCodeOk(code)){ toast('The code is 6 letters and numbers. Check it with the coach.'); return; }
+  if(!name){ toast('Add your name so the coach knows who you are'); return; }
+  try{ localStorage.setItem('deckside.party.name',name); }catch(e){}
+  UI.jBusy=true; render();
+  try{ const uid=await withTimeout(partyUid(),15000); const db=await partyDb();
+    const r=await withTimeout(db.rpc('deckside_party_request',{p_code:code,p_name:name}),15000); if(r.error) throw r.error; const d=r.data||{};
+    if(d.error==='not_found'){ toast('No open party with that code. Check it with the coach.'); return; }
+    if(d.error){ toast("Couldn't ask to join right now. Try again in a minute."); return; }
+    if(!JP||JP.id!==d.party_id) JP={id:d.party_id,timers:{},swims:{},outbox:{},last:{},acked:{},bad:{}};
+    Object.assign(JP,{code,name,uid,member:d.status,party:'open',host_name:d.host_name||'the coach',db:UI.joinDb||null}); UI.joinOpen=false; jpSave(); helpLoop(true); }
+  catch(e){ const msg=String((e&&e.message)||e); toast(/anonymous/i.test(msg)?"The coach's party setup isn't finished yet (anonymous sign-ins are off in Supabase).":"Couldn't connect. Check your internet and try again."); }
+  finally{ UI.jBusy=false; render(); } }
+function helpLeave(){ helpUnlive(); clearTimeout(jpT); JP=null; jpSave(); OFF.m=null; OFF.names=null; OFF.save=null; OFF.paint=null; UI.joinOpen=false; if(UI.sheet){ UI.sheet=null; $('#sheet').hidden=true; } render(); }
+function helpSync(){ if(!JP) return {cls:'',txt:''}; const p=partyPending(JP).length, b=partyRefused(JP).length;
+  if(p&&JP.err) return {cls:'wait',txt:'Offline · '+p+' time'+(p===1?'':'s')+' saved on this phone'};
+  if(p) return {cls:'wait',txt:'Sending '+p+' time'+(p===1?'':'s')+'…'};
+  if(b) return {cls:'bad',txt:b+' not sent (see below)'};
+  return {cls:'ok',txt:Object.keys(JP.acked||{}).length?'All times sent ✓':(JP.err?'Offline':'Connected')}; }
+function paintHelpBar(){ if(!JP) return; const s=helpSync(); document.querySelectorAll('[data-hbar]').forEach(el=>{ el.className='p-st '+s.cls; el.textContent=s.txt; }); }
+function helpMarkText(eid){ if(!JP) return ''; const o=(JP.outbox||{})[eid]; if(!o) return ''; const A=(JP.acked||{})[eid]||0, B=(JP.bad||{})[eid]; return B&&B.rev>=o.rev&&o.rev>A?'Not sent':o.rev>A?'Waiting to send…':'Sent ✓'; }
+/* status of one swim on this phone */
+function helpMark(eid){ if(!JP) return ''; const o=(JP.outbox||{})[eid]; if(!o) return ''; const A=(JP.acked||{})[eid]||0, B=(JP.bad||{})[eid];
+  if(B&&B.rev>=o.rev&&o.rev>A) return '<span class="hm-s bad" title="Not sent">!</span>'; return o.rev>A?'<span class="hm-s wait" title="Waiting to send">…</span>':'<span class="hm-s ok" title="Sent">✓</span>'; }
+function viewHelp(){
+  const savedName=(()=>{ try{ return localStorage.getItem('deckside.party.name')||''; }catch(e){ return ''; } })();
+  if(!JP){ const busy=UI.jBusy?'disabled':'';
+    return `<section class="welcome help"><div class="w-brand">Deckside</div><div class="card stack w-card"><h2 style="margin:0">Help time a meet</h2>
+      <p class="hint" style="margin:0">Type the party code the coach shows you, or scan their QR code. No account needed: the coach lets you in.</p>
+      <label class="f">Party code<input id="j-code" value="${esc(fmtCode(UI.joinCode||''))}" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="9" placeholder="K7Q 4P2" class="t"></label>
+      <label class="f">Your name<input id="j-name" value="${esc(savedName)}" autocomplete="given-name" maxlength="40" placeholder="Alex"></label>
+      <button class="btn primary big" data-act="join-go" ${busy}>${UI.jBusy?'Asking…':'Ask to join'}</button></div>
+      <button class="btn ghost" data-act="join-cancel">Not now</button></section>`; }
+  const host=esc(JP.host_name||'the coach');
+  const refused=partyRefused(JP), pend=partyPending(JP);
+  const leftover=list=>list.length?`<div class="card stack"><b>${list===refused?'Not sent':'Still on this phone'}</b><p class="hint" style="margin:0">${list===refused?'These lanes aren\'t yours any more, so the coach\'s phone won\'t take them. Show the coach:':'Show these to the coach if they don\'t get through:'}</p>${list.map(x=>`<div class="row" style="justify-content:space-between"><span>${esc((JP.labels&&JP.labels[x.entry_id])||'Swim')}</span><b class="t">${x.time!=null?fmt(x.time):''}${x.dq?' DQ':''}</b></div>`).join('')}</div>`:'';
+  if(JP.member==='pending') return `<section class="welcome help"><div class="w-brand">Deckside</div><div class="card stack w-card" style="text-align:center"><div class="p-spin" aria-hidden="true"></div><h2 style="margin:0">Waiting for ${host}</h2><p class="hint" style="margin:0">You asked to join as <b>${esc(JP.name)}</b>. This screen moves on by itself once you're let in.</p><p class="small muted" style="margin:0">Party ${esc(fmtCode(JP.code))}</p></div><button class="btn ghost" data-act="help-leave">Cancel</button></section>`;
+  if(JP.member==='denied') return `<section class="welcome help"><div class="card stack w-card"><h2 style="margin:0">Not let in</h2><p class="hint" style="margin:0">${host} didn't approve this request. If that was a mistake, ask again.</p><button class="btn primary" data-act="join-again">Ask again</button></div><button class="btn ghost" data-act="help-leave">Close</button></section>`;
+  if(JP.member==='removed') return `<section class="welcome help"><div class="card stack w-card"><h2 style="margin:0">You're out of the party</h2><p class="hint" style="margin:0">${host} removed you, or the party is gone. The meet isn't on this phone any more.</p></div>${leftover(pend.concat(refused))}<button class="btn ghost" data-act="help-leave">Close</button></section>`;
+  if(JP.party==='ended'){ if(pend.length) return `<section class="welcome help"><div class="card stack w-card" style="text-align:center"><div class="p-spin" aria-hidden="true"></div><h2 style="margin:0">Party's over</h2><p class="hint" style="margin:0">Sending your last ${pend.length} time${pend.length===1?'':'s'} to ${host}. Keep this open until it says they're sent.</p><span data-hbar class="p-st wait"></span></div>${leftover(pend)}</section>`;
+    return `<section class="welcome help"><div class="card stack w-card" style="text-align:center"><h2 style="margin:0">Thanks for helping!</h2><p class="hint" style="margin:0">The party is over and all your times reached ${host}.</p></div>${leftover(refused)}<button class="btn primary" data-act="help-leave">Close</button></section>`; }
+  // approved and open
+  const hm=helpMeet(); const mine=hm?hm.entries:[]; const sn=JP.snap||{};
+  let h=`<div class="help-top"><div><div class="eyebrow">Timing for ${host}</div><b>${esc(sn.name||'Meet')}</b><div class="small muted">${(JP.lanes||[]).length?'Lane'+((JP.lanes||[]).length>1?'s ':' ')+esc((JP.lanes||[]).join(', ')):''}${(JP.lanes||[]).length&&(JP.swimmers||[]).length?' · ':''}${(JP.swimmers||[]).length?(JP.swimmers||[]).length+' swimmer'+((JP.swimmers||[]).length>1?'s':''):''}</div></div><span data-hbar class="p-st"></span></div>`;
+  if(!JP.snap) return h+`<div class="card empty"><h3>Getting the heats…</h3><p>They show up here in a few seconds.</p></div>`;
+  if(!mine.length) return h+`<div class="card empty"><h3>You're in</h3><p>Waiting for ${host} to give you lanes. This updates by itself.</p></div>`+helpHeats(hm,false);
+  h+=refused.length?leftover(refused):'';
+  return h+helpHeats(hm,true); }
+/* the heats, in meet order, with this helper's swims and whether each one was sent */
+function helpHeats(hm,mineOnly){ if(!hm) return ''; const all=UI.helpAll||!mineOnly; const sn=JP.snap||{}; const names=hm.names||{};
+  const nm=e=>e.relay?'Relay '+(e.team||''):(names[e.swimmers[0]]?names[e.swimmers[0]].first+' '+names[e.swimmers[0]].last:'Swimmer');
+  const myIds=new Set(hm.entries.map(e=>e.id)); JP.labels=JP.labels||{};
+  let cur=null; const out=[];
+  for(const hh of sn.heats||[]){ const ents=(sn.entries||[]).filter(e=>e.hk===hh.k).sort((a,b)=>(a.lane||0)-(b.lane||0)||(a.slot||0)-(b.slot||0)); const mine=ents.filter(e=>myIds.has(e.id));
+    if(!mine.length&&!all) continue; const ev=(sn.events||[])[hh.ev]||{}; const T=(JP.timers||{})[hh.k]; const done=mine.length&&mine.every(e=>{ const s=JP.swims[e.id]; return s&&(s.time!=null||s.dq); });
+    for(const e of mine) JP.labels[e.id]=`E${ev.num||''} H${hh.heat} · L${e.lane??'?'} ${nm(e)}`;
+    const isCur=!cur&&mine.length&&!done; if(isCur) cur=hh.k;
+    out.push(`<div class="card help-heat ${isCur?'cur':''} ${done?'done':''} ${T&&T.t0&&!T.done?'run':''}"><div class="help-hh"><span><b>E${esc(ev.num||'')} · ${esc(ev.title||(ev.dist+' '+(STROKE_NAME[ev.stroke]||'')))}</b><span class="small muted"> · Heat ${hh.heat}${hh.of?' of '+hh.of:''}</span></span>${isCur?'<span class="hm-badge">Up next</span>':T&&T.t0&&!T.done?'<span class="hm-badge run">Running</span>':''}</div>
+      <div class="help-lanes">${ents.filter(e=>all||myIds.has(e.id)).map(e=>{ const s=JP.swims[e.id]; const me=myIds.has(e.id); return `<div class="help-l ${me?'mine':''}"><span class="hm-ln">${e.lane??'?'}</span><span class="help-n">${esc(nm(e))}</span>${me?`<span class="t">${s&&s.dq?'DQ':s&&s.time!=null?fmt(s.time):''}</span>${helpMark(e.id)}`:''}</div>`; }).join('')}</div>
+      ${mine.length?`<button class="btn ${isCur?'primary':''}" data-act="timer" data-v="${esc(hh.k)}" style="min-height:${isCur?60:44}px">${done?'Open timer':'Time this heat'}</button>`:''}</div>`); }
+  const tog=`<div class="row" style="justify-content:space-between"><span class="small muted">${all?'Every heat':'Your heats only'}</span><button class="btn sm ghost" data-act="help-all">${all?'Show only mine':'Show every heat'}</button></div>`;
+  return (mineOnly?tog:'')+`<div class="stack">${out.join('')||'<p class="hint">No heats yet.</p>'}</div>`; }
+function paintHelp(){ document.body.classList.add('helping'); $('#main').innerHTML=`<div class="view help-view">${viewHelp()}</div>`; paintHelpBar(); }
+/* a link like …?join=K7Q4P2 opens the join form with the code filled in */
+(()=>{ try{ const q=new URLSearchParams(location.search); const c=q.get('join'); if(!c) return; const code=partyCode(c);
+    const db=q.get('db'); if(db){ try{ const o=JSON.parse(atob(db)); if(o&&/^https:\/\/[a-z0-9-]+\.supabase\.(co|in)$/.test(o.url)&&o.key) UI.joinDb={url:o.url,key:o.key}; }catch(e){} }
+    if(!(JP&&JP.code===code)){ UI.joinOpen=true; UI.joinCode=code; }
+    if(WIN_HISTORY&&WIN_HISTORY.replaceState) WIN_HISTORY.replaceState(null,'',location.pathname); }catch(e){} })();
+if(JP){ helpBind(); helpLoop(true); }
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) return; if(JP) helpLoop(true); if(HP) hostLoop(true); });
+window.addEventListener('online',()=>{ if(JP) helpLoop(true); if(HP) hostLoop(true); });
+
+function helpNext(m,hk){ const i=m.heats.findIndex(x=>x.k===hk); for(const hh of m.heats.slice(i+1)){ const es=m.entries.filter(e=>e.hk===hh.k); if(es.length&&!es.every(e=>{ const s=m.swims[e.id]; return s&&(s.time!=null||s.dq); })) return hh.k; } return null; }
 /* ---------- boot ---------- */
 if(!loadLocal()){ S=SPACE.id==='white'?demoState():blank(); writeLocal(); }
 S.testMode=false;   // test mode never carries over: every time the app opens, times count
@@ -4845,7 +5306,8 @@ restoreDraft(false);
 cleanupSub30(); cleanupOver330(); if(!supaCfg()){ cleanupBFree(); cleanupBFree2(); } render();
 if(UI.kiosk){ keepAwake(true); document.addEventListener('pointerdown',function fsOnce(){ document.removeEventListener('pointerdown',fsOnce); try{ if(UI.kiosk&&document.fullscreenEnabled&&!document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{}); }catch(e){} }); }
 else reopenSheet();
-initSync().then(()=>{ if(UI.kiosk) render(); else if(!UI.sheet) reopenSheet(); });
+initSync().then(()=>{ if(UI.kiosk) render(); else if(!UI.sheet) reopenSheet(); if(HP){ paintParty(); hostLoop(true); } });
+paintParty();
 if('serviceWorker' in navigator){ window.addEventListener('load',()=>{ navigator.serviceWorker.register('sw.js').then(reg=>{
     // check for a new version every few minutes, so a board left open all day still gets updates
     setInterval(()=>reg.update().catch(()=>{}),3*60*1000);
@@ -4853,7 +5315,7 @@ if('serviceWorker' in navigator){ window.addEventListener('load',()=>{ navigator
   }).catch(()=>{}); });
   // a new version took over: the board reloads right away (its data is synced); the phone waits until nothing is being timed
   const hadCtl=!!navigator.serviceWorker.controller; let pendingReload=false;
-  const timing=()=>Object.values(S.meets||{}).some(m=>Object.values(m.timers||{}).some(T=>T&&T.t0&&!T.done));
+  const timing=()=>Object.values(S.meets||{}).some(m=>Object.values(m.timers||{}).some(T=>T&&T.t0&&!T.done))||!!(JP&&Object.values(JP.timers||{}).some(T=>T&&T.t0&&!T.done));
   const tryReload=back=>{ if(!pendingReload||UI.hm) return;
     if(cardShown('display')||UI.kiosk){ if(!document.fullscreenElement) appReload(); else if(!UI.updReady){ UI.updReady=true; render(); } }   // a reload would drop full screen: show a tap-to-update button instead
     else if(back&&!timing()) appReload(); };   // phone: only when coming back to the app, never mid-heat

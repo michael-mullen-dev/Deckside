@@ -1,10 +1,10 @@
 // Deckside offline support: keeps the app and its files on the device so it opens with no signal.
-const CACHE = 'deckside-v101';
+const CACHE = 'deckside-v102';
 const CORE = [
   './', './index.html', './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './apple-touch-icon.png',
   './vendor/supabase.js', './vendor/591.supabase.js',
-  './vendor/pdf.min.js', './vendor/pdf.worker.min.js'
+  './vendor/pdf.min.js', './vendor/pdf.worker.min.js', './vendor/qrcode.js'
 ];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
