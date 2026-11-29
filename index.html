@@ -1918,7 +1918,7 @@ const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMo
 
 function blank(){ return {v:1,records:[],attendance:{},roster:[],standards:[],meets:{},meetOrder:[],active:null,tags:TAGS_DEFAULT.slice(),coreAt:0,deleted:[],demo:false}; }
 let S=null, localOK=true;
-const APP_V='106';   // keep in step with sw.js CACHE
+const APP_V='107';   // keep in step with sw.js CACHE
 const UI={secOpen:{},tab:'meet',sheet:null,hideDone:true,draft:null,armed:null};
 UI.quickStop=true;
 try{ UI.kiosk=localStorage.getItem(LS+'.kiosk')==='1'; }catch(e){}
@@ -2288,20 +2288,20 @@ async function sbAuth(mode){
 }
 function wv(id){ const el=$('#'+id); return el?(el.value||'').trim():''; }
 async function wAuth(mode){
-  const email=wv('w-email'), pw=($('#w-pw')||{}).value||'', name=wv('w-name'), team=wv('w-team');
+  const email=wv('w-email'), pw=($('#w-pw')||{}).value||'', name=wv('w-name'), team=wv('w-team'), newPw=($('#w-newpw')||{}).value||'';   // read before the screen redraws
   if(mode!=='forgot'&&mode!=='reset'&&(!email||pw.length<6)){ toast('Enter your email and a password (6+ characters)'); return; }
   if(mode==='up'&&!name){ toast('Add your name'); return; }
   UI.wBusy=true; render();
   try{
     const c=supaConn(); supa=supa||await supaClient(c.url,c.key); const back=location.origin+location.pathname;
     if(mode==='forgot'){ if(!email){ toast('Enter your email'); return; } const r=await supa.auth.resetPasswordForEmail(email,{redirectTo:back}); if(r.error){ toast(r.error.message); return; } UI.wNote='Check your email for a link to set a new password.'; return; }
-    if(mode==='reset'){ const np=($('#w-newpw')||{}).value||''; if(np.length<6){ toast('Use 6 or more characters'); return; } const r=await supa.auth.updateUser({password:np}); if(r.error){ toast(r.error.message); return; }
-      UI.showWelcome=false; UI.wMode=null; history.replaceState(null,'',back); await initSync(); toast('Password updated. You\'re signed in.'); return; }
+    if(mode==='reset'){ const np=newPw; if(np.length<6){ toast('Use 6 or more characters'); return; } const r=await supa.auth.updateUser({password:np}); if(r.error){ toast(r.error.message); return; }
+      UI.showWelcome=false; UI.wMode=null; try{ WIN_HISTORY.replaceState(null,'',back); }catch(x){} await initSync(); toast('Password updated. You\'re signed in.'); return; }
     const r=mode==='up'?await supa.auth.signUp({email,password:pw,options:{data:{name,team},emailRedirectTo:back}}):await supa.auth.signInWithPassword({email,password:pw});
-    if(r.error){ toast(/fetch|network/i.test(r.error.message)?"Couldn't connect. Check your internet and try again.":r.error.message); return; }
+    if(r.error){ toast(/fetch|network|load failed/i.test(r.error.message)?(navigator.onLine===false?"You're offline. Connect to the internet and try again.":"Couldn't reach the Deckside server ("+r.error.message+"). Your wifi may be fine: try again in a minute."):r.error.message); return; }
     if(!r.data.session){ UI.wMode='in'; UI.wNote='Almost there. We sent a confirmation link to '+email+'. Tap it, then sign in here.'; return; }
     UI.showWelcome=false; setWelcomed(); await initSync(); toast(mode==='up'?'Welcome to Deckside, '+name.split(' ')[0]+'!':'Signed in'); 
-  }catch(e){ toast("Couldn't connect. Check your internet and try again."); }
+  }catch(e){ console.error('sign in',e); toast(navigator.onLine===false?"You're offline. Connect to the internet and try again.":"Sign in hit a problem: "+String((e&&e.message)||e).slice(0,120)); }
   finally{ UI.wBusy=false; render(); }
 }
 async function saveProfile(){ if(!sync.db) return; const name=wv('p-name'), team=wv('p-team');
