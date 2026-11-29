@@ -1165,6 +1165,22 @@ html.hm-on body{position:fixed;left:0;right:0;width:100%}
 #hm .hm-chip.run{border-color:var(--hm-lane);box-shadow:inset 0 -7px 0 var(--hm-lane)}
 #hm .hm-chip.done{opacity:.55}
 #hm .hm-chip[aria-current="true"]{background:var(--hm-ink);color:var(--hm-bg);border-color:var(--hm-ink);opacity:1}
+#hm .hm-top{grid-template-columns:minmax(0,1fr) auto auto}
+#hm .hm-sw{display:inline-flex;border:2px solid var(--hm-ink);border-radius:14px;overflow:hidden;flex:none}
+#hm .hm-sw button{border:0;background:transparent;color:var(--hm-ink);font:800 17px/1 var(--body);min-height:56px;padding:0 14px}
+#hm .hm-sw button[aria-pressed="true"]{background:var(--hm-ink);color:var(--hm-bg)}
+#hm .hm-fl{border:2px solid var(--hm-line);background:var(--hm-card);color:var(--hm-ink);font:700 15px/1 var(--body);min-height:40px;padding:0 12px;border-radius:12px}
+#hm .hm-fl[aria-pressed="true"]{background:var(--hm-ink);color:var(--hm-bg);border-color:var(--hm-ink)}
+#hm .hm-list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:10px;padding-bottom:84px}
+#hm .hm-gh{margin:10px 0 0;font-family:var(--display);font-weight:700;font-size:28px;line-height:1.05;text-transform:uppercase;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+#hm .hm-gh small{font-family:var(--body);font-size:15px;font-weight:700;color:var(--hm-dim);text-transform:none}
+#hm .hm-card{--lh:54px;--le:var(--lines);flex:none;display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:18px;border:3px solid transparent;background:var(--hm-bg);content-visibility:auto;contain-intrinsic-size:auto 300px}
+#hm .hm-card.cur{border-color:var(--hm-lane)}
+#hm .hm-card.next.cur{border-color:var(--hm-next)}
+#hm .hm-card.done{opacity:.6}
+#hm .hm-ch{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-weight:800;font-size:20px}
+#hm .hm-lane.mine{box-shadow:inset 0 0 0 3px var(--hm-next)}
+#hm .hm-jump{position:absolute;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));min-height:60px;padding:0 24px;border-radius:30px;border:0;background:var(--hm-lane);color:var(--hm-lane-ink);font:800 19px/1 var(--body);box-shadow:0 6px 20px rgba(0,0,0,.3);white-space:nowrap}
 #hm .hm-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;font-size:clamp(20px,5vw,30px);font-weight:700}
 #hm .hm-empty small{font-size:.7em;font-weight:500;color:var(--hm-dim)}
 @media (orientation:landscape) and (min-height:600px){ #hm .hm-heat.nxt{display:flex} }   /* a big screen on its side: this heat and the next */
@@ -1611,7 +1627,7 @@ const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMo
 
 function blank(){ return {v:1,records:[],attendance:{},roster:[],standards:[],meets:{},meetOrder:[],active:null,tags:TAGS_DEFAULT.slice(),coreAt:0,deleted:[],demo:false}; }
 let S=null, localOK=true;
-const APP_V='100';   // keep in step with sw.js CACHE
+const APP_V='101';   // keep in step with sw.js CACHE
 const UI={secOpen:{},tab:'meet',sheet:null,hideDone:true,draft:null,armed:null};
 UI.quickStop=true;
 try{ UI.kiosk=localStorage.getItem(LS+'.kiosk')==='1'; }catch(e){}
@@ -3238,16 +3254,39 @@ function hmLanes(m,hh){
   const lanes=[...new Set(ents.map(e=>e.lane))].sort((a,b)=>(a??99)-(b??99));
   hmLanes.rows=lanes.length; hmLanes.lines=Math.max(1,...lanes.map(l=>ents.filter(e=>e.lane===l).length));
   return lanes.map(l=>{ const here=ents.filter(e=>e.lane===l).sort((a,b)=>(a.offset||0)-(b.offset||0)||(a.slot||0)-(b.slot||0));
-    return `<div class="hm-lane"><span class="hm-ln" aria-label="Lane ${l??'?'}">${l??'?'}</span><div class="hm-nm">${here.map((e,i)=>`<div class="hm-p${i?' b':''}"><span>${i&&(e.offset||(m.plan&&m.plan.sendoff))?`<i>+${e.offset||m.plan.sendoff}s</i>`:''}${esc(nm(e))}</span>${tm(e)}</div>`).join('')}</div></div>`; }).join(''); }
-function hmHTML(m){
+    const mineL=UI.myLanes&&UI.myLanes.length&&UI.myLanes.includes(l);
+    return `<div class="hm-lane${mineL?' mine':''}"><span class="hm-ln" aria-label="Lane ${l??'?'}">${l??'?'}</span><div class="hm-nm">${here.map((e,i)=>`<div class="hm-p${i?' b':''}"><span>${i&&(e.offset||(m.plan&&m.plan.sendoff))?`<i>+${e.offset||m.plan.sendoff}s</i>`:''}${esc(nm(e))}</span>${tm(e)}</div>`).join('')}</div></div>`; }).join(''); }
+/* two views: every heat on one scrolling page (the default), or one heat at a time with tabs; the last one used is remembered */
+try{ UI.hmView=localStorage.getItem(DK+'.hmView')==='tabs'?'tabs':'list'; UI.hmMine=localStorage.getItem(DK+'.hmMine')==='1'; }catch(e){ UI.hmView='list'; }
+const hmSwitch=()=>`<span class="hm-sw" role="group" aria-label="View"><button data-act="hm-view" data-v="list" aria-pressed="${UI.hmView!=='tabs'}">All</button><button data-act="hm-view" data-v="tabs" aria-pressed="${UI.hmView==='tabs'}">Tabs</button></span>`;
+function hmHTML(m){ return UI.hmView==='tabs'?hmTabsHTML(m):hmListHTML(m); }
+function hmListHTML(m){
+  const x=`<button class="hm-x" data-act="hm-close" aria-label="Exit heats mode">${IC('<path d="M18 6L6 18M6 6l12 12"/>')}Exit</button>`;
+  const all=hmHeats(m);
+  if(!all.length) return `<div class="hm-top"><div class="hm-ev">Heats</div>${hmSwitch()}${x}</div><div class="hm-empty">No heats yet<small>Start a set or load a heat sheet, and the heats and lanes show up here.</small></div>`;
+  const run=hmRunning(m), next=hmNext(m,all,run), cur=run?run.k:next; const done=h=>!!(m.timers&&m.timers[h.k]&&m.timers[h.k].done);
+  const mine=UI.myLanes&&UI.myLanes.length?UI.myLanes:null;
+  let list=all.filter(h=>!(UI.heatsHideDone&&done(h)&&h.k!==cur));
+  if(UI.hmMine&&mine) list=list.filter(h=>h.k===cur||m.entries.some(e=>e.hk===h.k&&mine.includes(e.lane)));
+  let h=`<div class="hm-top"><div class="hm-ev">Heats</div>${hmSwitch()}${x}<div class="hm-sub"><span>${all.filter(done).length} of ${all.length} done</span><button class="hm-fl" data-act="hm-hide" aria-pressed="${!!UI.heatsHideDone}">Hide finished</button>${mine?`<button class="hm-fl" data-act="hm-mine" aria-pressed="${!!UI.hmMine}">My lanes (${mine.join(', ')})</button>`:''}</div></div><div class="hm-list" id="hm-list">`;
+  let gk=null;
+  for(const hh of list){ const ev=m.events[hh.ev]; const key=hh.ev+'|'+(hh.round||'');
+    if(key!==gk){ gk=key; const meta=hmEvMeta(m,ev,hh); h+=`<h3 class="hm-gh">${esc(hmEvName(m,ev))}${meta?`<small>${esc(meta)}</small>`:''}</h3>`; }
+    const of=hmOf(m,all,hh), n=hmNum(m,all,hh), lanes=hmLanes(m,hh); const st=run&&run.k===hh.k?'run':done(hh)?'done':hh.k===next?'next':'';
+    h+=`<section class="hm-card ${st}${hh.k===cur?' cur':''}" data-k="${esc(hh.k)}" style="--lines:${hmLanes.lines}"><div class="hm-ch"><b>Heat ${n}${of?' of '+of:''}${hh.test?' · Test':''}</b>${hmStateHTML(m,hh.k,run,next)}</div>${lanes}</section>`; }
+  if(!list.length) h+=`<div class="hm-empty">Every heat is finished<small>Tap Hide finished to see them again.</small></div>`;
+  h+='</div>';
+  if(cur&&list.some(x=>x.k===cur)) h+=`<button class="hm-jump" data-act="hm-jump">${run?'Jump to the heat in the water':'Jump to the next heat'}</button>`;
+  return h; }
+function hmTabsHTML(m){
   const x=`<button class="hm-x" data-act="hm-close" aria-label="Exit heats mode">${IC('<path d="M18 6L6 18M6 6l12 12"/>')}Exit</button>`;
   const list=hmHeats(m);
-  if(!list.length) return `<div class="hm-top"><div class="hm-ev">Heats</div>${x}</div><div class="hm-empty">No heats yet<small>Start a set or load a heat sheet, and the heats and lanes show up here.</small></div>`;
+  if(!list.length) return `<div class="hm-top"><div class="hm-ev">Heats</div>${hmSwitch()}${x}</div><div class="hm-empty">No heats yet<small>Start a set or load a heat sheet, and the heats and lanes show up here.</small></div>`;
   const run=hmRunning(m), next=hmNext(m,list,run), k=hmFocus(m,list,run,next); const i=list.findIndex(h=>h.k===k), hh=list[i], ev=m.events[hh.ev];
   const of=hmOf(m,list,hh), n=hmNum(m,list,hh);
   const after=list[i+1];
   const meta=hmEvMeta(m,ev,hh);
-  let h=`<div class="hm-top"><div class="hm-ev">${esc(hmEvName(m,ev))}</div>${x}<div class="hm-sub"><span>${meta?esc(meta)+' · ':''}Heat ${n}${of?' of '+of:''}${hh.test?' · Test':''}</span>${hmStateHTML(m,hh.k,run,next)}</div></div>`;
+  let h=`<div class="hm-top"><div class="hm-ev">${esc(hmEvName(m,ev))}</div>${hmSwitch()}${x}<div class="hm-sub"><span>${meta?esc(meta)+' · ':''}Heat ${n}${of?' of '+of:''}${hh.test?' · Test':''}</span>${hmStateHTML(m,hh.k,run,next)}</div></div>`;
   const sec=(cls,label,head,heat)=>{ const lanes=hmLanes(m,heat); return `<section class="hm-heat ${cls}" aria-label="${label}" data-rows="${hmLanes.rows}" data-lines="${hmLanes.lines}" style="--lines:${hmLanes.lines}">${head}${lanes}</section>`; };
   h+=`<div class="hm-body">${sec('cur','Heat '+n,'',hh)}`;
   if(after){ const ev2=m.events[after.ev]; h+=sec('nxt','Then heat '+hmNum(m,list,after),`<div class="hm-nh"><span>Then: ${ev2!==ev||after.round!==hh.round?esc([hmEvName(m,ev2),hmEvMeta(m,ev2,after)].filter(Boolean).join(' · '))+' · ':''}Heat ${hmNum(m,list,after)}</span>${hmStateHTML(m,after.k,run,next)}</div>`,after); }
@@ -3258,12 +3297,22 @@ function hmHTML(m){
   return h; }
 let hmScrollY=0, hmTick=null, hmSR=null, hmBack=false;
 function paintHM(){ const el=document.getElementById('hm'); if(!el) return;
-  if(!UI.hm){ if(!el.hidden){ el.hidden=true; el.innerHTML=''; } return; }
+  if(!UI.hm){ if(!el.hidden){ el.hidden=true; el.innerHTML=''; el.__h=''; } return; }
   let h=''; try{ h=hmHTML(M()); }catch(e){ h=`<div class="hm-top"><div class="hm-ev">Heats</div><button class="hm-x" data-act="hm-close">Exit</button></div><div class="hm-empty">${esc(e.message)}</div>`; }
-  el.innerHTML=h; el.hidden=false; hmFit();
+  h=h.replace(/(<span data-hmclock="\d+">)[^<]*/g,'$1');   // the clock text is filled in by the ticker, so a tick never forces a repaint
+  if(el.__h===h&&!el.hidden){ hmClockTick(); return; }
+  const L0=el.querySelector('#hm-list'), top=L0?L0.scrollTop:null;
+  el.innerHTML=h; el.__h=h; el.hidden=false; hmFit(); hmClockTick();
+  const L=el.querySelector('#hm-list');
+  if(L){ if(UI.hm.jump!==false){ UI.hm.jump=false; hmJump(false); } else if(top!=null) L.scrollTop=top; }
   const cur=el.querySelector('.hm-chip[aria-current="true"]'); if(cur){ const c=cur.parentNode; c.scrollLeft=Math.max(0,cur.offsetLeft-c.offsetLeft-(c.clientWidth-cur.offsetWidth)/2); } }
 /* every lane gets an equal share of the screen's height and the text is sized to it, so nothing spills over;
    a heat with too many lanes for that scrolls inside heats mode instead of shrinking the names */
+function hmClockTick(){ document.querySelectorAll('#hm [data-hmclock]').forEach(el=>{ el.textContent=fmt(Math.max(0,Date.now()-(+el.dataset.hmclock))/1000); }); }
+function hmJump(smooth){ const L=document.getElementById('hm-list'); if(!L) return; let c=L.querySelector('.hm-card.cur'); if(!c) return;
+  if(c.previousElementSibling&&c.previousElementSibling.classList.contains('hm-gh')) c=c.previousElementSibling;   // show its event name too
+  const go=b=>{ const y=L.scrollTop+c.getBoundingClientRect().top-L.getBoundingClientRect().top-8; L.scrollTo({top:Math.max(0,y),behavior:b}); };
+  go('auto'); requestAnimationFrame(()=>go('auto')); setTimeout(()=>go('auto'),80); setTimeout(()=>go('auto'),250); }   // more passes once the heats around it have their real height
 function hmFit(){ const el=document.getElementById('hm'); if(!el||el.hidden) return; const land=innerWidth>innerHeight, pl=land&&innerHeight<600; let lh=Infinity; const secs=[];
   el.classList.toggle('hm-pl',pl);   // a phone on its side: one heat across the whole width
   el.querySelectorAll('.hm-heat').forEach(sec=>{ if(getComputedStyle(sec).display==='none') return; const rows=+sec.dataset.rows||1, lines=+sec.dataset.lines||1, gap=parseFloat(getComputedStyle(sec).rowGap)||8, nh=sec.querySelector('.hm-nh');
@@ -3277,7 +3326,7 @@ function hmOpen(){
   if(UI.hm) return; UI.hm={k:null,at:Date.now(),fs:false};
   hmScrollY=window.scrollY||0; document.documentElement.classList.add('hm-on'); document.body.style.top=(-hmScrollY)+'px';
   paintHM(); keepAwake(true);
-  clearInterval(hmTick); hmTick=setInterval(()=>{ if(!UI.hm){ clearInterval(hmTick); hmTick=null; return; } document.querySelectorAll('#hm [data-hmclock]').forEach(el=>{ el.textContent=fmt(Math.max(0,Date.now()-(+el.dataset.hmclock))/1000); }); },100);
+  clearInterval(hmTick); hmTick=setInterval(()=>{ if(!UI.hm){ clearInterval(hmTick); hmTick=null; return; } hmClockTick(); },100);
   // the phone's back gesture closes heats mode instead of leaving the app (and the page keeps its scroll spot)
   try{ hmSR=WIN_HISTORY.scrollRestoration||null; WIN_HISTORY.scrollRestoration='manual'; WIN_HISTORY.pushState({hm:1},''); }catch(e){}
   // real full screen on top, where the browser allows it (Android, computers, iPad). iPhone keeps the full-screen layer.
@@ -3292,7 +3341,7 @@ function hmClose(fromBack){
   if(!UI.kiosk&&!timingNow()) keepAwake(false);   // a heat still running keeps the screen on
   if(!fromBack&&WIN_HISTORY&&WIN_HISTORY.state&&WIN_HISTORY.state.hm){ try{ hmBack=true; WIN_HISTORY.back(); }catch(e){ hmBack=false; } }
 }
-function hmStep(d){ const m=M(); const list=hmHeats(m); if(!list.length||!UI.hm) return; const run=hmRunning(m); const k=hmFocus(m,list,run,hmNext(m,list,run)); const i=list.findIndex(h=>h.k===k);
+function hmStep(d){ if(UI.hmView!=='tabs') return; const m=M(); const list=hmHeats(m); if(!list.length||!UI.hm) return; const run=hmRunning(m); const k=hmFocus(m,list,run,hmNext(m,list,run)); const i=list.findIndex(h=>h.k===k);
   const j=Math.max(0,Math.min(list.length-1,i+d)); UI.hm.k=list[j].k; UI.hm.at=Date.now(); paintHM(); }
 window.addEventListener('popstate',()=>{ if(UI.hm) hmClose(true); else if(hmBack){ hmBack=false; window.scrollTo(0,hmScrollY); }
   if(hmSR){ const sr=hmSR; hmSR=null; setTimeout(()=>{ try{ WIN_HISTORY.scrollRestoration=sr; }catch(e){} },0); } });
@@ -3301,7 +3350,7 @@ document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==
 /* swipe left or right anywhere on heats mode to flip heats */
 { let sx=null, sy=0, st=0;
   document.addEventListener('pointerdown',e=>{ sx=UI.hm&&e.target.closest&&e.target.closest('#hm')&&!e.target.closest('button')?e.clientX:null; sy=e.clientY; st=Date.now(); },{passive:true});
-  document.addEventListener('pointerup',e=>{ if(sx==null||!UI.hm) return; const dx=e.clientX-sx, dy=e.clientY-sy; sx=null; if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.4&&Date.now()-st<900) hmStep(dx<0?1:-1); },{passive:true});
+  document.addEventListener('pointerup',e=>{ if(sx==null||!UI.hm||UI.hmView!=='tabs') return; const dx=e.clientX-sx, dy=e.clientY-sy; sx=null; if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.4&&Date.now()-st<900) hmStep(dx<0?1:-1); },{passive:true});
   document.addEventListener('pointercancel',()=>{ sx=null; },{passive:true}); }
 
 /* ---------- Places card: everyone in each event, fastest first ---------- */
@@ -4050,6 +4099,10 @@ document.addEventListener('click',async ev=>{
     case 'hm-open': hmOpen(); break;
     case 'hm-close': hmClose(); break;
     case 'hm-go': hmStep(+v); break;
+    case 'hm-view': UI.hmView=v==='tabs'?'tabs':'list'; try{ localStorage.setItem(DK+'.hmView',UI.hmView); }catch(e){} if(UI.hm){ UI.hm.jump=true; paintHM(); } break;
+    case 'hm-hide': UI.heatsHideDone=!UI.heatsHideDone; paintHM(); render(); break;
+    case 'hm-mine': UI.hmMine=!UI.hmMine; try{ localStorage.setItem(DK+'.hmMine',UI.hmMine?'1':'0'); }catch(e){} paintHM(); break;
+    case 'hm-jump': hmJump(true); break;
     case 'hm-pick': if(UI.hm){ UI.hm.k=v; UI.hm.at=Date.now(); paintHM(); } break;
     case 'pl-grp': UI.plGrp=v; render(); break;
     case 'close': UI.armed=null; if(!UI.sheet&&clockInCard()){ UI.clock=null; setClockOff(M().id); render(); break; } closeSheet(); break;
