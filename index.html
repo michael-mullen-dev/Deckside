@@ -1072,7 +1072,7 @@ body:not(.tablemode) .tile>.tile-h{margin-bottom:10px}
 /* Heats card uses the Display's heats board look */
 .hcard-heats{font-size:12px;display:flex;flex-direction:column;gap:18px}
 .hcard-heats .dheats-top .disp-title{font-size:1.9em}
-.hcard-heats .dheats{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+.hcard-heats .dheats{grid-template-columns:repeat(auto-fill,minmax(max(200px,calc((100% - 1.8em)/4)),1fr))}   /* up to 4 heats a row, sharing the full width */
 .hcard-heats .dh-h{border:0;background:none;color:inherit;font:inherit;font-family:var(--display);font-weight:700;text-transform:uppercase;font-size:1.9em;line-height:1.05;padding:0;cursor:pointer;width:100%;text-align:left}
 .hcard-heats .dl-a,.hcard-heats .dl-b{border:0;background:none;color:inherit;font:inherit;padding:0;cursor:pointer;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:.4em;width:100%}
 .hcard-heats .dl-a{font-weight:700;font-size:1.3em}
@@ -1081,6 +1081,7 @@ body:not(.tablemode) .tile>.tile-h{margin-bottom:10px}
 .dl-t{font-variant-numeric:tabular-nums;font-weight:800;font-size:.9em;color:var(--ink);flex:none}
 .dl-t.dq{color:var(--bad)}
 @container tile (min-width:700px){ .hcard-heats{font-size:14px} }
+@container tile (min-width:1300px){ .hcard-heats{font-size:16px} }
 /* ---------- phone polish: consistent spacing and sizes, nothing cramped or cut off at phone width ---------- */
 .grid2{align-items:end}   /* fields side by side line up even when one label wraps */
 .closebar{flex-wrap:wrap}
@@ -1225,6 +1226,12 @@ html.hm-on body{position:fixed;left:0;right:0;width:100%}
 #hm.hm-pl .hm-heat.hm-inline .hm-p.b>span:first-child{font-size:min(clamp(20px,4.4vw,56px),calc(var(--lh)*.6));font-weight:700}
 #hm.hm-pl .hm-heat.hm-inline .hm-p.b .hm-t{font-size:min(clamp(18px,3.8vw,46px),calc(var(--lh)*.5))}
 
+.splitbtn{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:0 10px;border-radius:9px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer;flex:none}
+.splitbtn svg{width:17px;height:17px}.splitbtn b{font-size:11px;border-radius:99px;padding:1px 7px;background:var(--surface2);color:var(--muted)}
+.splitbtn[aria-pressed="true"] b{background:var(--accent);color:var(--accent-ink)}
+.splitbtn[hidden]{display:none}
+@media (min-width:900px){ body.onecard main{max-width:none;padding-inline:28px} }   /* split screen off on a computer: the one card uses the whole width */
+body.lessons-on .splitbtn,body.helping .splitbtn{display:none!important}
 /* ---------- party mode ---------- */
 .pbar{padding:0 16px 8px;max-width:760px;margin:0 auto}
 .pbar-b{width:100%;display:flex;align-items:center;gap:8px;min-height:40px;border-radius:12px;border:1.5px solid var(--accent);background:var(--accent-soft);color:var(--ink);font:inherit;font-size:14px;padding:4px 12px;cursor:pointer;text-align:left}
@@ -1333,6 +1340,7 @@ body.lessons-on .sheet-h{box-shadow:inset 0 -3px 0 var(--lz)}
     <div class="sync" id="sync" data-s="local"><span class="dot"></span><span id="synctext">On this phone</span></div>
     <button class="fsbtn" id="fsbtn" data-act="fullscreen" aria-label="Full screen" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
     
+    <button class="splitbtn" id="splitbtn" data-act="split" aria-pressed="true" hidden title="Show the cards on your table side by side, or one at a time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></svg><span>Split screen</span><b></b></button>
     <button class="fsbtn setbtn" id="setbtn" data-act="gear" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </div>
   <div id="pbar" class="pbar" hidden></div>
@@ -1904,7 +1912,7 @@ const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMo
 
 function blank(){ return {v:1,records:[],attendance:{},roster:[],standards:[],meets:{},meetOrder:[],active:null,tags:TAGS_DEFAULT.slice(),coreAt:0,deleted:[],demo:false}; }
 let S=null, localOK=true;
-const APP_V='103';   // keep in step with sw.js CACHE
+const APP_V='104';   // keep in step with sw.js CACHE
 const UI={secOpen:{},tab:'meet',sheet:null,hideDone:true,draft:null,armed:null};
 UI.quickStop=true;
 try{ UI.kiosk=localStorage.getItem(LS+'.kiosk')==='1'; }catch(e){}
@@ -1943,9 +1951,12 @@ UI.table=UI.table.filter(x=>!UI.hidden.includes(x));
 function saveHidden(){ try{ localStorage.setItem(LS+'.hiddenCards',JSON.stringify(UI.hidden)); }catch(e){} }
 function saveTable(){ try{ localStorage.setItem(LS+'.table',JSON.stringify(UI.table)); if(UI.tab) localStorage.setItem(LS+'.tab',UI.tab); }catch(e){} }
 const isWide=()=>window.innerWidth>=900;
-const tableMode=()=>isWide()&&!UI.kiosk&&UI.tab!=='setup';
+/* split screen: on a computer, the cards on the table share the screen. Off = one card at a time, like the phone. */
+try{ UI.split=localStorage.getItem(LS+'.split')!=='0'; }catch(e){ UI.split=true; }
+const splitOn=()=>isWide()&&UI.split!==false;
+const tableMode=()=>splitOn()&&!UI.kiosk&&UI.tab!=='setup';
 /* is this card on screen right now? (big screens show every card on the table, phones show one) */
-function cardShown(id){ if(UI.kiosk) return id==='display'; if(UI.tab==='setup'||!UI.table.includes(id)) return false; return isWide()||UI.tab===id; }
+function cardShown(id){ if(UI.kiosk) return id==='display'; if(UI.tab==='setup'||!UI.table.includes(id)) return false; return splitOn()||UI.tab===id; }
 function putDown(id,at){ if(!CARD_IDS.includes(id)) return; if(UI.hidden.includes(id)){ UI.hidden=UI.hidden.filter(x=>x!==id); saveHidden(); } const i=UI.table.indexOf(id); if(i<0){ if(at!=null&&at>=0) UI.table.splice(at,0,id); else UI.table.push(id); } UI.tab=id; saveTable(); }
 function sendUp(id){ const i=UI.table.indexOf(id); if(i<0) return; UI.table.splice(i,1); if(UI.tab===id) UI.tab=UI.table[Math.min(i,UI.table.length-1)]||''; saveTable(); }
 function cardBody(id,m){
@@ -2457,6 +2468,7 @@ function render(){ paintSpace();
   if(!localOK&&!sync.db&&!UI.kiosk) h+=`<div class="banner"><span><b>Not saving.</b> This browser is blocking storage, so a reload loses today's times. Don't use a private tab, and turn off Brave Shields for this site.</span></div>`;
   else if(!localOK&&sync.db&&!UI.kiosk) h+=`<div class="banner"><span><b>Only saving online.</b> This browser won't keep data on the phone, so times are safe only while you have signal. Turn off Brave Shields for this site.</span></div>`;
   const wide=isWide(), tmode=tableMode(); UI.wasWide=wide;
+  { const sb=$('#splitbtn'); if(sb){ sb.hidden=!wide||UI.kiosk; sb.setAttribute('aria-pressed',String(UI.split!==false)); sb.querySelector('b').textContent=UI.split!==false?'On':'Off'; } }
   if(UI.kiosk) h+=`<div class="tbody flow">${viewDisplay(m)}</div>`;
   else if(UI.tab==='setup') h+=`<div class="set-h"><h1>Settings</h1><button class="btn" data-act="tab" data-v="${esc(UI.lastCard||'')}">${IC('<path d="M15 18l-6-6 6-6"/>')} Back to the table</button></div><div class="tbody flow"><div class="view">${viewSetup(m)}</div></div>`;
   else if(!UI.table.length) h+=`<div class="table-empty"><div class="te-in"><h2>Your table is clear</h2><p>Tap a card at the bottom to put it on the table${wide?', or drag it up here. Put down as many as you want and they share the screen':''}.</p></div></div>`;
@@ -2466,7 +2478,7 @@ function render(){ paintSpace();
     h+=`<div class="pdots">${UI.table.length>1?UI.table.map(x=>`<button data-act="tab" data-v="${x}" aria-current="${x===id}">${esc(cardName(x))}</button>`).join(''):''}</div>`;
     h+=tileHTML(id,m,false); }
   document.body.classList.toggle('kiosk',!!UI.kiosk); document.body.classList.toggle('nosetup',!!UI.hideSetup);
-  document.body.classList.toggle('tablemode',tmode&&UI.table.length>0); document.body.classList.toggle('settingsmode',UI.tab==='setup'); document.body.classList.toggle('dispmode',!!UI.kiosk); document.body.classList.toggle('autohide',!!UI.autoHide);
+  document.body.classList.toggle('tablemode',tmode&&UI.table.length>0); document.body.classList.toggle('onecard',wide&&!tmode&&!UI.kiosk&&UI.tab!=='setup'); document.body.classList.toggle('settingsmode',UI.tab==='setup'); document.body.classList.toggle('dispmode',!!UI.kiosk); document.body.classList.toggle('autohide',!!UI.autoHide);
   main.classList.toggle('wide',!!UI.kiosk);
   { const tp=document.querySelector('header.top'); if(tp) document.documentElement.style.setProperty('--hdr',tp.offsetHeight+'px'); }
   const fb=$('#fsbtn'); if(fb) fb.hidden=!document.fullscreenEnabled;
@@ -4417,10 +4429,10 @@ document.addEventListener('click',async ev=>{
       const on=UI.table.includes(v);
       if(!on) putDown(v);
       else if(UI.tab==='setup'){ UI.tab=v; saveTable(); }
-      else if(!isWide()&&UI.tab!==v){ UI.tab=v; saveTable(); }
+      else if(!splitOn()&&UI.tab!==v){ UI.tab=v; saveTable(); }
       else sendUp(v);
-      render(); if(!isWide()) window.scrollTo(0,0);
-      if(!on&&isWide()) setTimeout(()=>{ const t=document.querySelector(`.tile[data-card="${v}"]`); if(t){ t.classList.add('landed'); setTimeout(()=>t.classList.remove('landed'),700); } },0);
+      render(); if(!splitOn()) window.scrollTo(0,0);
+      if(!on&&splitOn()) setTimeout(()=>{ const t=document.querySelector(`.tile[data-card="${v}"]`); if(t){ t.classList.add('landed'); setTimeout(()=>t.classList.remove('landed'),700); } },0);
       break; }
     case 'card-hide': { if(UI.hidden.includes(v)) UI.hidden=UI.hidden.filter(x=>x!==v); else { if(UI.hidden.length>=CARD_IDS.length-1){ toast('Keep at least one card'); break; } UI.hidden.push(v); if(UI.table.includes(v)) sendUp(v); } saveHidden(); render(); break; }
     case 'autohide': UI.autoHide=v==='1'; try{ localStorage.setItem(LS+'.autoHide',UI.autoHide?'1':'0'); }catch(e){} render(); break;
@@ -4573,6 +4585,7 @@ document.addEventListener('click',async ev=>{
     case 'join-again': if(JP){ UI.joinCode=JP.code; const keep=JP; JP=null; jpSave(); UI.joinOpen=true; render(); setTimeout(()=>{ const n=$('#j-name'); if(n&&!n.value) n.value=keep.name||''; },0); } break;
     case 'help-leave': { if(JP&&partyPending(JP).length&&!arm('help-leave')){ toast("Times are still sending. Tap again to leave anyway (they'd be lost)."); break; } helpLeave(); break; }
     case 'help-all': UI.helpAll=!UI.helpAll; render(); break;
+    case 'split': UI.split=UI.split===false; try{ localStorage.setItem(LS+'.split',UI.split?'1':'0'); }catch(e){} if(!UI.split&&!UI.table.includes(UI.tab)) UI.tab=UI.table[UI.table.length-1]||''; render(); window.scrollTo(0,0); toast(UI.split?'Split screen on: your cards share the screen':'Split screen off: one card at a time'); break;
     case 'toast-undo': { const f=UI.undo; UI.undo=null; $('#toast').hidden=true; if(f) f(); break; }
     case 'tm-split': case 'tm-finish': { if(act==='tm-split'&&Date.now()-lastFastTap<800) break; doSplit(m,v,act==='tm-finish'||b.dataset.finish==='1',Date.now()); break; }
     case 'qs-toggle': UI.quickStop=!UI.quickStop; try{ localStorage.setItem(DK+'.qs',UI.quickStop?'1':'0'); }catch(e){} renderSheet(); break;
@@ -4641,7 +4654,7 @@ document.addEventListener('click',async ev=>{
     case 'fixb-ok': UI.fixBFreeN=0; render(); break;
     case 'space-pick': openSheet({type:'spaces'}); break;
     case 'space-go': { if(v===SPACE.id){ closeSheet(); break; } try{ writeLocal(); localStorage.setItem('deckside.space',v); localStorage.setItem(LS+'.tab','meet'); }catch(e){} location.reload(); break; }
-    case 'go-goal': putDown('goal'); render(); if(!isWide()) window.scrollTo(0,0); break;
+    case 'go-goal': putDown('goal'); render(); if(!splitOn()) window.scrollTo(0,0); break;
     case 'open-results': UI.rdraft={}; openSheet({type:'results'}); break;
     case 'res-save': { const d=UI.rdraft; if(!d||!d.parsed) break; const tgt=($('#res-target')||{}).value||''; const name=(($('#res-name')||{}).value||d.name||'Meet results').trim(); const date=($('#res-date')||{}).value||d.date;
       const D=applyResults(d.parsed,tgt,{name,date}); UI.rdraft={done:D}; renderSheet(); toast(D.n+' official times saved'); break; }
@@ -5590,17 +5603,20 @@ window.addEventListener('online',()=>{ if(!sync.db&&hasSavedLogin()) initSync();
 if(/type=recovery/.test(location.hash)){ UI.wMode='reset'; UI.showWelcome=true; }
 
 /* bars slide out when the mouse gets near the top or bottom edge anywhere across the screen, and stay out while you use them */
-(()=>{ if(!matchMedia('(hover:hover) and (pointer:fine)').matches) return; let tT=null,tB=null;
+(()=>{ if(!matchMedia('(hover:hover) and (pointer:fine)').matches) return; let tT=null,tB=null,openT=null;
+  /* the top bar waits until the mouse rests up there, so heading up to the browser tabs to close one doesn't pull it down */
+  const openTopSoon=()=>{ if(document.body.classList.contains('show-top')||openT) return; openT=setTimeout(()=>{ openT=null; set('show-top',true); },450); };
+  const cancelTop=()=>{ clearTimeout(openT); openT=null; };
   const set=(cls,on,delay)=>{ const key=cls==='show-top'?'t':'b'; clearTimeout(key==='t'?tT:tB);
     if(on){ document.body.classList.add(cls); return; }
     const id=setTimeout(()=>document.body.classList.remove(cls),delay); if(key==='t') tT=id; else tB=id; };
   document.addEventListener('mousemove',e=>{ if(!document.body.classList.contains('autohide')) return; const H=innerHeight;
     const hdr=document.querySelector('header.top'); const hh=hdr?hdr.offsetHeight:56; const nav=document.querySelector('.nav.hand'); const nh=nav?nav.offsetHeight:64;
     const topOpen=document.body.classList.contains('show-top'), botOpen=document.body.classList.contains('show-bot');
-    if(e.clientY<=36||(topOpen&&e.clientY<=hh+48)) set('show-top',true); else set('show-top',false,500);
+    if(topOpen&&e.clientY<=hh+48){ cancelTop(); set('show-top',true); } else if(!topOpen&&e.clientY<=36) openTopSoon(); else { cancelTop(); set('show-top',false,500); }
     if(e.clientY>=H-36||(botOpen&&e.clientY>=H-nh-48)) set('show-bot',true); else set('show-bot',false,500); },{passive:true});
   /* leaving the page through the top (to the browser tabs) keeps the top bar out a little longer */
-  document.addEventListener('mouseleave',e=>{ if(e.clientY<=0) set('show-top',false,1500); else if(e.clientY>=innerHeight-2) set('show-bot',false,1500); });
+  document.addEventListener('mouseleave',e=>{ if(e.clientY<=0){ cancelTop(); if(!document.body.classList.contains('show-top')) return; set('show-top',false,1500); } else if(e.clientY>=innerHeight-2) set('show-bot',false,1500); });
 })();
 /* drag cards: hand -> table puts a card down, tile -> tile swaps places, tile -> hand sends it back up */
 document.addEventListener('dragstart',e=>{ const t=e.target.closest&&e.target.closest('.tile-h[data-card],#hand [data-card]'); if(!t) return;
@@ -5619,7 +5635,7 @@ document.addEventListener('dragend',()=>{ document.body.classList.remove('draggi
 /* phones: swipe left or right to flip between the cards on the table */
 (()=>{ let sx=0,sy=0,ok=false;
   const scrollsX=el=>{ for(;el&&el!==document.body;el=el.parentElement){ if(el.scrollWidth>el.clientWidth+2){ const o=getComputedStyle(el).overflowX; if(o==='auto'||o==='scroll') return true; } } return false; };
-  document.addEventListener('touchstart',e=>{ const t=e.touches[0]; ok=e.touches.length===1&&!isWide()&&!UI.kiosk&&!UI.sheet&&UI.tab!=='setup'&&UI.table.length>1&&!!e.target.closest('#main')&&!e.target.closest('input,textarea,select,.qpad,.lanes')&&!scrollsX(e.target); sx=t.clientX; sy=t.clientY; },{passive:true});
+  document.addEventListener('touchstart',e=>{ const t=e.touches[0]; ok=e.touches.length===1&&!splitOn()&&!UI.kiosk&&!UI.sheet&&UI.tab!=='setup'&&UI.table.length>1&&!!e.target.closest('#main')&&!e.target.closest('input,textarea,select,.qpad,.lanes')&&!scrollsX(e.target); sx=t.clientX; sy=t.clientY; },{passive:true});
   document.addEventListener('touchend',e=>{ if(!ok) return; ok=false; const t=e.changedTouches[0]; const dx=t.clientX-sx, dy=t.clientY-sy; if(Math.abs(dx)<80||Math.abs(dy)>Math.abs(dx)*0.6) return;
     const i=UI.table.indexOf(UI.tab); const j=i+(dx<0?1:-1); if(j<0||j>=UI.table.length) return; UI.tab=UI.table[j]; saveTable(); render(); window.scrollTo(0,0); },{passive:true}); })();
 setInterval(()=>{ if(!UI.sheet&&cardShown('meet')&&!clockInCard()&&!UI.dragCard&&document.visibilityState==='visible'&&!document.activeElement.closest?.('input,textarea,select')) render(); },30000);
