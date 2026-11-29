@@ -1270,6 +1270,57 @@ body.helping{--nav-h:0px}
 .help-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hm-s{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:900}
 .hm-s.ok{background:var(--good-soft);color:var(--good)}.hm-s.wait{background:var(--blocks);color:var(--blocks-ink)}.hm-s.bad{background:var(--bad);color:#fff}
+
+/* ---------- lessons ---------- */
+.lz-row{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:10px 14px;border:0;border-bottom:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.lz-row:last-child{border-bottom:0}
+.lz-row .who{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.lz-row .who b{font-size:17px;line-height:1.25}.lz-row .who span{font-size:13px;color:var(--muted);line-height:1.35}
+.lz-row .res{flex:none;display:flex;align-items:center;gap:8px;font-size:20px;font-weight:700}
+.lz-row .lz-d{flex:none;min-width:86px;font-size:14px;font-weight:700;color:var(--muted)}
+.lz-set .lz-row{border-radius:10px;border:1px solid var(--line);margin:0}.lz-set{gap:8px}
+.lz-two{display:flex;flex-wrap:wrap;gap:12px 18px}.lz-two>div{flex:1 1 230px}
+.lz-view .btn svg{width:18px;height:18px;vertical-align:-4px}
+.lz-view textarea,.lz-view input{font:inherit}
+.lz-quickadd .inp{min-height:44px}
+:root{--lz:#0F7C78;--lz-ink:#FFFFFF;--lz-soft:#D5EFED;--chart-line:#0A66B0}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--lz:#3CC4BC;--lz-ink:#04121C;--lz-soft:#12393A;--chart-line:#3F9DE8} }
+:root[data-theme="dark"]{--lz:#3CC4BC;--lz-ink:#04121C;--lz-soft:#12393A;--chart-line:#3F9DE8}
+.spacebtn.lz{background:var(--lz);border-color:var(--lz);color:var(--lz-ink)}
+body.lessons-on .rope{background:var(--lz)!important}
+body.lessons-on .nav.hand,body.lessons-on #setbtn,body.lessons-on #fsbtn,body.lessons-on #meetname{display:none!important}
+body.lessons-on{--nav-h:0px}
+body.lessons-on .sheet-h{box-shadow:inset 0 -3px 0 var(--lz)}
+.lz-eye{color:var(--lz)}
+.side-sw{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.side-sw button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:68px;border-radius:14px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;padding:10px 12px;text-align:left;cursor:pointer}
+.side-sw button b{font-size:18px}.side-sw button span{font-size:13px;color:var(--muted)}
+.side-sw button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.side-sw button[data-v="lessons"][aria-pressed="true"]{border-color:var(--lz);background:var(--lz-soft)}
+.lz-view{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:14px;padding-bottom:32px}
+.lz-head h1,.lz-name{margin:2px 0 0;font-size:30px}
+.lz-note{margin:0}
+.lz-big{min-height:56px;font-size:17px;font-weight:800;width:100%}
+.lz-view .btn.primary,.lz-q .btn.primary{background:var(--lz);border-color:var(--lz);color:var(--lz-ink)}
+.lz-row .res{font-size:20px}.lz-row.on{outline:2px solid var(--lz);outline-offset:-2px}
+.lz-d{font-size:14px!important;min-width:84px}
+.lz-chips{display:flex;flex-wrap:wrap;gap:8px}
+.lz-chips button{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:700;font-size:15px;padding:0 14px;cursor:pointer}
+.lz-chips button[aria-pressed="true"]{background:var(--lz);border-color:var(--lz);color:var(--lz-ink)}
+.lz-quickadd{gap:8px}.lz-quickadd input{flex:1;min-width:0}
+.lz-q .segs{flex-wrap:wrap}
+.lz-set-h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.lz-swim .res{display:flex;align-items:center;gap:8px}
+.lz-chart{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:6px 4px;touch-action:pan-y}
+.lz-chart svg{display:block;width:100%;height:auto}
+.lz-grid{stroke:var(--line);stroke-width:1}
+.lz-ax{fill:var(--muted);font:600 13px var(--body)}
+.lz-lab{fill:var(--ink);font:700 14px var(--body)}
+.lz-line{fill:none;stroke:var(--chart-line);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.lz-pt{fill:var(--chart-line);stroke:var(--surface);stroke-width:2}.lz-pt.best{stroke:var(--ink);stroke-width:2}
+.lz-x{stroke:var(--muted);stroke-width:1;stroke-dasharray:3 3}
+.lz-tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--surface);border-radius:8px;padding:5px 8px;font-size:13px;display:flex;flex-direction:column;align-items:center;white-space:nowrap}
+.lz-tip b{font-size:16px}
+.lz-edit summary{cursor:pointer;min-height:36px;display:flex;align-items:center}
 </style>
 
 </head>
@@ -1587,12 +1638,13 @@ function sweep(list,start,cb){
    whose time can't be tied to one event (unsure) so nothing else trusts them either. */
 function starIndex0(D){
   const stars=new Set(), unsure=new Set(), best=new Set(), rec=new Set();
-  if(!D||D.demo) return {stars,unsure,best,rec};
+  if(!D||D.demo) return {stars,unsure,best,rec,lists:{}};
+  const keyOf=D.evKey||evKeyOf;   // what counts as "the same event": distance, stroke, course (Lessons add the start)
   const ros={}; for(const s of D.roster||[]) if(s&&s.id) ros[s.id]=s;
   const pb={}, slots={}; const add=(o,k,x)=>{ (o[k]=o[k]||[]).push(x); };
   for(const mid in (D.meets||{})){ const m=D.meets[mid]; if(!m||m.canceled||m.test) continue;   // canceled and test days count for nothing
     const evs=m.events||[], heats=m.heats||[], ents=m.entries||[], swims=m.swims||{};
-    const evK=evs.map(ev=>ev&&ev.dist&&ev.stroke?evKeyOf(ev,ev.course||m.course||'SCY'):'?');
+    const evK=evs.map(ev=>ev&&ev.dist&&ev.stroke?keyOf(ev,ev.course||m.course||'SCY'):'?');
     // copies of a day merged before v100 could leave two events sharing one swim id or one heat
     const idK={}, idBad={}, hkK={}, hkBad={}, hTest={}, hGrp={};
     for(const e of ents){ if(!e) continue; const k=evK[e.ev]||'?', p=idK[e.id]; if(p===undefined) idK[e.id]=k; else if(p!==k) idBad[e.id]=1; }
@@ -1628,7 +1680,7 @@ function starIndex0(D){
   for(const sk in slots){ const P=pin[sk]; const L=P?slots[sk].filter(x=>x.at>P.at):slots[sk];
     sweep(L,P?{h:P.h,en:true}:base[sk]!=null?{h:base[sk],en:true}:null,(row,ok)=>{ if(ok) rec.add(row.id); }); }
   for(const id of rec) if(best.has(id)&&!unsure.has(id)) stars.add(id);
-  return {stars,unsure,best,rec};
+  return {stars,unsure,best,rec,lists:pb};
 }
 /* Swims worth a second look, for Settings > Check saved swims. Read only: nothing is changed here. */
 function swimChecks0(D,idx){
@@ -1703,6 +1755,38 @@ function alignKeys(a,b){
    and waits in an outbox until the server says it has it. Each helper has one report per swim, numbered (rev),
    so sending the same report again after a dropped connection can never make a second copy. */
 const PARTY_ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+/* ======================= Lessons =======================
+   Private lessons live in their own store on the phone, apart from the team: their times are never in
+   S.meets, so team bests, records and *s can't see them, and party helpers are never sent them.
+   Each lesson is shaped like a practice day, so the same timer runs it. Best times come from the same
+   record engine (starIndex0), with the start (push or dive) added to what counts as the same event. */
+const LESSON_KEY=(ev,course)=>evKeyOf(ev,course)+'|'+(ev.start==='dive'?'dive':'push');
+function lessonData(store){ return {meets:(store&&store.lessons)||{},roster:Object.values((store&&store.swimmers)||{}),records:[],evKey:LESSON_KEY}; }
+function lessonIndex(store){ return starIndex0(lessonData(store)); }
+/* every valid swim of one swimmer in one event, oldest first; best = it beat every earlier time */
+function lessonHistory(idx,sid,key){ return ((idx.lists||{})[sid+'|'+key]||[]).filter(x=>x.row).slice().sort((a,b)=>a.at-b.at).map(x=>({h:x.h,at:x.at,id:x.row.id,best:idx.best.has(x.row.id)})); }
+/* the swimmer's best time in each event (event key -> {h, id, at, n}) */
+function lessonBests(idx,sid){ const out={}, pre=sid+'|';
+  for(const k in (idx.lists||{})){ if(!k.startsWith(pre)) continue; const rows=idx.lists[k].filter(x=>x.row); if(!rows.length) continue;
+    let b=null; for(const x of rows) if(!b||x.h<b.h||(x.h===b.h&&x.at<b.at)) b=x; out[k.slice(pre.length)]={h:b.h,id:b.row.id,at:b.at,n:rows.length}; }
+  return out; }
+/* their best before a given swim (hundredths), or null */
+function lessonPrior(idx,sid,key,id,at){ let b=null; for(const x of ((idx.lists||{})[sid+'|'+key]||[])) if(x.row&&x.row.id!==id&&x.at<at&&(b==null||x.h<b)) b=x.h; return b; }
+/* start a set in a lesson for one or more swimmers. Returns the heat key the timer runs on. */
+function lessonGo(L,q){ L.events=L.events||[]; L.heats=L.heats||[]; L.entries=L.entries||[]; L.swims=L.swims||{}; L.timers=L.timers||{};
+  const st=q.start==='dive'?'dive':'push', course=q.course||L.course||'SCY';
+  let ev=L.events.find(e=>e.dist===q.dist&&e.stroke===q.stroke&&(e.course||L.course)===course&&(e.start||'push')===st);
+  if(!ev){ ev={idx:L.events.length,num:String(L.events.length+1),title:q.dist+' '+(STROKE_NAME[q.stroke]||q.stroke)+' · '+course+' · '+st+' start',dist:q.dist,stroke:q.stroke,relay:false,course,start:st}; L.events.push(ev); }
+  const n=L.heats.filter(h=>h.ev===ev.idx).length+1; const k=newHeatKey(ev,n,x=>L.heats.some(h=>h.k===x));
+  L.heats.push({k,ev:ev.idx,heat:n,of:null,at:Date.now()});
+  (q.ids||[]).forEach((sid,i)=>L.entries.push({id:'p'+k+'-'+sid,ev:ev.idx,hk:k,lane:i+1,swimmers:[sid],relay:false,seed:null}));
+  L.updatedAt=Date.now(); return k; }
+/* fix the start for a whole set (it moves to that event, with its heat, so the set stays one event) */
+function lessonSetStart(L,hk,start){ const hh=(L.heats||[]).find(h=>h.k===hk); if(!hh) return false; const ev0=L.events[hh.ev]; const st=start==='dive'?'dive':'push'; if(!ev0||(ev0.start||'push')===st) return false;
+  let ev=L.events.find(e=>e.dist===ev0.dist&&e.stroke===ev0.stroke&&(e.course||L.course)===(ev0.course||L.course)&&(e.start||'push')===st);
+  if(!ev){ ev=Object.assign({},ev0,{idx:L.events.length,num:String(L.events.length+1),start:st,title:ev0.dist+' '+(STROKE_NAME[ev0.stroke]||ev0.stroke)+' · '+(ev0.course||L.course)+' · '+st+' start'}); L.events.push(ev); }
+  hh.ev=ev.idx; for(const e of L.entries||[]) if(e.hk===hk) e.ev=ev.idx; L.updatedAt=Date.now(); return true; }
+function lessonKeyLabel(key){ const m=String(key).match(/^(\d+) (\w+)\|(\w+)\|(\w+)$/); return m?m[1]+' '+(STROKE_NAME[m[2]]||m[2])+' · '+m[3]+' · '+m[4]+' start':key; }
 function partyCode(c){ return String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,''); }
 function partyCodeOk(c){ const x=partyCode(c); return x.length===6&&[...x].every(ch=>PARTY_ABC.includes(ch)); }
 /* What helpers are sent: the heats and who swims in them, first name and last initial. Never a time, a note,
@@ -1820,7 +1904,7 @@ const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMo
 
 function blank(){ return {v:1,records:[],attendance:{},roster:[],standards:[],meets:{},meetOrder:[],active:null,tags:TAGS_DEFAULT.slice(),coreAt:0,deleted:[],demo:false}; }
 let S=null, localOK=true;
-const APP_V='102';   // keep in step with sw.js CACHE
+const APP_V='103';   // keep in step with sw.js CACHE
 const UI={secOpen:{},tab:'meet',sheet:null,hideDone:true,draft:null,armed:null};
 UI.quickStop=true;
 try{ UI.kiosk=localStorage.getItem(LS+'.kiosk')==='1'; }catch(e){}
@@ -1953,14 +2037,14 @@ function save(scope){
   writeLocal(); scheduleFlush(); paintSync(); if(sync.db&&subs.meetId!==S.active) watchMeet();
 }
 const M=()=>S.meets[S.active]||null;
-/* meets that live outside the team data (a party helper's own copy). OFF.m is set only while one of those
+/* meets that live outside the team data (a party helper's own copy, or a lesson). OFF.m is set only while one of those
    screens is open; everywhere else MM() is exactly M() and nothing changes. */
 const OFF={m:null,save:null,names:null,paint:null};
 const MM=()=>OFF.m||M();
 const meetById=id=>(OFF.m&&OFF.m.id===id)?OFF.m:S.meets[id];
 const swimmer=id=>(OFF.names&&OFF.names[id])||S.roster.find(s=>s.id===id);
-const swName=id=>{const s=swimmer(id);return s?(s.nick||s.first)+' '+s.last:'Unknown';};
-const shortName=id=>{const s=swimmer(id);return s?(s.nick||s.first)+' '+s.last.charAt(0)+'.':'?';};
+const swName=id=>{const s=swimmer(id);return s?(s.nick||s.first)+(s.last?' '+s.last:''):'Unknown';};
+const shortName=id=>{const s=swimmer(id);return s?(s.nick||s.first)+(s.last?' '+s.last.charAt(0)+'.':''):'?';};
 
 /* ---------- sync (Supabase, optional) ---------- */
 const sync={db:null,uid:null,status:'local',dirty:new Set(),busy:false,timer:null};
@@ -2023,7 +2107,9 @@ function isDark(){ const t=themePref(); return t==='dark'||(t==='auto'&&window.m
 function applyTheme(){ const t=themePref(); if(t==='auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme',t);
   const b=document.getElementById('themebtn'); if(b) b.innerHTML=isDark()?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>'; }
 function setTheme(t){ try{ localStorage.setItem(LS+'.theme',t); }catch(e){} applyTheme(); }
-function paintSpace(){ const b=document.getElementById('spacebtn'); if(b) b.innerHTML=esc(SPACE.short)+' <span aria-hidden="true">▾</span>'; document.title='Deckside · '+SPACE.name; }
+function paintSpace(){ const lz=UI.side==='lessons'; const b=document.getElementById('spacebtn');
+  if(b){ b.innerHTML=(lz?'Lessons':esc(SPACE.short))+' <span aria-hidden="true">▾</span>'; b.classList.toggle('lz',lz); b.setAttribute('aria-label',lz?'In Lessons. Switch to your team':'Switch team, or go to Lessons'); }
+  document.title='Deckside · '+(lz?'Lessons':SPACE.name); }
 applyTheme(); if(window.matchMedia) try{ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{ applyTheme(); }); }catch(e){}
 function paintSync(){
   const el=$('#sync'); if(!el) return;
@@ -2356,6 +2442,7 @@ function priorBest(swId,ev,course,excludeId,beforeAt,practice){
 /* ---------- rendering ---------- */
 function render(){ paintSpace();
   if(helpOn()){ paintHelp(); return; } document.body.classList.remove('helping');
+  if(UI.side==='lessons'){ paintLessons(); return; } document.body.classList.remove('lessons-on'); if(!JP&&OFF.m){ OFF.m=null; OFF.names=null; OFF.save=null; OFF.paint=null; }
   const wel=needsWelcome(); document.body.classList.toggle('welcoming',wel);
   if(wel){ $('#main').innerHTML=`<div class="view">${viewWelcome()}</div>`; return; }
   if(UI.kiosk) UI.tab='display';
@@ -3803,7 +3890,7 @@ function renderSheet(){
   const m=MM(); let title='',body='';
   try{
     if(s.type==='timer'){ [title,body]=sheetTimer(m,s.v); }
-    else if(s.type==='entry'){ [title,body]=sheetEntry(m,s.v); }
+    else if(s.type==='entry'){ [title,body]=m&&m.lesson?sheetLzSwim(m,s.v):sheetEntry(m,s.v); }
     else if(s.type==='party'){ [title,body]=sheetParty(); }
     else if(s.type==='dq-reasons'){ [title,body]=sheetDQReasons(); }
     else if(s.type==='swimmer'){ [title,body]=sheetSwimmer(s.v); }
@@ -3829,6 +3916,7 @@ function renderSheet(){
         <div class="row"><button class="btn primary" data-act="rec-save" data-v="${esc(s.v)}">Save record</button>${cur?`<button class="btn danger ${UI.armed==='rec-clear'?'armed':''}" data-act="rec-clear" data-v="${esc(s.v)}">${UI.armed==='rec-clear'?'Tap again: no record':'Clear this record'}</button>`:''}</div></div>`; }
     else if(s.type==='restore'){ title='Restore'; body=`<p class="hint">Pick a Deckside backup file, or paste backup text. This replaces what's on this device.</p><label class="f">Backup file<input type="file" id="restore-file" accept=".json,.txt,application/json,text/plain"></label><textarea id="restore-text" rows="8" placeholder="…or paste backup text here"></textarea><div class="row"><button class="btn primary" data-act="do-restore">Restore</button></div>`; }
     else if(s.type==='roster'){ UI.tab='setup'; closeSheet(); setTimeout(()=>{const t=$('#roster-text'); if(t){t.scrollIntoView({block:'center'}); t.focus();}},50); return; }
+    if(s.type==='spaces'){ if(UI.side==='lessons'){ title='Team or Lessons'; body=sideSwitchHTML(); } else body=sideSwitchHTML()+body; }
   }catch(err){ title='Something went wrong'; body=`<p>${esc(err.message)}</p>`; }
   const scroll=el.querySelector('.sheet-b')?.scrollTop||0;
   el.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="sheet-h"><h3>${esc(title)}</h3><button class="x" data-act="close" aria-label="Close">×</button></div><div class="sheet-b"><div class="sheet-in">${body}</div></div></div>`;
@@ -3849,7 +3937,7 @@ function sheetTimer(m,hk){
   const splitDist=Math.min(sd,ev.dist);
   const laps=Math.max(1,Math.round(ev.dist/splitDist));
   const est=estimates(m);
-  let h=`<div class="tm-head"><div class="eyebrow">${m.practice?(hh.planHeat?esc(heatLabel(m,hk))+' of '+m.plan.H:'Practice · Set '+(i+1)):`E${esc(ev.num)} · Heat ${hh.heat}${hh.of?' of '+hh.of:''}${hh.est?' (est.)':''}${m.party?'':' · ~'+clock(est[i])}`}</div><div class="muted">${esc(ev.title)}</div></div>`;
+  let h=`<div class="tm-head"><div class="eyebrow">${m.practice?(hh.planHeat?esc(heatLabel(m,hk))+' of '+m.plan.H:(m.lesson?'Lesson · Set ':'Practice · Set ')+(i+1)):`E${esc(ev.num)} · Heat ${hh.heat}${hh.of?' of '+hh.of:''}${hh.est?' (est.)':''}${m.party?'':' · ~'+clock(est[i])}`}</div><div class="muted">${esc(ev.title)}</div></div>`;
   h+=`<div class="tm-clock t" data-clock="main">${T&&T.t0?fmt(((T.doneAt||Date.now())-T.t0)/1000):'0.00'}</div>`;
   if(!T||!T.t0){
     if(!(UI.quickStop&&ents.length>1)) h+=`<div class="row" style="justify-content:center"><span class="small muted">Splits every</span><div class="segs" role="group" aria-label="Split distance">${[25,50,100].filter(d=>d<=ev.dist&&ev.dist%d===0).map(d=>`<button data-act="split-dist" data-v="${d}" aria-pressed="${d===splitDist}">${d}</button>`).join('')}</div></div>`;
@@ -3860,16 +3948,16 @@ function sheetTimer(m,hk){
   }
   const solo=ents.length===1;
   const pairs=ents.some(e=>e.offset);
-  const mine=m.party?null:(UI.myLanes&&UI.myLanes.length?UI.myLanes:null);
+  const mine=(m.party||m.lesson)?null:(UI.myLanes&&UI.myLanes.length?UI.myLanes:null);
   const pOwn=hostOwners(m), pw=e=>!!(pOwn[e.id]&&!(mine&&mine.includes(e.lane))), anyOwn=ents.some(pw);   // party: lanes a helper times
   const quick=UI.quickStop&&ents.length>1&&!mine&&!anyOwn;
   if(m.party){ const st=helpSync(); h+=`<div class="help-sync"><span data-hbar class="p-st ${st.cls}">${esc(st.txt)}</span></div>`; }
-  if(!(T&&T.done)&&!m.party) h+=lanesBar(ents,m);
+  if(!(T&&T.done)&&!m.party&&!m.lesson) h+=lanesBar(ents,m);
   if(ents.length>1&&!mine&&!anyOwn) h+=`<div class="qs-bar"><button class="qs-toggle" data-act="qs-toggle" aria-pressed="${!!UI.quickStop}"><span class="sw"></span>Quick stop</button>${quick&&T&&T.t0&&(T.log||[]).length?`<button class="btn sm" data-act="qs-undo">Undo last tap</button>`:''}</div>`;
   if(quick){ h+=quickPad(m,ents,T,laps,pairs);
     if(T&&T.t0) h+=`<div class="qs-dq"><span class="small muted">DQ</span>${ents.map(e=>{ const s=m.swims&&m.swims[e.id]; return `<button class="dqbtn ${s&&s.dq?'on':''}" data-act="tm-dq" data-v="${esc(e.id)}">${esc(e.relay?'Relay':shortName(e.swimmers[0]))}${s&&s.dq?' ✓':''}</button>`; }).join('')}</div>`;
     if(T&&T.done){ const rs=ents.map(e=>({e,t:entryTime(m.swims&&m.swims[e.id])})).sort((a,b)=>(a.t??1e9)-(b.t??1e9));
-      h+=`<div class="list">${rs.map((r,i)=>`<button class="srow" ${m.party?'':'data-act="entry"'} data-v="${esc(r.e.id)}"><span class="clock">${i+1}<small>L${r.e.lane}${r.e.offset?' · 2nd':''}</small></span><span class="who"><b>${esc(r.e.relay?'Relay':swName(r.e.swimmers[0]))}</b><span>${m.party?helpMarkText(r.e.id):'Tap for notes'}</span></span><span class="res"><span class="t">${fmt(r.t)}</span>${isStar(m,r.e)?'<span class="recchip">RECORD</span>':pendingFor(m,r.e)?'<span class="recchip" style="opacity:.75">RECORD?</span>':''}${r.t!=null&&!r.e.relay&&!m.party?cutChip(r.e.swimmers[0],m.events[r.e.ev],entryCourse(m,m.events[r.e.ev]),r.t):''}${(pb=>pb&&r.t!=null?`<span class="small ${dClass(r.t-pb.time)}">${fmtDiff(r.t-pb.time)}</span>`:'')(m.practice?priorBest(r.e.swimmers[0],ev,entryCourse(m,ev),r.e.id,(m.swims[r.e.id]||{}).at,true):null)}</span></button>`).join('')}</div>`; }
+      h+=`<div class="list">${rs.map((r,i)=>`<button class="srow" ${m.party?'':'data-act="entry"'} data-v="${esc(r.e.id)}"><span class="clock">${i+1}<small>L${r.e.lane}${r.e.offset?' · 2nd':''}</small></span><span class="who"><b>${esc(r.e.relay?'Relay':swName(r.e.swimmers[0]))}</b><span>${m.party?helpMarkText(r.e.id):m.lesson?'Tap for details':'Tap for notes'}</span></span><span class="res"><span class="t">${fmt(r.t)}</span>${isStar(m,r.e)?'<span class="recchip">RECORD</span>':pendingFor(m,r.e)?'<span class="recchip" style="opacity:.75">RECORD?</span>':''}${r.t!=null&&!r.e.relay&&!m.party&&!m.lesson?cutChip(r.e.swimmers[0],m.events[r.e.ev],entryCourse(m,m.events[r.e.ev]),r.t):''}${(pb=>pb&&r.t!=null?`<span class="small ${dClass(r.t-pb.time)}">${fmtDiff(r.t-pb.time)}</span>`:'')(m.lesson?lzPriorPB(m,r.e):m.practice?priorBest(r.e.swimmers[0],ev,entryCourse(m,ev),r.e.id,(m.swims[r.e.id]||{}).at,true):null)}</span></button>`).join('')}</div>`; }
     h+=timerFooter(m,hh,hk,T); return ['Timer',h]; }
   h+=`<div class="lanes ${pairs?'pairs':ents.length>=3?'multi':''} ${ents.length>=6?'dense':''}">`;
   const cells=[];
@@ -3893,15 +3981,16 @@ function sheetTimer(m,hk){
         <div class="row" style="gap:6px">${fin&&!m.party?`<button class="btn sm" data-act="entry" data-v="${esc(e.id)}">Notes</button>`:''}${T&&T.t0?dqBtn:''}</div></div>`;
       continue;
     }
-    h+=`<div class="lane ${solo?'solo':''}"><div class="lane-top"><div><b>${esc(nm)}</b><div class="small muted">${e.lane!=null?'Lane '+e.lane:'Lane ?'}${pairs?(off?' · 2nd, +'+off+'s':' · 1st'):''} · ${m.practice?(()=>{const pb=priorBest(e.swimmers[0],ev,entryCourse(m,ev),e.id,sw&&sw.at||Date.now(),true);return 'best '+(pb?fmt(pb.time):'—');})():'seed '+esc(e.seed!=null?fmt(e.seed):'NT')}${e.relay&&e.swimmers.length?' · '+e.swimmers.map(shortName).map(esc).join(', '):''}</div></div>
+    h+=`<div class="lane ${solo?'solo':''}"><div class="lane-top"><div><b>${esc(nm)}</b><div class="small muted">${e.lane!=null?'Lane '+e.lane:'Lane ?'}${pairs?(off?' · 2nd, +'+off+'s':' · 1st'):''} · ${m.lesson?esc(lzBestText(m,e,sw)):m.practice?(()=>{const pb=priorBest(e.swimmers[0],ev,entryCourse(m,ev),e.id,sw&&sw.at||Date.now(),true);return 'best '+(pb?fmt(pb.time):'—');})():'seed '+esc(e.seed!=null?fmt(e.seed):'NT')}${e.relay&&e.swimmers.length?' · '+e.swimmers.map(shortName).map(esc).join(', '):''}</div></div>
       <span class="t" ${fin?'':`data-clock="${esc(e.id)}" data-off="${off}"`}>${fin?fmt(arr[arr.length-1]/1000):(T&&T.t0?clockText((Date.now()-T.t0)/1000-off):'—')}</span></div>`;
     if(T&&T.t0&&!fin&&!T.done) h+=`<button class="splitbtn ${isLast?'fin':''}" data-act="tm-split" data-v="${esc(e.id)}">${isLast?'Finish':'Split '+(n+1)+'/'+laps}</button>`;
     if(T&&T.t0) h+=`<div class="row" style="justify-content:flex-end">${sw&&sw.dq?`<span class="small dq-why">${esc(sw.dqReason||'DQ')}</span>`:''}${dqBtn}</div>`;
     if(lapTxt) h+=`<div class="laps">${lapTxt}</div>`;
-    if(T&&T.t0) h+=`<div class="lane-ctl">${fin&&m.party?'<span class="small muted">Saved</span>':fin?`<button class="btn sm primary" data-act="entry" data-v="${esc(e.id)}">Notes &amp; cuts</button>`:(T.done?'<span class="small muted">No time</span>':`<button class="btn sm" data-act="tm-finish" data-v="${esc(e.id)}">Finish now</button>`)}<button class="btn sm ghost" data-act="tm-undo" data-v="${esc(e.id)}" ${n?'':'disabled'}>Undo split</button></div>`;
+    if(T&&T.t0) h+=`<div class="lane-ctl">${fin&&m.party?'<span class="small muted">Saved</span>':fin?`<button class="btn sm primary" data-act="entry" data-v="${esc(e.id)}">${m.lesson?'Details':'Notes &amp; cuts'}</button>`:(T.done?'<span class="small muted">No time</span>':`<button class="btn sm" data-act="tm-finish" data-v="${esc(e.id)}">Finish now</button>`)}<button class="btn sm ghost" data-act="tm-undo" data-v="${esc(e.id)}" ${n?'':'disabled'}>Undo split</button></div>`;
     if(fin&&sw&&isStar(m,e)) h+=`<div class="row"><span class="recchip">NEW RECORD ✓</span></div>`;
     else if(fin&&sw&&!e.relay&&pendingFor(m,e)) h+=`<div class="row"><span class="recchip">POSSIBLE RECORD</span><button class="btn sm primary" data-act="rec-yes" data-v="${esc(m.id+'|'+e.id)}">Confirm</button><button class="btn sm" data-act="rec-no" data-v="${esc(m.id+'|'+e.id)}">Not a record</button></div>`;
-    if(fin&&sw&&m.practice){ const pb=priorBest(e.swimmers[0],ev,entryCourse(m,ev),e.id,sw.at,true); const cc=cutChip(e.swimmers[0],ev,entryCourse(m,ev),entryTime(sw)); if(pb||cc) h+=`<div class="row">${pb?`<span class="chip ${dClass(entryTime(sw)-pb.time)||'later'}">${fmtDiff(entryTime(sw)-pb.time)} vs best</span>`:''}${cc}</div>`; }
+    if(fin&&sw&&m.lesson) h+=lzChips(m,e,sw);
+    else if(fin&&sw&&m.practice){ const pb=priorBest(e.swimmers[0],ev,entryCourse(m,ev),e.id,sw.at,true); const cc=cutChip(e.swimmers[0],ev,entryCourse(m,ev),entryTime(sw)); if(pb||cc) h+=`<div class="row">${pb?`<span class="chip ${dClass(entryTime(sw)-pb.time)||'later'}">${fmtDiff(entryTime(sw)-pb.time)} vs best</span>`:''}${cc}</div>`; }
     else if(fin&&sw&&!m.party){ const pr=!e.relay&&isPR(m,e,sw); const ev2=m.events[e.ev]; const st=e.relay?[]:standardsFor(myGender(m,e),myAge(m,e),ev2,entryCourse(m,ev2)); const c=cutsFor(entryTime(sw),st);
       h+=`<div class="row">${pr?'<span class="chip pr">PR</span>':''}${e.seed!=null?`<span class="chip ${dClass(entryTime(sw)-e.seed)||'later'}">${fmtDiff(entryTime(sw)-e.seed)} vs seed</span>`:''}${c.hit.slice(-1).map(x=>`<span class="chip cut">${esc(x.name)} cut</span>`).join('')}${c.next?`<span class="chip miss">${fmt(entryTime(sw)-c.next.time)} to ${esc(c.next.name)}</span>`:''}</div>`; }
     h+='</div>';
@@ -4249,7 +4338,7 @@ function finalize(m,T,eid){
   m.swims=m.swims||{}; const prev=m.swims[eid]||{tags:[],note:''};
   m.swims[eid]=Object.assign({},prev,{time:round2(arr[arr.length-1]/1000),splits:arr.map(x=>round2(x/1000)),splitDist:T.splitDist,at:T.t0}); delete m.swims[eid].rec; noSrc(m.swims[eid]);
   T.fin[eid]=true;
-  if(!m.party) try{ const e0=m.entries.find(x=>x.id===eid); const r=e0&&pendingFor(m,e0); if(r){ setTimeout(()=>toast('Possible record! '+swName(e0.swimmers[0])+' · '+recEvName(r.ev)+' · '+fmt(r.t)+'. Confirm it below.'),50); try{ navigator.vibrate&&navigator.vibrate([60,60,60,60,120]); }catch(x){} } }catch(x){}
+  if(!m.party&&!m.lesson) try{ const e0=m.entries.find(x=>x.id===eid); const r=e0&&pendingFor(m,e0); if(r){ setTimeout(()=>toast('Possible record! '+swName(e0.swimmers[0])+' · '+recEvName(r.ev)+' · '+fmt(r.t)+'. Confirm it below.'),50); try{ navigator.vibrate&&navigator.vibrate([60,60,60,60,120]); }catch(x){} } }catch(x){}
   const ents=m.entries.filter(e=>e.hk===T.hk); const own=hostOwners(m), mine=UI.myLanes||[];
   if(ents.every(e=>T.fin[e.id]||(own[e.id]&&!mine.includes(e.lane)))){ T.done=true; T.doneAt=Date.now(); keepAwake(false); }
 }
@@ -4411,7 +4500,7 @@ document.addEventListener('click',async ev=>{
     case 'tg-real': { const f=UI.pendingStart; closeTestGuard(); S.testMode=false; render(); if(UI.sheet) renderSheet(); toast('Test mode off. These times count.'); if(f) f(); break; }
     case 'tg-test': { const f=UI.pendingStart; closeTestGuard(); if(f) f(); break; }
     case 'tg-cancel': closeTestGuard(); break;
-    case 'q-next': { const lq=clone(UI.lastQuick||UI.quick); const i=IM_ORDER.indexOf(lq.stroke); if(i>=0) lq.stroke=IM_ORDER[(i+1)%4]; UI.quick=lq; openSheet({type:'quick'}); break; }
+    case 'q-next': { if(m&&m.lesson){ closeSheet(); setTimeout(()=>{ const el=document.querySelector('.lz-q'); if(el) el.scrollIntoView({block:'start'}); },40); break; } const lq=clone(UI.lastQuick||UI.quick); const i=IM_ORDER.indexOf(lq.stroke); if(i>=0) lq.stroke=IM_ORDER[(i+1)%4]; UI.quick=lq; openSheet({type:'quick'}); break; }
     case 'timer': openSheet({type:'timer',v}); break;
     case 'entry': openSheet({type:'entry',v}); break;
     case 'sw-del': { if(!arm('sw-del')){ renderSheet(); break; } if(delSwim(m,v)){ closeSheet(); toast('Time deleted'); } break; }
@@ -4445,6 +4534,25 @@ document.addEventListener('click',async ev=>{
     case 'dq-edit': dqClose(); openSheet({type:'dq-reasons'}); break;
     case 'dqr-save': { const o={}; document.querySelectorAll('[data-dqr]').forEach(t=>{ o[t.dataset.dqr]=t.value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean); }); S.dqReasons=o; save('core'); closeSheet(); toast('DQ reasons saved'); break; }
     case 'dqr-reset': S.dqReasons=null; save('core'); renderSheet(); toast('Back to the standard lists'); break;
+    case 'side': setSide(v); break;
+    case 'lz-new': { const id=lzId('L'); LZ.lessons[id]={id,lesson:true,practice:true,date:todayISO(),location:'',notes:'',course:UI.lq.course||'SCY',who:[],events:[],heats:[],entries:[],swims:{},timers:{},at:Date.now(),updatedAt:Date.now()}; lzSave(); UI.lzv={page:'lesson',id}; render(); window.scrollTo(0,0); break; }
+    case 'lz-open': if(LZ.lessons[v]){ UI.lzv={page:'lesson',id:v}; if(UI.sheet){ UI.sheet=null; $('#sheet').hidden=true; } render(); window.scrollTo(0,0); } break;
+    case 'lz-home': UI.lzv={page:'home'}; render(); window.scrollTo(0,0); break;
+    case 'lz-sw': UI.lzv={page:'swimmer',id:v}; UI.lzEv=null; render(); window.scrollTo(0,0); break;
+    case 'lz-ev': UI.lzEv=v; render(); break;
+    case 'lz-add': { const nm=lzSplitName(($('#lz-new-name')||{}).value); if(!nm.first){ toast('Type a name first'); break; } const id=lzId('ls_'); const notes=String((($('#lz-new-notes')||{}).value)||'').trim().slice(0,300);
+      LZ.swimmers[id]={id,first:nm.first,last:nm.last,notes,archived:false,at:Date.now()}; const L=UI.lzv.page==='lesson'&&LZ.lessons[UI.lzv.id]; if(L) L.who=[...new Set([...(L.who||[]),id])]; lzSave(); render(); toast('Added '+lzName(id)); break; }
+    case 'lz-q-sw': { const L=LZ.lessons[UI.lzv.id]; if(!L) break; const w=new Set(L.who||[]); w.has(v)?w.delete(v):w.add(v); L.who=[...w]; lzSave(); render(); break; }
+    case 'lz-q': { const i=v.indexOf('|'), k=v.slice(0,i), val=v.slice(i+1); UI.lq[k]=k==='dist'?+val:val; try{ localStorage.setItem(LQ_KEY,JSON.stringify(UI.lq)); }catch(e){} render(); break; }
+    case 'lz-go': { const L=LZ.lessons[UI.lzv.id]; if(!L) break; const ids=(L.who||[]).filter(id=>LZ.swimmers[id]&&!LZ.swimmers[id].archived); if(!ids.length){ toast("Pick who's swimming"); break; }
+      if(UI.lq.stroke==='IM'&&UI.lq.dist<100){ toast('IM is 100 or longer'); break; }
+      lzBind(); const k=lessonGo(L,Object.assign({},UI.lq,{ids})); UI.splitPref=UI.lq.dist<=50?25:50; lzSave(); openSheet({type:'timer',v:k}); break; }
+    case 'lz-start': { const L=LZ.lessons[UI.lzv.id]; if(!L) break; const i=v.lastIndexOf('|'), hk=v.slice(0,i), st=v.slice(i+1); if(lessonSetStart(L,hk,st)){ lzSave(); render(); toast('That set is now a '+st+' start'); } break; }
+    case 'lz-edit-save': { const sm=LZ.swimmers[v]; if(!sm) break; const nm=lzSplitName(($('#lz-e-name')||{}).value); if(!nm.first){ toast("The name can't be empty"); break; } sm.first=nm.first; sm.last=nm.last; sm.notes=String((($('#lz-e-notes')||{}).value)||'').trim().slice(0,300); lzSave(); render(); toast('Saved'); break; }
+    case 'lz-archive': { const sm=LZ.swimmers[v]; if(!sm) break; sm.archived=!sm.archived; lzSave(); render(); toast(sm.archived?lzName(v)+' archived. Their history is kept.':lzName(v)+' is back'); break; }
+    case 'lz-arch-toggle': UI.lzArch=!UI.lzArch; render(); break;
+    case 'lz-dl': downloadFile('deckside-lessons-'+todayISO()+'.json',JSON.stringify(LZ)); toast('Lessons backup downloaded'); break;
+    case 'lz-discard': { const L=LZ.lessons[UI.lzv.id]; if(!L||lzDone(L).length||(L.notes||'').trim()||Object.values(L.timers||{}).some(T=>T&&T.t0&&!T.done)) break; if(!arm('lz-discard')){ render(); break; } delete LZ.lessons[L.id]; lzSave(); UI.lzv={page:'home'}; render(); toast('Empty lesson discarded'); break; }
     case 'party': openSheet({type:'party'}); paintParty(); break;
     case 'party-start': hostStart(); break;
     case 'party-copy': { const l=joinLink(HP.code); try{ await navigator.clipboard.writeText(l); toast('Join link copied'); }catch(e){ openSheet({type:'text',title:'Join link',v:l}); } break; }
@@ -5298,6 +5406,159 @@ if(JP){ helpBind(); helpLoop(true); }
 document.addEventListener('visibilitychange',()=>{ if(document.hidden) return; if(JP) helpLoop(true); if(HP) hostLoop(true); });
 window.addEventListener('online',()=>{ if(JP) helpLoop(true); if(HP) hostLoop(true); });
 
+/* ======================= Lessons (screens) =======================
+   Private lessons have their own store on this phone ('deckside.lessons'), never part of the team data:
+   not in S.meets, not synced with the team, never sent to party helpers. A lesson is timed with the same
+   timer as practice, and its best times come from the same record engine (see the core). */
+const LZ_KEY='deckside.lessons', SIDE_KEY='deckside.side', LQ_KEY='deckside.lessons.q';
+var LZ=null, LV=0;   // var: read by render(), which can run before this line
+function lzLoad(){ let o=null; try{ o=JSON.parse(localStorage.getItem(LZ_KEY)||'null'); }catch(e){ o=null; }
+  if(!o||typeof o!=='object') o={v:1,swimmers:{},lessons:{}}; o.v=o.v||1; o.swimmers=o.swimmers||{}; o.lessons=o.lessons||{}; LZ=o; LV++; }
+function lzSave(){ LV++; try{ localStorage.setItem(LZ_KEY,JSON.stringify(LZ)); return true; }catch(e){ toast("Couldn't save on this phone. Is its storage full?"); return false; } }
+lzLoad();
+try{ UI.side=localStorage.getItem(SIDE_KEY)==='lessons'?'lessons':'team'; }catch(e){ UI.side='team'; }
+UI.lzv={page:'home'};
+try{ UI.lq=Object.assign({dist:50,stroke:'FR',course:'SCY',start:'push'},JSON.parse(localStorage.getItem(LQ_KEY)||'{}')); }catch(e){ UI.lq={dist:50,stroke:'FR',course:'SCY',start:'push'}; }
+let LZI=null, LZI_V=-1, lzT=null;
+function lzIdx(){ if(!LZI||LZI_V!==LV){ LZI=lessonIndex(LZ); LZI_V=LV; } return LZI; }
+const lzName=id=>{ const s=LZ.swimmers[id]; return s?(((s.first||'')+(s.last?' '+s.last:'')).trim()||'Swimmer'):'Swimmer'; };
+function lzSplitName(n){ n=String(n||'').trim().replace(/\s+/g,' ').slice(0,60); const i=n.lastIndexOf(' '); return i>0?{first:n.slice(0,i),last:n.slice(i+1)}:{first:n,last:''}; }
+const lzActive=()=>Object.values(LZ.swimmers).filter(s=>!s.archived).sort((a,b)=>lzName(a.id).localeCompare(lzName(b.id)));
+const lzLessons=()=>Object.values(LZ.lessons).sort((a,b)=>String(b.date).localeCompare(String(a.date))||(b.at||0)-(a.at||0));
+const lzDone=L=>(L.entries||[]).filter(e=>{ const s=(L.swims||{})[e.id]; return s&&(s.time!=null||s.dq); });
+const lzDate=d=>{ try{ return new Date(d+'T12:00:00').toLocaleDateString([], {weekday:'short',month:'short',day:'numeric'}); }catch(e){ return d; } };
+const lzId=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+/* while a lesson is open, the timer runs on it (MM() is the lesson), and it saves to the lessons store */
+function lzBind(){ const v=UI.lzv; const L=v&&v.page==='lesson'&&LZ.lessons[v.id];
+  if(L){ OFF.m=L; OFF.names=LZ.swimmers; OFF.save=lzSaved; OFF.paint=()=>render(); } else { OFF.m=null; OFF.names=null; OFF.save=null; OFF.paint=null; } }
+function lzSaved(){ if(OFF.m) OFF.m.updatedAt=Date.now(); lzSave(); }
+function setSide(v){ UI.side=v==='lessons'?'lessons':'team'; try{ localStorage.setItem(SIDE_KEY,UI.side); }catch(e){}
+  if(UI.sheet){ UI.sheet=null; $('#sheet').hidden=true; $('#sheet').innerHTML=''; }
+  if(UI.side==='team'){ OFF.m=null; OFF.names=null; OFF.save=null; OFF.paint=null; }
+  window.scrollTo(0,0); render(); toast(UI.side==='lessons'?'Lessons: kept apart from your team':'Back to your team'); }
+function sideSwitchHTML(){ return `<div class="side-sw" role="group" aria-label="Team or Lessons"><button data-act="side" data-v="team" aria-pressed="${UI.side!=='lessons'}"><b>Team</b><span>${esc(SPACE.name)}: meets, practice, records</span></button><button data-act="side" data-v="lessons" aria-pressed="${UI.side==='lessons'}"><b>Lessons</b><span>Private lessons, kept separate</span></button></div>`; }
+function paintLessons(){ document.body.classList.add('lessons-on'); lzBind(); const mn=$('#meetname'); if(mn) mn.textContent='';
+  const v=UI.lzv; let h='';
+  if(v.page==='lesson'&&LZ.lessons[v.id]) h=viewLzLesson(LZ.lessons[v.id]);
+  else if(v.page==='swimmer'&&LZ.swimmers[v.id]) h=viewLzSwimmer(LZ.swimmers[v.id]);
+  else { UI.lzv={page:'home'}; h=viewLzHome(); }
+  $('#main').innerHTML=`<div class="view lz-view">${h}</div>`; }
+
+function viewLzHome(){ const ls=lzLessons(), sw=lzActive(), arch=Object.values(LZ.swimmers).filter(s=>s.archived).sort((a,b)=>lzName(a.id).localeCompare(lzName(b.id))); const idx=lzIdx();
+  const last={}, cnt={}; for(const L of ls) for(const e of lzDone(L)){ const sid=e.swimmers[0]; cnt[sid]=(cnt[sid]||0)+1; if(!last[sid]||L.date>last[sid]) last[sid]=L.date; }
+  const row=s=>`<button class="lz-row" data-act="lz-sw" data-v="${esc(s.id)}"><span class="who"><b>${esc(lzName(s.id))}</b><span>${cnt[s.id]?cnt[s.id]+' swim'+(cnt[s.id]===1?'':'s')+' · last '+esc(lzDate(last[s.id])):'No swims yet'}${s.notes?' · '+esc(String(s.notes).slice(0,40)):''}</span></span><span class="res" aria-hidden="true">›</span></button>`;
+  let h=`<div class="lz-head"><div><div class="eyebrow lz-eye">Lessons</div><h1>Private lessons</h1></div></div>
+    <p class="hint lz-note">Kept apart from your team. These times never count toward team best times, records or *s, and party helpers never see them.</p>
+    <button class="btn primary lz-big" data-act="lz-new">Start a lesson</button>`;
+  h+=`<section class="stack"><div class="sec-h"><h2>Swimmers</h2><span class="small muted">${sw.length}</span></div>
+    ${sw.length?`<div class="list">${sw.map(row).join('')}</div>`:'<p class="hint" style="margin:0">Add the swimmers you teach. Name is all you need.</p>'}
+    <div class="card stack lz-addbox"><label class="f">Name<input id="lz-new-name" autocomplete="off" maxlength="60" placeholder="Swimmer's name"></label><label class="f">Notes (optional)<input id="lz-new-notes" autocomplete="off" maxlength="300" placeholder="e.g. Tuesdays, working on breaststroke"></label><button class="btn" data-act="lz-add">Add swimmer</button></div>
+    ${arch.length?`<button class="btn sm ghost" data-act="lz-arch-toggle">${UI.lzArch?'Hide':'Show'} archived (${arch.length})</button>${UI.lzArch?`<div class="list">${arch.map(row).join('')}</div>`:''}`:''}</section>`;
+  h+=`<section class="stack"><div class="sec-h"><h2>Lessons</h2><span class="small muted">${ls.length}</span></div>${ls.length?`<div class="list">${ls.map(L=>{ const who=[...new Set((L.who||[]).concat(lzDone(L).map(e=>e.swimmers[0])))]; const n=lzDone(L).length; const run=Object.values(L.timers||{}).some(T=>T&&T.t0&&!T.done);
+      return `<button class="lz-row" data-act="lz-open" data-v="${esc(L.id)}"><span class="lz-d">${esc(lzDate(L.date))}</span><span class="who"><b>${who.length?esc(who.map(lzName).join(', ')):'No swimmers yet'}</b><span>${L.location?esc(L.location)+' · ':''}${n} swim${n===1?'':'s'}${run?' · timing now':''}</span></span><span class="res" aria-hidden="true">›</span></button>`; }).join('')}</div>`:'<p class="hint" style="margin:0">No lessons yet.</p>'}</section>`;
+  h+=`<div class="backup-box"><div><b>Lessons backup</b><span class="small muted">Lessons stay on this phone. Keep a copy.</span></div><div class="row"><button class="btn" data-act="lz-dl">Download</button><label class="btn">Restore<input type="file" id="lz-restore" accept=".json,application/json" hidden></label></div></div>`;
+  return h; }
+
+function viewLzLesson(L){ const q=UI.lq, act=lzActive(), who=new Set(L.who||[]); const idx=lzIdx();
+  const segs=(k,opts)=>`<div class="segs" role="group">${opts.map(([v,t])=>`<button data-act="lz-q" data-v="${k}|${v}" aria-pressed="${String(q[k])===String(v)}">${t}</button>`).join('')}</div>`;
+  const locs=[...new Set(lzLessons().map(x=>x.location).filter(Boolean))].slice(0,8);
+  let h=`<div class="row" style="justify-content:space-between"><button class="btn ghost" data-act="lz-home">${IC('<path d="M15 18l-6-6 6-6"/>')} All lessons</button><span class="eyebrow lz-eye">Lesson</span></div>
+    <div class="card stack"><div class="grid2"><label class="f">Date<input type="date" data-lzf="date" value="${esc(L.date)}"></label><label class="f">Location (optional)<input data-lzf="location" value="${esc(L.location||'')}" maxlength="80" placeholder="Pool" list="lz-locs" autocomplete="off"></label></div><datalist id="lz-locs">${locs.map(x=>`<option value="${esc(x)}">`).join('')}</datalist></div>`;
+  h+=`<div class="card stack lz-q"><div class="sec-h"><h2>Time a swim</h2></div>
+    <div class="stack" style="gap:6px"><span class="small muted">Who's swimming</span><div class="lz-chips">${act.map(s=>`<button data-act="lz-q-sw" data-v="${esc(s.id)}" aria-pressed="${who.has(s.id)}">${esc(lzName(s.id))}</button>`).join('')}</div>
+      <div class="row lz-quickadd"><input class="inp" id="lz-new-name" autocomplete="off" maxlength="60" placeholder="${act.length?'Someone new? Name':'Swimmer\'s name'}"><button class="btn sm" data-act="lz-add">Add</button></div></div>
+    <div class="stack" style="gap:6px"><span class="small muted">Event</span>${segs('dist',[[25,'25'],[50,'50'],[100,'100'],[200,'200'],[400,'400']])}${segs('stroke',[['FR','Free'],['BK','Back'],['BR','Breast'],['FL','Fly'],['IM','IM']])}</div>
+    <div class="lz-two"><div class="stack" style="gap:6px"><span class="small muted">Course</span>${segs('course',[['SCY','SCY'],['SCM','SCM'],['LCM','LCM']])}</div><div class="stack" style="gap:6px"><span class="small muted">Start</span>${segs('start',[['push','Push'],['dive','Dive']])}</div></div>
+    <button class="btn primary lz-big" data-act="lz-go" ${who.size?'':'disabled'}>${who.size?'Start timer · '+who.size+' swimmer'+(who.size===1?'':'s'):'Pick who\'s swimming'}</button></div>`;
+  const sets=(L.heats||[]).filter(hh=>(L.entries||[]).some(e=>e.hk===hh.k)).slice().reverse();
+  if(sets.length){ h+=`<section class="stack"><div class="sec-h"><h2>Swims</h2><span class="small muted">${lzDone(L).length}</span></div>`;
+    sets.forEach((hh,j)=>{ const ev=L.events[hh.ev]||{}; const T=(L.timers||{})[hh.k]; const ents=L.entries.filter(e=>e.hk===hh.k); const key=LESSON_KEY(ev,ev.course||L.course||'SCY'); const n=sets.length-j;
+      h+=`<div class="card stack lz-set"><div class="lz-set-h"><span><b>Set ${n}</b> · ${esc(lessonKeyLabel(key))}</span>${T&&T.t0&&!T.done?`<button class="btn sm primary" data-act="timer" data-v="${esc(hh.k)}">Timing · open</button>`:`<button class="btn sm ghost" data-act="lz-start" data-v="${esc(hh.k)}|${(ev.start||'push')==='push'?'dive':'push'}">Make it a ${(ev.start||'push')==='push'?'dive':'push'} start</button>`}</div>
+        ${ents.map(e=>{ const sw=(L.swims||{})[e.id]; const t=entryTime(sw); const id=L.id+'|'+e.id; const pri=sw&&sw.at?lessonPrior(idx,e.swimmers[0],key,id,+sw.at):null;
+          const chip=sw&&sw.dq?'<span class="chip miss">DQ</span>':t==null?'':idx.best.has(id)?'<span class="chip pr">New best</span>':pri!=null?`<span class="chip ${dClass(t-pri/100)||'later'}">${fmtDiff(t-pri/100)}</span>`:'<span class="chip">First time</span>';
+          return `<button class="lz-row lz-swim" data-act="${t!=null||sw&&sw.dq?'entry':'timer'}" data-v="${esc(t!=null||sw&&sw.dq?e.id:hh.k)}"><span class="who"><b>${esc(lzName(e.swimmers[0]))}</b><span>${sw&&sw.splits&&sw.splits.length>1?sw.splits.length+' splits':t==null?(T&&T.t0&&!T.done?'swimming…':'not timed'):''}</span></span><span class="res"><span class="t">${t!=null?fmt(t):sw&&sw.dq?'DQ':'—'}</span>${chip}</span></button>`; }).join('')}</div>`; });
+    h+=`</section>`; }
+  h+=`<div class="card stack"><label class="f">What we worked on<textarea class="inp" data-lzf="notes" rows="4" maxlength="4000" placeholder="Notes for this lesson">${esc(L.notes||'')}</textarea></label><span class="small muted">Saved as you type.</span></div>`;
+  if(!lzDone(L).length&&!(L.notes||'').trim()) h+=`<button class="btn ghost ${UI.armed==='lz-discard'?'armed danger':''}" data-act="lz-discard">${UI.armed==='lz-discard'?'Tap again to discard this empty lesson':'Discard this empty lesson'}</button>`;
+  return h; }
+
+function viewLzSwimmer(s){ const idx=lzIdx(); const bests=lessonBests(idx,s.id); const ORDER=['FR','BK','BR','FL','IM'];
+  const keys=Object.keys(bests).sort((a,b)=>{ const pa=a.match(/^(\d+) (\w+)\|(\w+)\|(\w+)$/)||[], pb=b.match(/^(\d+) (\w+)\|(\w+)\|(\w+)$/)||[]; return ORDER.indexOf(pa[2])-ORDER.indexOf(pb[2])||(+pa[1])-(+pb[1])||String(pa[3]).localeCompare(pb[3])||(pa[4]==='push'?0:1)-(pb[4]==='push'?0:1); });
+  const sel=keys.includes(UI.lzEv)?UI.lzEv:keys.reduce((a,k)=>a==null||bests[k].n>bests[a].n?k:a,null);   // the event they've swum most
+  const where={}; for(const L of Object.values(LZ.lessons)) where[L.id]=L;
+  let h=`<div class="row" style="justify-content:space-between"><button class="btn ghost" data-act="lz-home">${IC('<path d="M15 18l-6-6 6-6"/>')} Lessons</button><span class="eyebrow lz-eye">Lesson swimmer</span></div>
+    <div><h1 class="lz-name">${esc(lzName(s.id))}</h1>${s.archived?'<span class="chip">Archived</span> ':''}${s.notes?`<p class="hint" style="margin:4px 0 0">${esc(s.notes)}</p>`:''}</div>`;
+  if(!keys.length) h+=`<div class="card empty"><h3>No swims yet</h3><p>Times show up here after a lesson.</p></div>`;
+  else { h+=`<section class="stack"><div class="sec-h"><h2>Best times</h2><span class="small muted">same event, course and start</span></div><div class="list">${keys.map(k=>{ const b=bests[k]; const L=where[b.id.split('|')[0]];
+      return `<button class="lz-row ${k===sel?'on':''}" data-act="lz-ev" data-v="${esc(k)}" aria-pressed="${k===sel}"><span class="who"><b>${esc(lessonKeyLabel(k))}</b><span>${b.n} swim${b.n===1?'':'s'}${L?' · best on '+esc(lzDate(L.date)):''}</span></span><span class="res"><span class="t">${fmt(b.h/100)}</span></span></button>`; }).join('')}</div></section>`;
+    const rows=lessonHistory(idx,s.id,sel).map(r=>{ const L=where[r.id.split('|')[0]]; return Object.assign(r,{date:L?L.date:'',loc:L?L.location||'':'',lid:L?L.id:''}); });
+    h+=`<section class="stack"><div class="sec-h"><h2>${esc(lessonKeyLabel(sel))}</h2><span class="small muted">over time</span></div>${lzChart(rows,lzName(s.id)+' · '+lessonKeyLabel(sel))}
+      <div class="list">${rows.slice().reverse().map(r=>`<button class="lz-row" data-act="lz-open" data-v="${esc(r.lid)}"><span class="lz-d">${esc(lzDate(r.date))}</span><span class="who"><b class="t">${fmt(r.h/100)}</b><span>${r.loc?esc(r.loc):'Lesson'}</span></span><span class="res">${r.best?'<span class="chip pr">New best</span>':bests[sel].id===r.id?'<span class="chip pr">Best</span>':''}</span></button>`).join('')}</div></section>`; }
+  h+=`<details class="card lz-edit"${keys.length?'':' open'}><summary><b>Edit ${esc(lzName(s.id))}</b></summary><div class="stack" style="margin-top:10px"><label class="f">Name<input id="lz-e-name" maxlength="60" value="${esc(lzName(s.id))}" autocomplete="off"></label><label class="f">Notes (optional)<textarea class="inp" id="lz-e-notes" rows="3" maxlength="300">${esc(s.notes||'')}</textarea></label>
+    <div class="row"><button class="btn primary" data-act="lz-edit-save" data-v="${esc(s.id)}">Save</button><button class="btn" data-act="lz-archive" data-v="${esc(s.id)}">${s.archived?'Bring back':'Archive'}</button></div><p class="small muted" style="margin:0">Archiving hides them from new lessons. Their history and best times are kept.</p></div></details>`;
+  return h; }
+
+/* times over time for one event: one line, faster is higher. Tap or hover a point for its date and time. */
+function lzChart(rows,label){ if(rows.length<2) return `<p class="hint" style="margin:0">${rows.length?'One swim so far. The chart starts with the second.':'No times yet.'}</p>`;
+  const W=600,H=230,pl=58,pr=18,pt=26,pb=34; const xs=rows.map(r=>r.at), ys=rows.map(r=>r.h);
+  let x0=Math.min(...xs), x1=Math.max(...xs); if(x1===x0){ x0-=864e5; x1+=864e5; }
+  let y0=Math.min(...ys), y1=Math.max(...ys); const py=Math.max(20,Math.round((y1-y0)*0.18)); y0-=py; y1+=py;
+  const X=t=>pl+(t-x0)/(x1-x0)*(W-pl-pr), Y=h=>pt+(h-y0)/(y1-y0)*(H-pt-pb);
+  const bi=rows.reduce((b,r,i)=>r.h<rows[b].h?i:b,0), li=rows.length-1;
+  const ticks=[y0+py,(y0+y1)/2,y1-py];
+  let g=ticks.map(v=>`<line x1="${pl}" x2="${W-pr}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" class="lz-grid"/><text x="${pl-8}" y="${(Y(v)+4).toFixed(1)}" text-anchor="end" class="lz-ax">${esc(fmt(Math.round(v)/100))}</text>`).join('');
+  g+=`<text x="${pl-8}" y="12" text-anchor="end" class="lz-ax">faster ↑</text>`;
+  g+=`<text x="${X(rows[0].at).toFixed(1)}" y="${H-10}" text-anchor="start" class="lz-ax">${esc(lzDate(rows[0].date))}</text><text x="${X(rows[li].at).toFixed(1)}" y="${H-10}" text-anchor="end" class="lz-ax">${esc(lzDate(rows[li].date))}</text>`;
+  const d=rows.map((r,i)=>(i?'L':'M')+X(r.at).toFixed(1)+' '+Y(r.h).toFixed(1)).join(' ');
+  g+=`<path d="${d}" class="lz-line"/>`;
+  g+=rows.map((r,i)=>`<circle cx="${X(r.at).toFixed(1)}" cy="${Y(r.h).toFixed(1)}" r="${i===bi?7:5}" class="lz-pt${i===bi?' best':''}"/>`).join('');
+  const lab=(i,t)=>{ const x=X(rows[i].at), y=Y(rows[i].h); const anchor=x>W-90?'end':x<pl+60?'start':'middle'; return `<text x="${x.toFixed(1)}" y="${(y<pt+20?y+22:y-12).toFixed(1)}" text-anchor="${anchor}" class="lz-lab">${esc(t)}</text>`; };
+  g+=lab(bi,'Best '+fmt(rows[bi].h/100)); if(li!==bi) g+=lab(li,fmt(rows[li].h/100));
+  g+=`<line class="lz-x" x1="0" x2="0" y1="${pt}" y2="${H-pb}" visibility="hidden"/>`;
+  const pts=rows.map(r=>[+X(r.at).toFixed(1),+Y(r.h).toFixed(1),fmt(r.h/100),lzDate(r.date)+(r.loc?' · '+r.loc:'')]);
+  return `<div class="lz-chart" data-pts="${esc(JSON.stringify(pts))}" data-w="${W}" data-h="${H}"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}: ${rows.length} times, best ${esc(fmt(rows[bi].h/100))}">${g}</svg><div class="lz-tip" hidden></div></div>`; }
+function lzChartPoint(ev){ const box=ev.target.closest&&ev.target.closest('.lz-chart'); if(!box) return; const svg=box.querySelector('svg'), tip=box.querySelector('.lz-tip'); if(!svg||!tip) return;
+  let pts; try{ pts=JSON.parse(box.dataset.pts||'[]'); }catch(e){ return; } if(!pts.length) return; const W=+box.dataset.w, H=+box.dataset.h; const r=svg.getBoundingClientRect(); if(!r.width) return;
+  const vx=(ev.clientX-r.left)/r.width*W; let best=pts[0]; for(const p of pts) if(Math.abs(p[0]-vx)<Math.abs(best[0]-vx)) best=p;
+  const xl=svg.querySelector('.lz-x'); if(xl){ xl.setAttribute('x1',best[0]); xl.setAttribute('x2',best[0]); xl.setAttribute('visibility','visible'); }
+  tip.hidden=false; tip.innerHTML=`<b class="t">${esc(best[2])}</b><span>${esc(best[3])}</span>`;
+  const left=best[0]/W*r.width, top=best[1]/H*r.height; tip.style.left=Math.max(4,Math.min(r.width-tip.offsetWidth-4,left-tip.offsetWidth/2))+'px'; tip.style.top=Math.max(0,top-tip.offsetHeight-14)+'px'; }
+document.addEventListener('pointermove',e=>{ if(e.pointerType==='mouse') lzChartPoint(e); },{passive:true});
+document.addEventListener('pointerdown',e=>{ lzChartPoint(e); },{passive:true});
+document.addEventListener('pointerleave',e=>{ if(e.target&&e.target.closest&&e.target.closest('.lz-chart')){ const b=e.target.closest('.lz-chart'); const t=b.querySelector('.lz-tip'); if(t) t.hidden=true; } },true);
+
+/* a lesson swim, opened from the timer or the lesson page */
+function sheetLzSwim(L,eid){ const e=(L.entries||[]).find(x=>x.id===eid); if(!e) return ['Swim','<p>Not found.</p>'];
+  const ev=L.events[e.ev]||{}, sw=(L.swims||{})[e.id]||{}, sid=e.swimmers[0], key=LESSON_KEY(ev,ev.course||L.course||'SCY'), idx=lzIdx(), id=L.id+'|'+e.id, t=entryTime(sw);
+  const pri=sw.at?lessonPrior(idx,sid,key,id,+sw.at):null, best=lessonBests(idx,sid)[key];
+  let h=`<div><div class="eyebrow lz-eye">Lesson · ${esc(lzDate(L.date))}${L.location?' · '+esc(L.location):''}</div><h2 class="up-name" style="font-size:30px">${esc(lzName(sid))}</h2><div class="muted">${esc(lessonKeyLabel(key))}</div></div>`;
+  h+=`<div class="card stack"><div class="row" style="justify-content:space-between;align-items:flex-end"><div><div class="eyebrow">${sw.dq?'Disqualified':'Time'}</div><div class="bigtime t">${sw.dq?'DQ':t!=null?fmt(t):'—'}</div>${sw.dq&&sw.time!=null?`<div class="small muted">Time ${fmt(sw.time)}${sw.dqReason?' · '+esc(sw.dqReason):''}</div>`:''}</div>
+      <div class="row">${t==null?'':idx.best.has(id)?'<span class="chip pr">New best</span>':pri!=null?`<span class="chip ${dClass(t-pri/100)||'later'}">${fmtDiff(t-pri/100)} vs best</span>`:'<span class="chip">First time in this event</span>'}</div></div>
+    ${sw.splits&&sw.splits.length>1?`<div class="laps">${sw.splits.map((x,j)=>`<span>${(j+1)*(sw.splitDist||25)}: <b>${fmt(x)}</b>${j?' ('+fmt(x-sw.splits[j-1])+')':''}</span>`).join('')}</div>`:''}
+    <div class="cmp"><div><div class="eyebrow">Best before this</div><div class="v t">${pri!=null?fmt(pri/100):'—'}</div></div><div><div class="eyebrow">Best now</div><div class="v t">${best?fmt(best.h/100):'—'}</div></div></div>
+    <div class="row" style="justify-content:space-between"><button class="btn sm" data-act="tm-dq" data-v="${esc(e.id)}">${sw.dq?'Change DQ':'Mark DQ'}</button>${sw.time!=null||sw.dq?`<button class="btn sm danger ${UI.armed==='sw-del'?'armed':''}" data-act="sw-del" data-v="${esc(e.id)}">${UI.armed==='sw-del'?'Tap again to delete this time':'Delete this time'}</button>`:''}</div></div>`;
+  return ['Swim',h]; }
+/* the lesson bits the shared timer shows */
+function lzBestText(m,e,sw){ const ev=m.events[e.ev]||{}; const p=lessonPrior(lzIdx(),e.swimmers[0],LESSON_KEY(ev,ev.course||m.course||'SCY'),m.id+'|'+e.id,+((sw&&sw.at)||Date.now())); return 'best '+(p!=null?fmt(p/100):'—')+' · '+((ev.start||'push')==='dive'?'dive':'push'); }
+function lzChips(m,e,sw){ const t=entryTime(sw); if(t==null) return ''; const ev=m.events[e.ev]||{}; const idx=lzIdx(), id=m.id+'|'+e.id; const p=lessonPrior(idx,e.swimmers[0],LESSON_KEY(ev,ev.course||m.course||'SCY'),id,+(sw.at||0));
+  return `<div class="row">${idx.best.has(id)?'<span class="chip pr">New best</span>':''}${p!=null?`<span class="chip ${dClass(t-p/100)||'later'}">${fmtDiff(t-p/100)} vs best</span>`:'<span class="chip">First time</span>'}</div>`; }
+function lzPriorPB(m,e){ const ev=m.events[e.ev]||{}; const sw=(m.swims||{})[e.id]||{}; const p=lessonPrior(lzIdx(),e.swimmers[0],LESSON_KEY(ev,ev.course||m.course||'SCY'),m.id+'|'+e.id,+(sw.at||Date.now())); return p!=null?{time:p/100}:null; }
+/* typing in the lesson's date, location or notes saves without redrawing (so the keyboard stays put) */
+document.addEventListener('input',ev=>{ const t=ev.target; const f=t&&t.dataset&&t.dataset.lzf; if(!f||UI.side!=='lessons') return; const L=LZ.lessons[UI.lzv.id]; if(!L) return;
+  if(f==='date'){ if(/^\d{4}-\d{2}-\d{2}$/.test(t.value)) L.date=t.value; } else if(f==='location') L.location=String(t.value||'').slice(0,80); else if(f==='notes') L.notes=String(t.value||'').slice(0,4000);
+  L.updatedAt=Date.now(); clearTimeout(lzT); lzT=setTimeout(lzSave,350); });
+document.addEventListener('change',ev=>{ const t=ev.target; if(!t||t.id!=='lz-restore'||!t.files||!t.files[0]) return; const fr=new FileReader();
+  fr.onload=()=>{ let o=null; try{ o=JSON.parse(String(fr.result||'')); }catch(e){} if(!o||!o.swimmers||!o.lessons){ toast("That doesn't look like a Deckside lessons backup"); return; }
+    let ns=0, nl=0, nw=0; for(const id in o.swimmers){ if(!LZ.swimmers[id]){ LZ.swimmers[id]=o.swimmers[id]; ns++; } }
+    for(const id in o.lessons){ const B=o.lessons[id], A=LZ.lessons[id]; if(!A){ LZ.lessons[id]=B; nl++; continue; }
+      // the same lesson on both: keep everything here, and add any set or time this phone doesn't have
+      const hk=new Set((A.heats||[]).map(h=>h.k)), ek=new Set((A.entries||[]).map(e=>e.id)); const evMap={};
+      for(const h of B.heats||[]){ if(hk.has(h.k)) continue; const bev=(B.events||[])[h.ev]; if(!bev) continue; let ae=(A.events=A.events||[]).find(e=>e.dist===bev.dist&&e.stroke===bev.stroke&&(e.course||A.course)===(bev.course||B.course)&&(e.start||'push')===(bev.start||'push')); if(!ae){ ae=Object.assign({},bev,{idx:A.events.length}); A.events.push(ae); } evMap[h.k]=ae.idx; (A.heats=A.heats||[]).push(Object.assign({},h,{ev:ae.idx})); }
+      for(const e of B.entries||[]){ if(ek.has(e.id)||evMap[e.hk]==null) continue; (A.entries=A.entries||[]).push(Object.assign({},e,{ev:evMap[e.hk]})); }
+      for(const sid in B.swims||{}){ const as=(A.swims=A.swims||{})[sid], bs=B.swims[sid]; if(!as&&(A.entries||[]).some(e=>e.id===sid)){ A.swims[sid]=bs; nw++; } } }
+    lzSave(); render(); toast('Restored: '+ns+' swimmer'+(ns===1?'':'s')+', '+nl+' lesson'+(nl===1?'':'s')+(nw?', '+nw+' more times':'')+'. Nothing here was changed or removed.'); };
+  fr.readAsText(t.files[0]); t.value=''; });
+
 function helpNext(m,hk){ const i=m.heats.findIndex(x=>x.k===hk); for(const hh of m.heats.slice(i+1)){ const es=m.entries.filter(e=>e.hk===hh.k); if(es.length&&!es.every(e=>{ const s=m.swims[e.id]; return s&&(s.time!=null||s.dq); })) return hh.k; } return null; }
 /* ---------- boot ---------- */
 if(!loadLocal()){ S=SPACE.id==='white'?demoState():blank(); writeLocal(); }
@@ -5315,7 +5576,7 @@ if('serviceWorker' in navigator){ window.addEventListener('load',()=>{ navigator
   }).catch(()=>{}); });
   // a new version took over: the board reloads right away (its data is synced); the phone waits until nothing is being timed
   const hadCtl=!!navigator.serviceWorker.controller; let pendingReload=false;
-  const timing=()=>Object.values(S.meets||{}).some(m=>Object.values(m.timers||{}).some(T=>T&&T.t0&&!T.done))||!!(JP&&Object.values(JP.timers||{}).some(T=>T&&T.t0&&!T.done));
+  const timing=()=>Object.values(S.meets||{}).some(m=>Object.values(m.timers||{}).some(T=>T&&T.t0&&!T.done))||!!(JP&&Object.values(JP.timers||{}).some(T=>T&&T.t0&&!T.done))||!!(LZ&&Object.values(LZ.lessons||{}).some(L=>Object.values(L.timers||{}).some(T=>T&&T.t0&&!T.done)));
   const tryReload=back=>{ if(!pendingReload||UI.hm) return;
     if(cardShown('display')||UI.kiosk){ if(!document.fullscreenElement) appReload(); else if(!UI.updReady){ UI.updReady=true; render(); } }   // a reload would drop full screen: show a tap-to-update button instead
     else if(back&&!timing()) appReload(); };   // phone: only when coming back to the app, never mid-heat

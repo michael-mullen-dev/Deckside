@@ -21,6 +21,7 @@ At a swim meet, a coach is juggling a long heat sheet, dozens of swimmers, a sto
 - **Works offline** as an installable app (PWA), so it keeps working on deck with no signal
 - **Optional cloud sync** through Supabase so data carries across devices
 - **Party mode:** helpers time lanes on their own phones (no account needed) and send finished times to the coach
+- **Private lessons:** a separate Lessons side for lesson swimmers, timed with the same timer, with best times by event, course and start (push or dive) and a chart of progress. Lesson times never touch team bests, records or *s
 
 ## Built With
 
@@ -37,7 +38,7 @@ Party mode needs a one-time setup in the Supabase project the app syncs with:
 1. Authentication > Sign In / Providers: turn on **Allow anonymous sign-ins** (helpers join without an account).
 2. SQL Editor > New query: paste all of `supabase-party.sql` and run it. It's safe to run again.
 
-Tests: `node tests/records.test.js` and `node tests/party.test.js` need nothing installed.
+Tests: `node tests/records.test.js`, `node tests/party.test.js` and `node tests/lessons.test.js` need nothing installed.
 `tests/party-db.test.js` runs the party SQL on a local Postgres: `npm i --no-save @electric-sql/pglite`, then `node tests/party-db.test.js`.
 
 ## Privacy
