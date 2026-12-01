@@ -3335,8 +3335,9 @@ function fmtSec(x){ return x>=60?fmt(x):x.toFixed(2); }
 function viewTop5(){
   const cat=UI.topCat||'AM'; const grp=cat[0], g=cat[1];
   const kids=team().filter(s=>s.group===grp&&s.gender===g); const bt={}; kids.forEach(s=>bt[s.id]=bestTimesOf(s.id));
+  // the same records the record board shows: a record you set by hand replaces the older ones for that event
   const pinned=new Set((S.records||[]).filter(r=>r.pin).map(r=>r.grp+r.g+'|'+r.ev+'|'+(r.kind||'meet')));
-  const recs=(S.records||[]).filter(r=>r.grp===grp&&r.g===g&&r.name&&r.time!=null&&!r.pin&&!pinned.has(r.grp+r.g+'|'+r.ev+'|'+(r.kind||'meet')));
+  const recs=(S.records||[]).filter(r=>r.grp===grp&&r.g===g&&r.name&&r.time!=null&&(r.pin||!pinned.has(r.grp+r.g+'|'+r.ev+'|'+(r.kind||'meet'))));
   let h=`<section class="stack"><div class="sec-h"><h2>Top 5</h2><span class="small muted">${kids.length} swimmers</span></div><div class="rfilter" role="group" aria-label="Group">${REC_CATS.map(([a,b,nm])=>`<button data-act="top-cat" data-v="${a+b}" aria-pressed="${cat===a+b}">${nm}</button>`).join('')}</div><div class="top5">`;
   for(const [k,nm] of REC_EVENTS){ const [d,st]=k.split(' '); const key=TKEY(+d,st,'SCY');
     const rows=kids.map(s=>({id:s.id,name:shortName(s.id),t:bt[s.id][key]})).filter(x=>x.t!=null&&x.t<1e9);
@@ -3452,9 +3453,11 @@ function cleanupOver330(){
   for(const sm of S.roster||[]) for(const k in (sm.times||{})){ const d=parseInt(k,10); if(d<=100&&sm.times[k]>210){ delete sm.times[k]; n++; } }
   S.fix330=now; save('core'); if(n) setTimeout(()=>toast(n+' time'+(n===1?'':'s')+' over 3:30 removed (a timer left running)'),1400);
 }
+/* same mis-tap rule as the record board: a time faster than world record pace (or a clock left running) never counts */
+function okKeyTime(k,t){ const [ev,course]=String(k).split('|'); const [d,st]=(ev||'').split(' '); return !FAST_PACE[st]||realTime(hund(t),+d,st,course||'SCY'); }
 function bestTimesOf(id){ const sm=swimmer(id); const out={};
-  for(const k in (sm&&sm.times)||{}){ out[k]=Math.min(out[k]??1e9,sm.times[k]); }
-  for(const x of history(id)){ if(x.time==null||x.sw.dq||x.time<x.ev.dist*0.2) continue; const k=TKEY(x.ev.dist,x.ev.stroke,x.course); out[k]=Math.min(out[k]??1e9,x.time); }
+  for(const k in (sm&&sm.times)||{}){ if(!okKeyTime(k,sm.times[k])) continue; out[k]=Math.min(out[k]??1e9,sm.times[k]); }
+  for(const x of history(id)){ if(x.time==null||x.sw.dq||x.time<x.ev.dist*0.2) continue; const k=TKEY(x.ev.dist,x.ev.stroke,x.course); if(!okKeyTime(k,x.time)) continue; out[k]=Math.min(out[k]??1e9,x.time); }
   return out; }
 function viewCuts(){
   const g=UI.cutG||'F'; const evs=[[50,'FR'],[100,'FR'],[50,'BK'],[100,'BK'],[50,'BR'],[100,'BR'],[50,'FL'],[100,'FL'],[100,'IM']];
