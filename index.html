@@ -1918,7 +1918,7 @@ const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMo
 
 function blank(){ return {v:1,records:[],attendance:{},roster:[],standards:[],meets:{},meetOrder:[],active:null,tags:TAGS_DEFAULT.slice(),coreAt:0,deleted:[],demo:false}; }
 let S=null, localOK=true;
-const APP_V='107';   // keep in step with sw.js CACHE
+const APP_V='108';   // keep in step with sw.js CACHE
 const UI={secOpen:{},tab:'meet',sheet:null,hideDone:true,draft:null,armed:null};
 UI.quickStop=true;
 try{ UI.kiosk=localStorage.getItem(LS+'.kiosk')==='1'; }catch(e){}
@@ -3495,7 +3495,8 @@ function viewRecBoard(){ const top='';
   const recent=all.filter(r=>!r.base).sort((x,y)=>(y.at||0)-(x.at||0));
   let h=top+`<section class="rec-hero"><div class="pd-l"><div class="eyebrow">${esc(SPACE.name)}</div><div class="pd-title">${rk==='meet'?'Meet records':'Practice records'}</div>
     <div class="pd-stats"><span><b>${setN}</b> of ${totN} set</span><span><b>${recent.length}</b> broken this season</span>${recent[0]?`<span class="pd-saved">Latest: ${esc(recent[0].name)} · ${esc(recEvName(recent[0].ev))} ${fmt(recent[0].time)}</span>`:''}</div></div>
-    <div class="pd-acts"><button class="btn ${UI.recEdit?'primary':''}" data-act="rec-edit">${UI.recEdit?'Done':'Edit'}</button></div></section>`;
+    <div class="pd-acts"><button class="btn ${UI.recEdit?'primary':''}" data-act="rec-edit">${UI.recEdit?'Done':'Edit'}</button></div></section>
+    <div class="row" style="justify-content:flex-end;margin:-4px 0 0"><button class="btn sm" data-act="copy-check">Copy records check</button></div>`;
   h+=recConfirmHTML(pendingRecords());
   h+=`<div class="rfilter" role="group" aria-label="Which records">${[['meet','Meet records'],['practice','Practice records']].map(([x,t])=>`<button data-act="rec-kind" data-v="${x}" aria-pressed="${rk===x}">${t}</button>`).join('')}</div>`;
   h+=`<p class="hint" style="margin:0">${UI.recEdit?'Tap Remove to take a record off (the next fastest takes its place), or move a record you typed in to the other board.':rk==='practice'?'Fastest times from practices and race days go up on their own. Meet times never count here.':'Official times only. Load the results after a meet and new records go up on their own. Your watch times never count here.'}</p>`;
@@ -4724,6 +4725,7 @@ document.addEventListener('click',async ev=>{
     case 'rematch': rematch(); break;
     case 'clear-demo': S=blank(); try{ for(const k of Object.keys(localStorage)) if(k.startsWith(LS)) localStorage.removeItem(k); }catch(e){} writeLocal(); UI.tab='setup'; render(); toast('Demo cleared'); if(sync.db) pull(); break;
     case 'fullscreen': { try{ if(document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen(); }catch(e){ toast("This browser won't go full screen. Install Deckside to your Home Screen for a full-screen app."); } break; }
+    case 'copy-check': { let txt; try{ txt=recCheckText(); }catch(e){ toast("Couldn't build the check: "+(e&&e.message||e)); break; } try{ await navigator.clipboard.writeText(txt); toast('Copied. Paste it to Claude.'); }catch(e){ openSheet({type:'text',v:txt,title:'Records check'}); } break; }
     case 'copy-board': { const txt=boardText(M()); try{ await navigator.clipboard.writeText(txt); toast('Results copied'); }catch(e){ openSheet({type:'restore'}); setTimeout(()=>{const t=$('#restore-text'); if(t){ t.value=txt; t.select(); }},30); toast('Select all and copy'); } break; }
     case 'dl-backup': { const d=todayISO(); downloadFile('deckside-backup-'+d+'.json',JSON.stringify(S)); S.lastBackup=Date.now(); writeLocal(); render(); toast('Backup downloaded'); break; }
     case 'copy-backup': { const txt=JSON.stringify(S); try{ await navigator.clipboard.writeText(txt); toast('Backup copied'); }catch(e){ openSheet({type:'restore'}); setTimeout(()=>{const t=$('#restore-text'); if(t){ t.value=txt; t.select(); }},30); toast('Select all and copy'); } break; }
@@ -4924,6 +4926,39 @@ function recordBoard(kind){ kind=kind||'meet';
     if(!out[x.k]||x.h<hund(out[x.k].time)) out[x.k]={grp:x.grp,g:x.g,ev:x.ev,time:x.t,name:(x.sm.nick||x.sm.first)+' '+x.sm.last.charAt(0)+'.',date:x.m.date,at:x.sw.at,mid:x.m.id,eid:x.e.id,base:false,was:base[x.k]||null}; }
   return out;
 }
+/* "Copy records check": everything that decides the Records board, Top 5 and Best times, as plain text to paste to Claude.
+   Read only: building it never changes a time, a record or a setting. */
+function recCheckText(){
+  const L=[], T=t=>t==null?'-':fmt(t), D=x=>x?String(x).slice(0,10):'-', when=at=>at?new Date(at).toISOString().slice(0,16).replace('T',' '):'-';
+  const who=s=>s?((s.nick||s.first)+' '+(s.last||'').charAt(0)+'.'):'?';
+  const src=(m,e,sw)=>(m.practice?'practice':'meet')+' "'+(m.name||'')+'" '+D(m.date)+' [m:'+m.id+' e:'+e.id+']'+(sw.official!=null?' official '+T(sw.official):'')+(sw.time!=null?' watch '+T(sw.time):'')+(sw.rec?' rec='+sw.rec:'')+(sw.dq?' DQ':'');
+  L.push('DECKSIDE RECORDS CHECK v'+APP_V+' · '+new Date().toISOString().slice(0,16).replace('T',' ')+' · '+SPACE.id);
+  L.push('swimmers '+team().length+' · meets/practices '+allMeetIds().length+' · signed in '+(!!(sync&&sync.db)));
+  const noGrp=team().filter(s=>!s.group||!s.gender); if(noGrp.length) L.push('MISSING GROUP OR GENDER (their swims never count for records or Top 5): '+noGrp.map(s=>who(s)+' ['+s.id+'] g='+(s.group||'-')+' sex='+(s.gender||'-')).join('; '));
+  L.push('','== RECORDS YOU ENTERED OR IMPORTED ('+(S.records||[]).length+')');
+  for(const r of (S.records||[])) L.push((r.kind||'meet')+' '+r.grp+r.g+' '+r.ev+' · '+(r.name||'?')+' '+T(r.time)+' · date '+D(r.date)+(r.pin?' · set by hand '+when(r.at):' · imported'));
+  const rs={meet:recordSwims('meet'),practice:recordSwims('practice')};
+  for(const kind of ['meet','practice']){ const b=recordBoard(kind);
+    L.push('','== '+kind.toUpperCase()+' RECORD BOARD (what shows, then the 3 fastest swims that could count)');
+    for(const [g,sx] of REC_CATS) for(const [ev] of REC_EVENTS){ const k=g+sx+'|'+ev; const r=b[k];
+      const c=rs[kind].filter(x=>x.k===k).sort((a,z)=>a.h-z.h).slice(0,3);
+      if(!r&&!c.length) continue;
+      L.push(g+sx+' '+ev+': '+(r?(r.name+' '+T(r.time)+(r.base?' (entered record)':' ('+D(r.date)+' m:'+r.mid+' e:'+r.eid+')')):'none'));
+      for(const x of c) L.push('   '+who(x.sm)+' '+T(x.t)+' · '+src(x.m,x.e,x.sw)); } }
+  L.push('','== TOP 5 / BEST TIMES (each swimmer\'s best and where it came from)');
+  for(const [g,sx] of REC_CATS){ const kids=team().filter(s=>s.group===g&&s.gender===sx);
+    for(const [ev] of REC_EVENTS){ const [d,st]=ev.split(' '); const key=TKEY(+d,st,'SCY'); const rows=[];
+      for(const s of kids){ let best=null;
+        const en=s.times&&s.times[key]; if(en!=null) best={t:en,from:'entered in Settings'+(okKeyTime(key,en)?'':' (MIS-TAP, ignored)')};
+        for(const x of history(s.id)){ if(x.time==null||x.sw.dq||TKEY(x.ev.dist,x.ev.stroke,x.course)!==key) continue; const bad=x.time<x.ev.dist*0.2||!okKeyTime(key,x.time);
+          if(!best||x.time<best.t) best={t:x.time,from:src(x.m,x.e,x.sw)+(bad?' (MIS-TAP, ignored)':'')}; }
+        if(best) rows.push({s,...best}); }
+      if(!rows.length) continue; rows.sort((a,z)=>a.t-z.t);
+      L.push(g+sx+' '+ev+':'); for(const x of rows.slice(0,6)) L.push('   '+who(x.s)+' '+T(x.t)+' · '+x.from); } }
+  const no=[]; for(const kind of ['meet','practice']) for(const x of rs[kind]) if(x.sw.rec==='no') no.push(x);
+  if(no.length){ L.push('','== SWIMS MARKED "NOT A RECORD" ('+no.length+')'); for(const x of no) L.push(x.grp+x.g+' '+x.ev+' · '+who(x.sm)+' '+T(x.t)+' · '+src(x.m,x.e,x.sw)); }
+  const un=[...(starIndex().unsure||[])]; if(un.length) L.push('','== UNSURE SWIMS, NOT COUNTED FOR RECORDS ('+un.length+'): '+un.join(', '));
+  return L.join('\n'); }
 /* swims fast enough to break a record that the coach hasn't confirmed or turned down yet */
 function pendingRecords(){ return [];
   const best={};
