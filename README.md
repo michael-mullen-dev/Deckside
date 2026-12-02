@@ -31,6 +31,10 @@ At a swim meet, a coach is juggling a long heat sheet, dozens of swimmers, a sto
 - Service worker and web app manifest for offline use
 - Netlify for hosting
 
+## Database setup
+
+Sign-in and sync use the Supabase project set in `DECKSIDE_DB` in `index.html`. To set up a new project, run these in SQL Editor, in order: `supabase-docs.sql`, `supabase-coach-invites.sql`, `supabase-party.sql`.
+
 ## Party mode setup
 
 Party mode needs a one-time setup in the Supabase project the app syncs with:

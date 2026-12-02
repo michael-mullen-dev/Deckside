@@ -2234,7 +2234,7 @@ function ref(key){ key=KP+key; return {
   }
 };}
 /* Deckside's own database: every coach signs in here. Each coach can only read and write their own rows (row level security). */
-const DECKSIDE_DB={url:'https://jlehvpntnnlphwvltoyo.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpsZWh2cG50bm5scGh3dmx0b3lvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA4ODU5MjcsImV4cCI6MjEwNjQ2MTkyN30.b4t1sH2Y4vhebBhBTY9wwz51Tgx3--Q3e2eqNDkS2uk'};
+const DECKSIDE_DB={url:'https://tzcsrielasocuboskcrn.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR6Y3NyaWVsYXNvY3Vib3NrY3JuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE0OTQzNjMsImV4cCI6MjA5NzA3MDM2M30.5X2EFKj8JlFjiGFK8ErUmKVOmKN5qSDaCqiuJFCNsrU'};
 function supaConn(){ const c=supaCfg(); return c&&c.url&&c.key?c:DECKSIDE_DB; }
 const WELCOMED='deckside.welcomed';
 function hasSavedLogin(){ try{ return !!localStorage.getItem(LS+'.auth'); }catch(e){ return false; } }
@@ -2425,7 +2425,7 @@ async function wAuth(mode){
     if(mode==='reset'){ const np=($('#w-newpw')||{}).value||''; if(np.length<6){ toast('Use 6 or more characters'); return; } const r=await supa.auth.updateUser({password:np}); if(r.error){ toast(r.error.message); return; }
       UI.showWelcome=false; UI.wMode=null; history.replaceState(null,'',back); await initSync(); toast('Password updated. You\'re signed in.'); return; }
     const r=mode==='up'?await supa.auth.signUp({email,password:pw,options:{data:{name,team},emailRedirectTo:back}}):await supa.auth.signInWithPassword({email,password:pw});
-    if(r.error){ toast(/fetch|network/i.test(r.error.message)?"Couldn't connect. Check your internet and try again.":r.error.message); return; }
+    if(r.error){ toast(/fetch|network|load failed/i.test(r.error.message)?"Couldn't connect. Check your internet and try again.":r.error.message); return; }
     if(!r.data.session){ UI.wMode='in'; UI.wNote='Almost there. We sent a confirmation link to '+email+'. Tap it, then sign in here.'; return; }
     UI.showWelcome=false; setWelcomed(); await initSync(); toast(mode==='up'?'Welcome to Deckside, '+name.split(' ')[0]+'!':'Signed in'); 
   }catch(e){ toast("Couldn't connect. Check your internet and try again."); }

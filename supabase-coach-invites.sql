@@ -56,3 +56,7 @@ do $$ begin
       for delete using (public.deckside_is_coach(user_id));
   end if;
 end $$;
+
+-- only signed-in coaches need this (it runs inside the policies above)
+revoke all on function public.deckside_is_coach(uuid) from public, anon;
+grant execute on function public.deckside_is_coach(uuid) to authenticated;
