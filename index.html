@@ -1269,6 +1269,46 @@ html.hm-on body{position:fixed;left:0;right:0;width:100%}
   #hm.hm-g .hm-garrow{min-height:36px;min-width:44px}
 }
 @media (max-width:480px){ #hm.hm-g .hm-ev{font-size:clamp(22px,7vw,40px)} }
+/* ---------- Interval timer: reps on an interval, the countdown fills the screen so swimmers can read it from the water ---------- */
+.pace-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.pace-row>span{font-weight:700}
+.pace-step{display:inline-flex;align-items:center;gap:6px}
+.pace-step button{min-width:48px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:800;font-size:16px;cursor:pointer}
+.pace-step input{width:84px;min-height:44px;text-align:center;font:inherit;font-weight:800;font-size:20px;font-variant-numeric:tabular-nums;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.pace-chips{display:flex;flex-wrap:wrap;gap:6px}
+.pace-chips button{min-height:36px;min-width:52px;border-radius:9px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:700;font-variant-numeric:tabular-nums;cursor:pointer}
+.pace-chips button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.pace-sum{font-size:14px;color:var(--muted)}
+.pace-go{min-height:56px;font-size:18px;width:100%}
+.pace-run{text-align:center}
+.pace-run .pace-big{font-family:var(--display);font-weight:800;font-size:72px;line-height:1;font-variant-numeric:tabular-nums}
+.pace-run.soon .pace-big{color:var(--warn,#C98A00)}
+.pace-run .row{justify-content:center}
+html.pc-on,html.pc-on body{overflow:hidden!important;overscroll-behavior:none}
+#pc{--pc-bg:#FFFFFF;--pc-ink:#000000;--pc-dim:#2F414D;--pc-soon:#B57A00;--pc-go:#0E7A52;--pc-go-ink:#FFFFFF;--pc-line:#B7C6CF;
+  position:fixed;top:0;left:0;right:0;bottom:0;z-index:410;height:100vh;height:100dvh;box-sizing:border-box;margin:0;display:flex;flex-direction:column;gap:clamp(8px,1.4vh,14px);overflow:hidden;
+  padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+  background:var(--pc-bg);color:var(--pc-ink);font-family:var(--body);-webkit-user-select:none;user-select:none;transition:background-color .15s}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) #pc{--pc-bg:#000000;--pc-ink:#FFFFFF;--pc-dim:#C2D2DC;--pc-soon:#F4C430;--pc-go:#1F9D68;--pc-line:#33505F} }
+:root[data-theme="dark"] #pc{--pc-bg:#000000;--pc-ink:#FFFFFF;--pc-dim:#C2D2DC;--pc-soon:#F4C430;--pc-go:#1F9D68;--pc-line:#33505F}
+#pc button{touch-action:manipulation;cursor:pointer}
+#pc .pc-top{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px}
+#pc .pc-set{font-family:var(--display);font-weight:700;font-size:clamp(26px,min(8vw,6vh),60px);line-height:1;text-transform:uppercase;font-variant-numeric:tabular-nums}
+#pc .pc-b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:60px;min-width:60px;padding:0 22px;border-radius:16px;border:3px solid var(--pc-ink);background:transparent;color:var(--pc-ink);font:800 22px/1 var(--body)}
+#pc .pc-b.fill{background:var(--pc-ink);color:var(--pc-bg)}
+#pc .pc-b svg{width:24px;height:24px}
+#pc .pc-main{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:clamp(4px,1vh,12px)}
+#pc .pc-rep{font-weight:800;font-size:clamp(26px,min(8vw,7vh),72px);color:var(--pc-dim);font-variant-numeric:tabular-nums}
+#pc .pc-left{font-family:var(--display);font-weight:800;font-size:min(40vw,46vh);line-height:.9;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+#pc .pc-phase{font-weight:800;font-size:clamp(20px,min(6vw,5vh),52px)}
+#pc .pc-snd{font-weight:700;font-size:clamp(15px,min(4vw,3vh),24px);color:var(--pc-dim);min-height:1.2em}
+#pc .pc-bot{flex:none;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+#pc.soon .pc-left,#pc.soon .pc-phase{color:var(--pc-soon)}
+#pc.go{background:var(--pc-go);color:var(--pc-go-ink)}
+#pc.go .pc-rep,#pc.go .pc-snd{color:var(--pc-go-ink)}
+#pc.go .pc-b{border-color:var(--pc-go-ink);color:var(--pc-go-ink)}
+#pc.go .pc-b.fill{background:var(--pc-go-ink);color:var(--pc-go)}
+@media (orientation:landscape){ #pc .pc-left{font-size:min(30vw,52vh)} #pc .pc-b{min-height:52px} }
 
 .splitsw{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:0 10px;border-radius:9px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer;flex:none}
 .splitsw svg{width:17px;height:17px}.splitsw b{font-size:11px;border-radius:99px;padding:1px 7px;background:var(--surface2);color:var(--muted)}
@@ -1394,6 +1434,7 @@ body.lessons-on .sheet-h{box-shadow:inset 0 -3px 0 var(--lz)}
 <nav class="nav hand" aria-label="Your cards"><div class="nav-in" id="hand"></div></nav>
 <div id="sheet" hidden></div>
 <div id="hm" hidden role="dialog" aria-modal="true" aria-label="Heats mode"></div>
+<div id="pc" hidden role="dialog" aria-modal="true" aria-label="Interval timer"></div>
 <div id="dqp" hidden role="dialog" aria-label="DQ reason"></div>
 <div id="pq" hidden role="alertdialog" aria-label="Join request"></div>
 <div id="toast" class="toast" hidden></div>
@@ -1989,6 +2030,7 @@ const CARDS=[
   ['goal','Goal',IC('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>')],
   ['attend','Attendance',IC('<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 12l2 2 4-4"/>')],
   ['heats','Heats',IC('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M9 4v16"/>')],
+  ['pace','Interval',IC('<circle cx="12" cy="14" r="7"/><path d="M12 14V10M10 3h4M12 3v4M18.5 7.5l1.5-1.5"/>')],
   ['places','Places',IC('<path d="M9 21V11H4v10M15 21V5h-5v16M20 21v-7h-5v7"/>')],
   ['swimmers','Swimmers',IC('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0M16 4.5a3.5 3.5 0 010 7M21.5 20a6.5 6.5 0 00-4-6"/>')],
 ];
@@ -2024,6 +2066,7 @@ function cardBody(id,m){
     case 'attend': return viewAttend();
     case 'swimmers': return viewSwimmers();
     case 'heats': return viewHeats();
+    case 'pace': return viewPace();
     case 'places': return viewPlaces();
   } return ''; }
 function tileHTML(id,m,wide){
@@ -3751,6 +3794,97 @@ document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==
   document.addEventListener('pointerup',e=>{ if(sx==null||!UI.hm||UI.hmView==='list') return; const dx=e.clientX-sx, dy=e.clientY-sy; sx=null; if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.4&&Date.now()-st<900) hmStep(dx<0?1:-1); },{passive:true});
   document.addEventListener('pointercancel',()=>{ sx=null; },{passive:true}); }
 
+/* ---------- Interval timer: N reps on an interval. It counts down to each send-off, beeps 3-2-1 and a long beep on the go,
+   and fills the screen big enough to read from the water. The time comes from the clock (Date.now), so a phone that
+   sleeps or a page that reloads picks up exactly where the set is. Never touches a meet, a timer or a time. ---------- */
+const PACE_KEY=DK+'.pace', PACE_LEAD=5;
+const PACE_PRESETS=[45,50,60,65,70,80,90,105,120,135,150,180,240,270,330,390];
+UI.pace={reps:4,iv:105,beep:true,run:null};
+try{ const p0=JSON.parse(localStorage.getItem(PACE_KEY)||'null'); if(p0&&typeof p0==='object') UI.pace=Object.assign(UI.pace,p0); }catch(e){}
+function paceSave(){ try{ localStorage.setItem(PACE_KEY,JSON.stringify(UI.pace)); }catch(e){} }
+function paceFmt(s){ s=Math.max(0,Math.ceil(s-1e-6)); const m=Math.floor(s/60), r=s%60; return m?m+':'+String(r).padStart(2,'0'):':'+String(r).padStart(2,'0'); }
+function paceParse(v){ v=String(v||'').trim(); if(!v) return null; const m=v.match(/^(?:(\d{1,2}):)?(\d{1,3})$/); if(!m) return null; const s=(m[1]?+m[1]*60:0)+ +m[2]; return s>=5&&s<=1800?s:null; }
+/* where the set is at a moment: before the first send-off, on a rep, or done */
+function paceState(now){ const r=UI.pace.run; if(!r) return null; const e=(now-r.t0)/1000, iv=r.iv, n=r.reps;
+  if(e<0) return {phase:'ready',left:-e,rep:0,n,iv,since:99};
+  const k=Math.floor(e/iv); if(k>=n) return {phase:'done',left:0,rep:n,n,iv,since:e-n*iv};
+  return {phase:'go',left:iv-(e-k*iv),rep:k+1,n,iv,since:e-k*iv}; }
+/* sound: a tone through Web Audio. Browsers only allow it after a tap, so Start (or any tap) turns it on */
+let paceAC=null;
+function paceAudio(){ try{ if(!paceAC){ const A=window.AudioContext||window.webkitAudioContext; if(!A) return null; paceAC=new A(); } if(paceAC.state==='suspended') paceAC.resume(); }catch(e){ paceAC=null; } return paceAC; }
+const paceSound=()=>!!(paceAC&&paceAC.state==='running');
+function paceTone(freq,dur,at){ if(!paceSound()) return; try{ const ac=paceAC, o=ac.createOscillator(), g=ac.createGain(), t=ac.currentTime+(at||0);
+  o.type='square'; o.frequency.value=freq; g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.35,t+0.01); g.gain.setValueAtTime(0.35,t+dur-0.03); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+dur+0.02); }catch(e){} }
+function paceText(st){
+  if(!st) return {left:'',rep:'',phase:'',snd:'',soon:false,go:false};
+  const last=st.rep>=st.n;
+  const snd=UI.pace.beep&&!paceSound()?'Tap anywhere to turn the beeps on':'';
+  if(st.phase==='ready') return {left:paceFmt(st.left),rep:st.n+' x '+paceFmt(st.iv),phase:'First one goes in',snd,soon:st.left<=3,go:false};
+  if(st.phase==='done') return {left:'Done',rep:st.n+' of '+st.n,phase:'Set done. Nice work!',snd:'',soon:false,go:false};
+  return {left:paceFmt(st.left),rep:last?'Last one':'Rep '+st.rep+' of '+st.n,phase:last?'Interval ends in':'Next one goes in',snd,soon:!last&&st.left<=3,go:st.since<1.2}; }
+let paceT=null, paceLast=null;
+function paceStart(){ const P=UI.pace; paceAudio(); P.run={t0:Date.now()+PACE_LEAD*1000,iv:P.iv,reps:P.reps}; paceLast=null; paceSave(); keepAwake(true); UI.paceFull=true; paceLoop(); paintPC(); render(); }
+function paceStop(){ UI.pace.run=null; paceLast=null; paceSave(); clearInterval(paceT); paceT=null; UI.paceFull=false; paintPC(); if(!UI.kiosk&&!timingNow()&&!UI.hm) keepAwake(false); render(); }
+function paceLoop(){ clearInterval(paceT); paceT=setInterval(paceTick,100); paceTick(); }
+function paceTick(){ const r=UI.pace.run; if(!r){ clearInterval(paceT); paceT=null; return; }
+  const now=Date.now(), e=(now-r.t0)/1000, st=paceState(now);
+  // events: send-offs at 0, iv, 2iv ... and the end of the last interval
+  const passed=e<0?0:Math.min(r.reps,Math.floor(e/r.iv)+1)+(e>=r.reps*r.iv?1:0);
+  const next=passed<r.reps?passed*r.iv:passed===r.reps?r.reps*r.iv:null, cd=next==null?null:Math.ceil(next-e-1e-6);
+  if(paceLast&&UI.pace.beep){
+    if(passed>paceLast.passed){ if(passed<=r.reps){ paceTone(880,0.6); buzz(); } else { paceTone(988,0.18); paceTone(988,0.18,0.25); paceTone(1319,0.45,0.5); } }
+    else if(cd!=null&&cd!==paceLast.cd&&cd>=1&&cd<=3&&passed<r.reps) paceTone(660,0.12);
+  }
+  const phaseChanged=!paceLast||paceLast.phase!==st.phase;
+  paceLast={passed,cd,phase:st.phase};
+  if(phaseChanged){ paintPC(); if(cardShown('pace')) render(); }
+  paintPaceText(st);
+  if(st.phase==='done'&&st.since>2){ clearInterval(paceT); paceT=null; if(!UI.kiosk&&!timingNow()&&!UI.hm) keepAwake(false); } }
+function paintPaceText(st){ const T=paceText(st);
+  document.querySelectorAll('[data-pace]').forEach(el=>{ const v=T[el.dataset.pace]; if(v!=null&&el.textContent!==v) el.textContent=v; });
+  const pc=document.getElementById('pc'); if(pc){ pc.classList.toggle('soon',!!T.soon); pc.classList.toggle('go',!!T.go); }
+  document.querySelectorAll('.pace-run').forEach(c=>c.classList.toggle('soon',!!T.soon)); }
+/* the full-screen layer */
+function paintPC(){ const el=document.getElementById('pc'); if(!el) return; const st=paceState(Date.now());
+  if(!UI.paceFull||!st){ if(!el.hidden){ el.hidden=true; el.innerHTML=''; el.className=''; } document.documentElement.classList.remove('pc-on'); return; }
+  const r=UI.pace.run, done=st.phase==='done';
+  el.innerHTML=`<div class="pc-top"><div class="pc-set">${r.reps} x ${esc(paceFmt(r.iv))}</div><button class="pc-b" data-act="pace-exit" aria-label="Exit full screen">${IC('<path d="M18 6L6 18M6 6l12 12"/>')}Exit</button></div>
+    <div class="pc-main"><div class="pc-rep" data-pace="rep"></div><div class="pc-left" data-pace="left"></div><div class="pc-phase" data-pace="phase"></div><div class="pc-snd" data-pace="snd"></div></div>
+    <div class="pc-bot">${done?`<button class="pc-b fill" data-act="pace-again">Go again</button><button class="pc-b" data-act="pace-stop">Done</button>`:`<button class="pc-b" data-act="pace-stop">Stop</button>`}</div>`;
+  el.hidden=false; document.documentElement.classList.add('pc-on'); paintPaceText(st); }
+/* the Interval card */
+function viewPace(){ const P=UI.pace, st=paceState(Date.now());
+  if(st&&st.phase!=='done'){ const T=paceText(st);
+    return `<div class="card stack pace-run${T.soon?' soon':''}"><div class="eyebrow">${P.run.reps} x ${esc(paceFmt(P.run.iv))}</div><div class="small muted" data-pace="rep">${esc(T.rep)}</div><div class="pace-big" data-pace="left">${esc(T.left)}</div><div class="small muted" data-pace="phase">${esc(T.phase)}</div><div class="small muted" data-pace="snd">${esc(T.snd)}</div>
+      <div class="row"><button class="btn primary" data-act="pace-full">${IC(HM_IC)}Full screen</button><button class="btn danger" data-act="pace-stop">Stop</button></div></div>`; }
+  const tot=P.reps*P.iv;
+  return `<div class="card stack"><div class="eyebrow">Interval timer</div>
+    <p class="hint" style="margin:0">Set the reps and the interval, then tap Start. The first one goes 5 seconds later. It beeps 3, 2, 1 before every send-off and a long beep on the go.</p>
+    <div class="pace-row"><span>Reps</span><span class="pace-step"><button data-act="pace-rep" data-v="-1" aria-label="One less rep">−</button><input id="pace-reps" type="number" inputmode="numeric" min="1" max="50" value="${P.reps}" aria-label="Reps"><button data-act="pace-rep" data-v="1" aria-label="One more rep">+</button></span></div>
+    <div class="pace-row"><span>Interval</span><span class="pace-step"><button data-act="pace-iv" data-v="-5" aria-label="5 seconds less">−5</button><input id="pace-iv" inputmode="numeric" value="${esc(paceFmt(P.iv).replace(/^:/,'0:'))}" aria-label="Interval, minutes and seconds"><button data-act="pace-iv" data-v="5" aria-label="5 seconds more">+5</button></span></div>
+    <div class="pace-chips" role="group" aria-label="Common intervals">${PACE_PRESETS.map(s=>`<button data-act="pace-preset" data-v="${s}" aria-pressed="${P.iv===s}">${esc(paceFmt(s))}</button>`).join('')}</div>
+    <label class="toggle row" style="gap:8px"><input type="checkbox" id="pace-beep" ${P.beep?'checked':''}> Beeps (turn your ringer on, or use a speaker)</label>
+    <div class="pace-sum">${P.reps} x ${esc(paceFmt(P.iv))} = ${esc(paceFmt(tot).replace(/^:/,'0:'))} on the clock</div>
+    <button class="btn primary pace-go" data-act="pace-start">Start</button></div>`; }
+function paceInput(t){ const P=UI.pace;
+  if(t.id==='pace-reps'){ const n=parseInt(t.value,10); if(!isNaN(n)) P.reps=Math.max(1,Math.min(50,n)); }
+  else if(t.id==='pace-iv'){ const s=paceParse(t.value); if(s!=null) P.iv=s; else toast('Type the interval like 1:45 or 45'); }
+  else if(t.id==='pace-beep'){ P.beep=t.checked; if(t.checked) paceAudio(); }
+  paceSave(); paceSetupRefresh(); }
+/* update the setup card in place: a full repaint here would swap out the Start button under a finger that is tapping it */
+function paceSetupRefresh(){ const P=UI.pace;
+  const ri=$('#pace-reps'); if(ri&&document.activeElement!==ri) ri.value=P.reps;
+  const ii=$('#pace-iv'); if(ii&&document.activeElement!==ii) ii.value=paceFmt(P.iv).replace(/^:/,'0:');
+  document.querySelectorAll('[data-act="pace-preset"]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===P.iv)));
+  const s=document.querySelector('.pace-sum'); if(s) s.textContent=P.reps+' x '+paceFmt(P.iv)+' = '+paceFmt(P.reps*P.iv).replace(/^:/,'0:')+' on the clock'; }
+// after a reload or a phone sleep, pick the set back up (or forget one that ended long ago)
+{ const r=UI.pace.run; if(r&&!(r.t0&&r.iv&&r.reps&&Date.now()<r.t0+(r.reps*r.iv+600)*1000)){ UI.pace.run=null; paceSave(); } else if(r){ keepAwake(true); setTimeout(paceLoop,0); } }
+// any tap lets the browser play the beeps again (it blocks sound until the page is touched)
+document.addEventListener('pointerdown',()=>{ if(UI.pace.run&&UI.pace.beep&&!paceSound()) paceAudio(); },{passive:true,capture:true});
+document.addEventListener('keydown',e=>{ if(!UI.paceFull) return; if(e.key==='Escape'){ e.preventDefault(); UI.paceFull=false; paintPC(); render(); } });
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&UI.pace.run){ keepAwake(true); if(!paceT) paceLoop(); } });
+
 /* ---------- Places card: everyone in each event, fastest first ---------- */
 function viewPlaces(){ const m=M();
   if(!m||m.canceled||!m.entries||!m.entries.length) return `<div class="card empty"><h3>No races yet</h3><p>Open a meet or practice day and everyone's place shows up here as times come in.</p></div>`;
@@ -4546,6 +4680,13 @@ document.addEventListener('click',async ev=>{
     case 'hm-go': hmStep(+v); break;
     case 'hm-view': UI.hmView=hmViewOf(v); try{ localStorage.setItem(DK+'.hmView3',UI.hmView); }catch(e){} if(UI.hm){ UI.hm.jump=true; paintHM(); } break;
     case 'hm-g': hmGStep(+v); break;
+    case 'pace-start': case 'pace-again': { const ri=$('#pace-reps'), ii=$('#pace-iv'); if(ri){ const n=parseInt(ri.value,10); if(!isNaN(n)) UI.pace.reps=Math.max(1,Math.min(50,n)); } if(ii&&paceParse(ii.value)!=null) UI.pace.iv=paceParse(ii.value); paceStart(); break; }
+    case 'pace-stop': paceStop(); break;
+    case 'pace-full': UI.paceFull=true; paintPC(); break;
+    case 'pace-exit': UI.paceFull=false; paintPC(); render(); break;
+    case 'pace-rep': UI.pace.reps=Math.max(1,Math.min(50,UI.pace.reps+(+v||0))); paceSave(); paceSetupRefresh(); break;
+    case 'pace-iv': UI.pace.iv=Math.max(5,Math.min(1800,UI.pace.iv+(+v||0))); paceSave(); paceSetupRefresh(); break;
+    case 'pace-preset': UI.pace.iv=+v; paceSave(); paceSetupRefresh(); break;
     case 'hm-hide': UI.heatsHideDone=!UI.heatsHideDone; paintHM(); render(); break;
     case 'hm-mine': UI.hmMine=!UI.hmMine; try{ localStorage.setItem(DK+'.hmMine',UI.hmMine?'1':'0'); }catch(e){} paintHM(); break;
     case 'hm-jump': hmJump(true); break;
@@ -4821,6 +4962,7 @@ document.addEventListener('toggle',ev=>{ const d=ev.target; if(!d||!d.dataset||!
 document.addEventListener('change',async ev=>{
   const t=ev.target;
   if(t.id==='sw-pick'){ if(t.value) openSheet({type:'swimmer',v:t.value}); t.value=''; return; }
+  if(t.id==='pace-reps'||t.id==='pace-iv'||t.id==='pace-beep'){ paceInput(t); return; }
   if(t.dataset&&t.dataset.act==='test-mode'){ if(!canTest()){ t.checked=false; S.testMode=false; return; } S.testMode=t.checked; UI.testPicks=[]; if(UI.quick) UI.quick.ids=t.checked?[]:groupIds(attList(todayISO())); save('core'); if(UI.sheet) renderSheet(); render(); toast(t.checked?'Test mode on. These times won\'t count.':'Test mode off. New sets count.'); return; }
   if(t.id==='hideDone'){ UI.hideDone=t.checked; try{localStorage.setItem(LS+'.hide',t.checked?'1':'0');}catch(e){} render(); return; }
   if(t.dataset.act==='dq'){ const m=M(); m.swims=m.swims||{}; const sw=m.swims[t.dataset.v]=m.swims[t.dataset.v]||{tags:[],note:''}; sw.dq=t.checked; if(!sw.at) sw.at=Date.now(); save(m.id); renderSheet(); return; }
