@@ -2590,7 +2590,8 @@ function render(){ paintSpace();
   if(helpOn()){ paintHelp(); return; } document.body.classList.remove('helping');
   if(UI.side==='lessons'){ paintLessons(); return; } document.body.classList.remove('lessons-on'); if(!JP&&OFF.m){ OFF.m=null; OFF.names=null; OFF.save=null; OFF.paint=null; }
   const wel=needsWelcome(); document.body.classList.toggle('welcoming',wel);
-  if(wel){ $('#main').innerHTML=`<div class="view">${viewWelcome()}</div>`; return; }
+  if(wel){ const mn=$('#main'), wh=`<div class="view">${viewWelcome()}</div>`; if(mn.__wel===wh&&mn.querySelector('.welcome')) return; mn.innerHTML=wh; mn.__wel=wh; return; }   // same screen: leave it, so what's typed stays and the keyboard stays open
+  $('#main').__wel=null;
   if(UI.kiosk) UI.tab='display';
   else if(UI.tab!=='setup'&&soloOn()){ if(!CARD_IDS.includes(UI.tab)||UI.hidden.includes(UI.tab)) UI.tab=UI.table[UI.table.length-1]||CARD_IDS[0]; }
   else if(UI.tab!=='setup'){ if(CARD_IDS.includes(UI.tab)&&!UI.table.includes(UI.tab)){ UI.table.push(UI.tab); saveTable(); if(UI.hidden.includes(UI.tab)){ UI.hidden=UI.hidden.filter(x=>x!==UI.tab); saveHidden(); } } if(!UI.table.includes(UI.tab)) UI.tab=UI.table[UI.table.length-1]||''; }
@@ -2989,7 +2990,10 @@ function fitDisplay(){
   el.style.setProperty('--fs',(Math.floor(lo*100)/100)+'px');
   el.style.height=avail+'px';
 }
-window.addEventListener('resize',()=>{ clearTimeout(window.__fitT); window.__fitT=setTimeout(()=>{ if(isWide()!==UI.wasWide&&!UI.kiosk) render(); else if(cardShown('display')&&!!document.querySelector('.disp [data-act=fullscreen]')===isFullScreen()) render(); else fitDisplay(); },150); });
+/* is someone typing? On a phone the keyboard opening resizes the page; a repaint then would swap out the box being
+   typed in and close the keyboard (the sign-in screen did exactly that on iPhone) */
+function typingNow(){ const a=document.activeElement; return !!a&&(a.tagName==='INPUT'&&!/^(checkbox|radio|button|submit|range|file)$/i.test(a.type)||a.tagName==='TEXTAREA'||a.tagName==='SELECT'||a.isContentEditable); }
+window.addEventListener('resize',()=>{ clearTimeout(window.__fitT); window.__fitT=setTimeout(()=>{ if(typingNow()||needsWelcome()) return; if(isWide()!==UI.wasWide&&!UI.kiosk) render(); else if(cardShown('display')&&!!document.querySelector('.disp [data-act=fullscreen]')===isFullScreen()) render(); else fitDisplay(); },150); });
 function isFullScreen(){ return !!document.fullscreenElement||(window.matchMedia&&matchMedia('(display-mode: fullscreen)').matches)||(innerHeight>=screen.height-2&&innerWidth>=screen.width-2); }
 document.addEventListener('fullscreenchange',()=>setTimeout(()=>{ cardShown('display')?render():fitDisplay(); },120));
 let dispTick=null;
