@@ -1225,6 +1225,50 @@ html.hm-on body{position:fixed;left:0;right:0;width:100%}
 #hm.hm-pl .hm-heat.hm-inline .hm-p{flex:1 1 0;min-width:0;align-items:baseline}
 #hm.hm-pl .hm-heat.hm-inline .hm-p.b>span:first-child{font-size:min(clamp(20px,4.4vw,56px),calc(var(--lh)*.6));font-weight:700}
 #hm.hm-pl .hm-heat.hm-inline .hm-p.b .hm-t{font-size:min(clamp(18px,3.8vw,46px),calc(var(--lh)*.5))}
+/* Grid view: every heat of the event on one screen, side by side, sized so nothing needs scrolling.
+   Text is sized to each heat's own box (cqw), so it stays as big as the box allows on a phone, an iPad or a TV. */
+#hm .hm-gnav{display:inline-flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums}
+#hm .hm-garrow{min-width:52px;min-height:44px;border-radius:12px;border:2px solid var(--hm-ink);background:transparent;color:var(--hm-ink);font:800 28px/1 var(--body);padding:0 10px}
+#hm .hm-garrow:disabled{opacity:.25;cursor:default}
+#hm .hm-grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(var(--gc,2),minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:clamp(8px,1.2vw,14px);overflow:hidden}
+#hm .hm-grid.scroll{overflow-y:auto;grid-auto-rows:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#hm .hm-gcell{--lh:48px;--le:var(--lines);container-type:inline-size;min-width:0;min-height:0;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:16px;border:3px solid var(--hm-line);background:var(--hm-bg);overflow:hidden}
+#hm .hm-gcell.cur{border-color:var(--hm-lane)}
+#hm .hm-gcell.next{border-color:var(--hm-next)}
+#hm .hm-gcell.done{opacity:.55}
+#hm .hm-gh2{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;font-family:var(--display);font-weight:800;font-size:clamp(18px,7cqw,40px);line-height:1.12;white-space:nowrap;text-transform:uppercase}
+#hm .hm-gh2>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis}
+#hm .hm-gh2 .hm-st{flex:none;font-family:var(--body);font-size:.6em;text-transform:none;padding:3px 9px}
+#hm .hm-gcell .hm-lane{gap:clamp(6px,3cqw,16px);padding:3px 10px 3px 3px;border-radius:12px}
+#hm .hm-gcell .hm-ln{min-width:1.3em;border-radius:9px;font-size:min(calc(var(--lh)*.66),13cqw)}
+#hm .hm-gcell .hm-p{gap:8px}
+#hm .hm-gcell .hm-p>span:first-child{font-size:min(calc(var(--lh)/var(--le)*.72),9cqw)}
+#hm .hm-gcell .hm-p.b>span:first-child{font-size:min(calc(var(--lh)/var(--le)*.6),7.5cqw);font-weight:600}
+#hm .hm-gcell .hm-t{font-size:min(calc(var(--lh)/var(--le)*.6),7cqw)}
+#hm .hm-gcell .hm-p.b .hm-t{font-size:min(calc(var(--lh)/var(--le)*.5),6cqw)}
+#hm .hm-gcell.gi-inline{--le:1}
+#hm .hm-gcell.gi-inline .hm-nm{flex-direction:row;align-items:center;justify-content:flex-start;gap:4cqw}
+#hm .hm-gcell.gi-inline .hm-p{flex:1 1 0;min-width:0}
+#hm .hm-gcell.gi-inline .hm-p>span:first-child,#hm .hm-gcell.gi-inline .hm-p.b>span:first-child{font-size:min(calc(var(--lh)*.6),4.6cqw);font-weight:700}
+#hm .hm-gcell.gi-inline .hm-t,#hm .hm-gcell.gi-inline .hm-p.b .hm-t{font-size:min(calc(var(--lh)*.5),3.8cqw)}
+@media (max-width:480px){   /* a phone held up: smaller view switch and an icon-only Exit, so the event name has room */
+  #hm .hm-sw button{padding:0 9px;font-size:15px;min-height:50px}
+  #hm .hm-x{font-size:0;gap:0;padding:0 14px;min-width:54px;min-height:54px;justify-content:center}
+}
+@media (orientation:landscape) and (max-height:500px){   /* a phone on its side in Grid: the header fits on one line, the heats get the rest */
+  #hm.hm-g .hm-top{grid-template-columns:auto minmax(0,1fr) auto auto}
+  #hm.hm-g .hm-top .hm-ev{grid-column:1;grid-row:1}
+  #hm.hm-g .hm-top .hm-sub{grid-column:2;grid-row:1;flex-wrap:nowrap;overflow:hidden;white-space:nowrap}
+  #hm.hm-g .hm-top .hm-sw{grid-column:3;grid-row:1}
+  #hm.hm-g .hm-top .hm-x{grid-column:4;grid-row:1}
+  #hm.hm-g .hm-sw button,#hm.hm-g .hm-x{min-height:44px}
+  #hm.hm-g .hm-sw button{padding:0 9px;font-size:15px}
+  #hm.hm-g .hm-x{font-size:0;gap:0;padding:0 12px;min-width:48px;justify-content:center}
+  #hm.hm-g .hm-fl{min-height:36px}
+  #hm.hm-g .hm-gnav>span{display:none}
+  #hm.hm-g .hm-garrow{min-height:36px;min-width:44px}
+}
+@media (max-width:480px){ #hm.hm-g .hm-ev{font-size:clamp(22px,7vw,40px)} }
 
 .splitsw{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:0 10px;border-radius:9px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer;flex:none}
 .splitsw svg{width:17px;height:17px}.splitsw b{font-size:11px;border-radius:99px;padding:1px 7px;background:var(--surface2);color:var(--muted)}
@@ -3568,10 +3612,51 @@ function hmLanes(m,hh){
   return lanes.map(l=>{ const here=ents.filter(e=>e.lane===l).sort((a,b)=>(a.offset||0)-(b.offset||0)||(a.slot||0)-(b.slot||0));
     const mineL=UI.myLanes&&UI.myLanes.length&&UI.myLanes.includes(l);
     return `<div class="hm-lane${mineL?' mine':''}"><span class="hm-ln" aria-label="Lane ${l??'?'}">${l??'?'}</span><div class="hm-nm">${here.map((e,i)=>`<div class="hm-p${i?' b':''}"><span>${i&&(e.offset||(m.plan&&m.plan.sendoff))?`<i>+${e.offset||m.plan.sendoff}s</i>`:''}${esc(nm(e))}</span>${tm(e)}</div>`).join('')}</div></div>`; }).join(''); }
-/* two views: every heat on one scrolling page (the default), or one heat at a time with tabs; the last one used is remembered */
-try{ UI.hmView=localStorage.getItem(DK+'.hmView')==='tabs'?'tabs':'list'; UI.hmMine=localStorage.getItem(DK+'.hmMine')==='1'; }catch(e){ UI.hmView='list'; }
-const hmSwitch=()=>`<span class="hm-sw" role="group" aria-label="View"><button data-act="hm-view" data-v="list" aria-pressed="${UI.hmView!=='tabs'}">All</button><button data-act="hm-view" data-v="tabs" aria-pressed="${UI.hmView==='tabs'}">Tabs</button></span>`;
-function hmHTML(m){ return UI.hmView==='tabs'?hmTabsHTML(m):hmListHTML(m); }
+/* three views: Grid (the default: every heat of the event on one screen, no scrolling), All (every heat on one
+   scrolling page) or Tabs (one heat at a time); the last one used is remembered */
+const hmViewOf=v=>v==='tabs'||v==='list'?v:'grid';
+try{ UI.hmView=hmViewOf(localStorage.getItem(DK+'.hmView3')); UI.hmMine=localStorage.getItem(DK+'.hmMine')==='1'; }catch(e){ UI.hmView='grid'; }
+const hmSwitch=()=>`<span class="hm-sw" role="group" aria-label="View"><button data-act="hm-view" data-v="grid" aria-pressed="${UI.hmView==='grid'}">Grid</button><button data-act="hm-view" data-v="list" aria-pressed="${UI.hmView==='list'}">All</button><button data-act="hm-view" data-v="tabs" aria-pressed="${UI.hmView==='tabs'}">Tabs</button></span>`;
+function hmHTML(m){ return UI.hmView==='tabs'?hmTabsHTML(m):UI.hmView==='list'?hmListHTML(m):hmGridHTML(m); }
+/* the heats split into events (and rounds), in swim order */
+function hmGroups(list){ const gs=[]; for(const hh of list){ const key=hh.ev+'|'+(hh.round||''); let g=gs[gs.length-1]; if(!g||g.key!==key){ g={key,ev:hh.ev,round:hh.round,list:[]}; gs.push(g); } g.list.push(hh); } return gs; }
+/* which event the grid shows: the one you flipped to, until a heat in another event starts; else the event of the heat in the water; else the next one */
+function hmGridPick(m,all,run,next){ const gs=hmGroups(all), cur=run?run.k:next; let gi=-1; const pick=UI.hm&&UI.hm.g;
+  if(pick){ gi=gs.findIndex(g=>g.key===pick); if(gi>=0&&run&&run.t0>(UI.hm.at||0)&&!gs[gi].list.some(h=>h.k===run.k)) gi=-1; }
+  if(gi<0) gi=gs.findIndex(g=>g.list.some(h=>h.k===cur)); if(gi<0) gi=gs.length-1;
+  return {gs,gi}; }
+function hmGridState(m,k,run,next){ const T=m.timers&&m.timers[k];
+  if(run&&run.k===k) return `<span class="hm-st run"><span data-hmclock="${run.t0}">${fmt((Date.now()-run.t0)/1000)}</span></span>`;
+  if(T&&T.done) return '<span class="hm-st done">Done</span>'; if(k===next) return '<span class="hm-st next">Next</span>'; return ''; }
+function hmGridHTML(m){
+  const x=`<button class="hm-x" data-act="hm-close" aria-label="Exit heats mode">${IC('<path d="M18 6L6 18M6 6l12 12"/>')}Exit</button>`;
+  const all=hmHeats(m);
+  if(!all.length) return `<div class="hm-top"><div class="hm-ev">Heats</div>${hmSwitch()}${x}</div><div class="hm-empty">No heats yet<small>Start a set or load a heat sheet, and the heats and lanes show up here.</small></div>`;
+  const run=hmRunning(m), next=hmNext(m,all,run), cur=run?run.k:next; const done=h=>!!(m.timers&&m.timers[h.k]&&m.timers[h.k].done);
+  const {gs,gi}=hmGridPick(m,all,run,next), g=gs[gi], ev=m.events[g.ev], meta=hmEvMeta(m,ev,g.list[0]);
+  const list=g.list.filter(h=>!(UI.heatsHideDone&&done(h)&&h.k!==cur));
+  const nav=gs.length>1?`<span class="hm-gnav"><button class="hm-garrow" data-act="hm-g" data-v="-1" aria-label="Previous event" ${gi>0?'':'disabled'}>‹</button><span>Event ${gi+1} of ${gs.length}</span><button class="hm-garrow" data-act="hm-g" data-v="1" aria-label="Next event" ${gi<gs.length-1?'':'disabled'}>›</button></span>`:'';
+  let h=`<div class="hm-top"><div class="hm-ev">${esc(hmEvName(m,ev))}</div>${hmSwitch()}${x}<div class="hm-sub"><span>${meta?esc(meta)+' · ':''}${g.list.filter(done).length} of ${g.list.length} done</span><button class="hm-fl" data-act="hm-hide" aria-pressed="${!!UI.heatsHideDone}">Hide finished</button>${nav}</div></div>`;
+  if(!list.length) return h+`<div class="hm-empty">Every heat here is finished<small>Tap Hide finished to see them again.</small></div>`;
+  let rows=1, lines=1;
+  const cells=list.map(hh=>{ const lanes=hmLanes(m,hh); rows=Math.max(rows,hmLanes.rows); lines=Math.max(lines,hmLanes.lines);
+    const st=run&&run.k===hh.k?'cur':done(hh)?'done':hh.k===next?'next':'';
+    return `<section class="hm-gcell ${st}" data-k="${esc(hh.k)}" aria-label="Heat ${hmNum(m,all,hh)}"><div class="hm-gh2"><span>Heat ${hmNum(m,all,hh)}${hh.test?' · Test':''}</span>${hmGridState(m,hh.k,run,next)}</div>${lanes}</section>`; });
+  return h+`<div class="hm-grid" data-n="${list.length}" data-rows="${rows}" data-lines="${lines}" style="--lines:${lines}">${cells.join('')}</div>`; }
+function hmGStep(d){ const m=M(); const all=hmHeats(m); if(!all.length||!UI.hm) return; const run=hmRunning(m); const {gs,gi}=hmGridPick(m,all,run,hmNext(m,all,run));
+  const j=Math.max(0,Math.min(gs.length-1,gi+d)); if(j===gi) return; UI.hm.g=gs[j].key; UI.hm.at=Date.now(); paintHM(); }
+/* picks the number of columns that makes the names biggest, then sizes every lane to fill its heat's box */
+function hmGridFit(el){ const g=el.querySelector('.hm-grid'); if(!g) return;
+  const n=+g.dataset.n||1, lanes=+g.dataset.rows||1, lines=+g.dataset.lines||1, W=g.clientWidth, H=g.clientHeight, gap=parseFloat(getComputedStyle(g).columnGap)||10, lg=6, box=22;
+  let best=null;
+  for(let c=1;c<=n;c++){ const r=Math.ceil(n/c), cw=(W-(c-1)*gap)/c, ch=(H-(r-1)*gap)/r, hh=Math.min(40,Math.max(18,cw*.07))*1.12;
+    const lh=(ch-box-hh-lg-(lanes-1)*lg)/lanes; if(lh<=0) continue;
+    const stacked=Math.min(lh/lines*.72,cw*.09), inline=lines>1?Math.min(lh*.6,cw*.046):0, fs=Math.max(stacked,inline);
+    if(!best||fs>best.fs+.5) best={c,lh,fs,inline:inline>stacked}; }
+  if(!best) best={c:Math.min(n,2),lh:0,fs:0,inline:false};
+  const scroll=best.lh<30; g.classList.toggle('scroll',scroll); g.style.setProperty('--gc',best.c);
+  const lh=Math.floor(Math.max(30,Math.min(200,best.lh)));
+  g.querySelectorAll('.hm-gcell').forEach(c=>{ c.style.setProperty('--lh',lh+'px'); c.classList.toggle('gi-inline',best.inline); }); }
 function hmListHTML(m){
   const x=`<button class="hm-x" data-act="hm-close" aria-label="Exit heats mode">${IC('<path d="M18 6L6 18M6 6l12 12"/>')}Exit</button>`;
   const all=hmHeats(m);
@@ -3625,8 +3710,9 @@ function hmJump(smooth){ const L=document.getElementById('hm-list'); if(!L) retu
   if(c.previousElementSibling&&c.previousElementSibling.classList.contains('hm-gh')) c=c.previousElementSibling;   // show its event name too
   const go=b=>{ const y=L.scrollTop+c.getBoundingClientRect().top-L.getBoundingClientRect().top-8; L.scrollTo({top:Math.max(0,y),behavior:b}); };
   go('auto'); requestAnimationFrame(()=>go('auto')); setTimeout(()=>go('auto'),80); setTimeout(()=>go('auto'),250); }   // more passes once the heats around it have their real height
-function hmFit(){ const el=document.getElementById('hm'); if(!el||el.hidden) return; const land=innerWidth>innerHeight, pl=land&&innerHeight<600; let lh=Infinity; const secs=[];
+function hmFit(){ const el=document.getElementById('hm'); if(!el||el.hidden) return; const land=innerWidth>innerHeight, pl=land&&innerHeight<600&&UI.hmView==='tabs'; let lh=Infinity; const secs=[];
   el.classList.toggle('hm-pl',pl);   // a phone on its side: one heat across the whole width
+  el.classList.toggle('hm-g',UI.hmView==='grid'); hmGridFit(el);
   el.querySelectorAll('.hm-heat').forEach(sec=>{ if(getComputedStyle(sec).display==='none') return; const rows=+sec.dataset.rows||1, lines=+sec.dataset.lines||1, gap=parseFloat(getComputedStyle(sec).rowGap)||8, nh=sec.querySelector('.hm-nh');
     const cols=pl&&rows>4?2:1, inline=pl&&cols===1&&lines>1, r=Math.ceil(rows/cols);   // few lanes: each lane's swimmers side by side; many: two columns of lanes
     sec.classList.toggle('hm-inline',inline); sec.style.setProperty('--cols',cols); sec.style.setProperty('--le',inline?1:lines);
@@ -3653,7 +3739,7 @@ function hmClose(fromBack){
   if(!UI.kiosk&&!timingNow()) keepAwake(false);   // a heat still running keeps the screen on
   if(!fromBack&&WIN_HISTORY&&WIN_HISTORY.state&&WIN_HISTORY.state.hm){ try{ hmBack=true; WIN_HISTORY.back(); }catch(e){ hmBack=false; } }
 }
-function hmStep(d){ if(UI.hmView!=='tabs') return; const m=M(); const list=hmHeats(m); if(!list.length||!UI.hm) return; const run=hmRunning(m); const k=hmFocus(m,list,run,hmNext(m,list,run)); const i=list.findIndex(h=>h.k===k);
+function hmStep(d){ if(UI.hmView==='grid') return hmGStep(d); if(UI.hmView!=='tabs') return; const m=M(); const list=hmHeats(m); if(!list.length||!UI.hm) return; const run=hmRunning(m); const k=hmFocus(m,list,run,hmNext(m,list,run)); const i=list.findIndex(h=>h.k===k);
   const j=Math.max(0,Math.min(list.length-1,i+d)); UI.hm.k=list[j].k; UI.hm.at=Date.now(); paintHM(); }
 window.addEventListener('popstate',()=>{ if(UI.hm) hmClose(true); else if(hmBack){ hmBack=false; window.scrollTo(0,hmScrollY); }
   if(hmSR){ const sr=hmSR; hmSR=null; setTimeout(()=>{ try{ WIN_HISTORY.scrollRestoration=sr; }catch(e){} },0); } });
@@ -3662,7 +3748,7 @@ document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==
 /* swipe left or right anywhere on heats mode to flip heats */
 { let sx=null, sy=0, st=0;
   document.addEventListener('pointerdown',e=>{ sx=UI.hm&&e.target.closest&&e.target.closest('#hm')&&!e.target.closest('button')?e.clientX:null; sy=e.clientY; st=Date.now(); },{passive:true});
-  document.addEventListener('pointerup',e=>{ if(sx==null||!UI.hm||UI.hmView!=='tabs') return; const dx=e.clientX-sx, dy=e.clientY-sy; sx=null; if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.4&&Date.now()-st<900) hmStep(dx<0?1:-1); },{passive:true});
+  document.addEventListener('pointerup',e=>{ if(sx==null||!UI.hm||UI.hmView==='list') return; const dx=e.clientX-sx, dy=e.clientY-sy; sx=null; if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.4&&Date.now()-st<900) hmStep(dx<0?1:-1); },{passive:true});
   document.addEventListener('pointercancel',()=>{ sx=null; },{passive:true}); }
 
 /* ---------- Places card: everyone in each event, fastest first ---------- */
@@ -4458,7 +4544,8 @@ document.addEventListener('click',async ev=>{
     case 'hm-open': hmOpen(); break;
     case 'hm-close': hmClose(); break;
     case 'hm-go': hmStep(+v); break;
-    case 'hm-view': UI.hmView=v==='tabs'?'tabs':'list'; try{ localStorage.setItem(DK+'.hmView',UI.hmView); }catch(e){} if(UI.hm){ UI.hm.jump=true; paintHM(); } break;
+    case 'hm-view': UI.hmView=hmViewOf(v); try{ localStorage.setItem(DK+'.hmView3',UI.hmView); }catch(e){} if(UI.hm){ UI.hm.jump=true; paintHM(); } break;
+    case 'hm-g': hmGStep(+v); break;
     case 'hm-hide': UI.heatsHideDone=!UI.heatsHideDone; paintHM(); render(); break;
     case 'hm-mine': UI.hmMine=!UI.hmMine; try{ localStorage.setItem(DK+'.hmMine',UI.hmMine?'1':'0'); }catch(e){} paintHM(); break;
     case 'hm-jump': hmJump(true); break;
