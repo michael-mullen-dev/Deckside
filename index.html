@@ -1285,30 +1285,67 @@ html.hm-on body{position:fixed;left:0;right:0;width:100%}
 .pace-run.soon .pace-big{color:var(--warn,#C98A00)}
 .pace-run .row{justify-content:center}
 html.pc-on,html.pc-on body{overflow:hidden!important;overscroll-behavior:none}
-#pc{--pc-bg:#FFFFFF;--pc-ink:#000000;--pc-dim:#2F414D;--pc-soon:#B57A00;--pc-go:#0E7A52;--pc-go-ink:#FFFFFF;--pc-line:#B7C6CF;
+.pcl{--pc-bg:#FFFFFF;--pc-ink:#000000;--pc-dim:#2F414D;--pc-soon:#B57A00;--pc-go:#0E7A52;--pc-go-ink:#FFFFFF;--pc-line:#B7C6CF;
   position:fixed;top:0;left:0;right:0;bottom:0;z-index:410;height:100vh;height:100dvh;box-sizing:border-box;margin:0;display:flex;flex-direction:column;gap:clamp(8px,1.4vh,14px);overflow:hidden;
   padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
   background:var(--pc-bg);color:var(--pc-ink);font-family:var(--body);-webkit-user-select:none;user-select:none;transition:background-color .15s}
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) #pc{--pc-bg:#000000;--pc-ink:#FFFFFF;--pc-dim:#C2D2DC;--pc-soon:#F4C430;--pc-go:#1F9D68;--pc-line:#33505F} }
-:root[data-theme="dark"] #pc{--pc-bg:#000000;--pc-ink:#FFFFFF;--pc-dim:#C2D2DC;--pc-soon:#F4C430;--pc-go:#1F9D68;--pc-line:#33505F}
-#pc button{touch-action:manipulation;cursor:pointer}
-#pc .pc-top{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px}
-#pc .pc-set{font-family:var(--display);font-weight:700;font-size:clamp(26px,min(8vw,6vh),60px);line-height:1;text-transform:uppercase;font-variant-numeric:tabular-nums}
-#pc .pc-b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:60px;min-width:60px;padding:0 22px;border-radius:16px;border:3px solid var(--pc-ink);background:transparent;color:var(--pc-ink);font:800 22px/1 var(--body)}
-#pc .pc-b.fill{background:var(--pc-ink);color:var(--pc-bg)}
-#pc .pc-b svg{width:24px;height:24px}
-#pc .pc-main{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:clamp(4px,1vh,12px)}
-#pc .pc-rep{font-weight:800;font-size:clamp(26px,min(8vw,7vh),72px);color:var(--pc-dim);font-variant-numeric:tabular-nums}
-#pc .pc-left{font-family:var(--display);font-weight:800;font-size:min(40vw,46vh);line-height:.9;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-#pc .pc-phase{font-weight:800;font-size:clamp(20px,min(6vw,5vh),52px)}
-#pc .pc-snd{font-weight:700;font-size:clamp(15px,min(4vw,3vh),24px);color:var(--pc-dim);min-height:1.2em}
-#pc .pc-bot{flex:none;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-#pc.soon .pc-left,#pc.soon .pc-phase{color:var(--pc-soon)}
-#pc.go{background:var(--pc-go);color:var(--pc-go-ink)}
-#pc.go .pc-rep,#pc.go .pc-snd{color:var(--pc-go-ink)}
-#pc.go .pc-b{border-color:var(--pc-go-ink);color:var(--pc-go-ink)}
-#pc.go .pc-b.fill{background:var(--pc-go-ink);color:var(--pc-go)}
-@media (orientation:landscape){ #pc .pc-left{font-size:min(30vw,52vh)} #pc .pc-b{min-height:52px} }
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .pcl{--pc-bg:#000000;--pc-ink:#FFFFFF;--pc-dim:#C2D2DC;--pc-soon:#F4C430;--pc-go:#1F9D68;--pc-line:#33505F} }
+:root[data-theme="dark"] .pcl{--pc-bg:#000000;--pc-ink:#FFFFFF;--pc-dim:#C2D2DC;--pc-soon:#F4C430;--pc-go:#1F9D68;--pc-line:#33505F}
+.pcl button{touch-action:manipulation;cursor:pointer}
+.pcl .pc-top{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pcl .pc-set{font-family:var(--display);font-weight:700;font-size:clamp(26px,min(8vw,6vh),60px);line-height:1;text-transform:uppercase;font-variant-numeric:tabular-nums}
+.pcl .pc-b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:60px;min-width:60px;padding:0 22px;border-radius:16px;border:3px solid var(--pc-ink);background:transparent;color:var(--pc-ink);font:800 22px/1 var(--body)}
+.pcl .pc-b.fill{background:var(--pc-ink);color:var(--pc-bg)}
+.pcl .pc-b svg{width:24px;height:24px}
+.pcl .pc-main{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:clamp(4px,1vh,12px)}
+.pcl .pc-rep{font-weight:800;font-size:clamp(26px,min(8vw,7vh),72px);color:var(--pc-dim);font-variant-numeric:tabular-nums}
+.pcl .pc-left{font-family:var(--display);font-weight:800;font-size:min(40vw,46vh);line-height:.9;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.pcl .pc-phase{font-weight:800;font-size:clamp(20px,min(6vw,5vh),52px)}
+.pcl .pc-snd{font-weight:700;font-size:clamp(15px,min(4vw,3vh),24px);color:var(--pc-dim);min-height:1.2em}
+.pcl .pc-bot{flex:none;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.pcl.soon .pc-left,.pcl.soon .pc-phase{color:var(--pc-soon)}
+.pcl.go{background:var(--pc-go);color:var(--pc-go-ink)}
+.pcl.go .pc-rep,.pcl.go .pc-snd{color:var(--pc-go-ink)}
+.pcl.go .pc-b{border-color:var(--pc-go-ink);color:var(--pc-go-ink)}
+.pcl.go .pc-b.fill{background:var(--pc-go-ink);color:var(--pc-go)}
+@media (orientation:landscape){ .pcl .pc-left{font-size:min(30vw,52vh)} .pcl .pc-b{min-height:52px} }
+/* ---------- Dryland: exercise library + team station game ---------- */
+.dry-list{display:flex;flex-direction:column;gap:8px}
+.dry-ex{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.dry-ex>div:first-child{min-width:0}
+.dry-ex b{font-size:15px}
+.dry-ex p{margin:2px 0 0;font-size:13px;color:var(--muted)}
+.dry-tag{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-left:6px}
+.dry-acts{display:flex;gap:6px;flex:none}
+.dry-acts .btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.dry-st{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.dry-st b{flex:1;min-width:0}
+.dry-st .n{font-weight:800;color:var(--muted);min-width:1.4em}
+.dry-st button{min-width:40px;min-height:36px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:800;cursor:pointer}
+.dry-add{display:grid;gap:8px}
+.dry-sb{display:flex;flex-wrap:wrap;gap:8px}
+.dry-sb span{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-weight:800;font-size:14px;background:var(--tb);color:var(--ti)}
+.dg .pc-left{font-size:min(24vw,22vh)}
+.dg .pc-main{flex:0 1 auto;gap:2px}
+.dg-ph{font-family:var(--display);font-weight:800;font-size:clamp(28px,min(9vw,7vh),80px);line-height:1;text-transform:uppercase}
+.dg-teams{flex:1;min-height:0;display:grid;grid-template-columns:repeat(var(--tc,2),minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:10px;overflow:auto}
+.dg-team{min-width:0;min-height:0;border-radius:16px;padding:10px 12px;background:var(--tb);color:var(--ti);display:flex;flex-direction:column;justify-content:center;gap:6px;container-type:inline-size;overflow:hidden}
+.dg-team.win{outline:5px solid var(--pc-ink);outline-offset:2px}
+.dg-tn{font-weight:800;font-size:clamp(14px,2.2vh,22px);text-transform:uppercase;letter-spacing:.05em;opacity:.9}
+.dg-ex{font-family:var(--display);font-weight:800;font-size:clamp(18px,min(11cqw,4.2vh),46px);line-height:1.08;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.dg-sc{display:flex;align-items:center;gap:8px}
+.dg-sc b{font-family:var(--display);font-size:clamp(24px,4.5vh,52px);min-width:1.4em;text-align:center;font-variant-numeric:tabular-nums}
+.dg-sc button{min-width:48px;min-height:48px;border-radius:12px;border:3px solid currentColor;background:transparent;color:inherit;font:800 26px/1 var(--body)}
+/* the game screen keeps a dark background while rotating, so no team color disappears into it, and the go flash
+   lights only the clock, not the whole screen */
+.pcl.rot{background:#101828;color:#FFFFFF}
+.pcl.rot .pc-rep,.pcl.rot .pc-snd{color:#C2D2DC}
+.pcl.rot .pc-b{color:#FFFFFF;border-color:#FFFFFF}
+.pcl.rot .pc-b.fill{background:#FFFFFF;color:#101828}
+.dg.go{background:var(--pc-bg);color:var(--pc-ink)}
+.dg.go .pc-rep,.dg.go .pc-snd{color:var(--pc-dim)}
+.dg.go .pc-b{border-color:var(--pc-ink);color:var(--pc-ink)}
+.dg.go .pc-left,.dg.go .dg-ph{color:var(--pc-go)}
 
 .splitsw{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:0 10px;border-radius:9px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer;flex:none}
 .splitsw svg{width:17px;height:17px}.splitsw b{font-size:11px;border-radius:99px;padding:1px 7px;background:var(--surface2);color:var(--muted)}
@@ -1434,7 +1471,8 @@ body.lessons-on .sheet-h{box-shadow:inset 0 -3px 0 var(--lz)}
 <nav class="nav hand" aria-label="Your cards"><div class="nav-in" id="hand"></div></nav>
 <div id="sheet" hidden></div>
 <div id="hm" hidden role="dialog" aria-modal="true" aria-label="Heats mode"></div>
-<div id="pc" hidden role="dialog" aria-modal="true" aria-label="Interval timer"></div>
+<div id="pc" class="pcl" hidden role="dialog" aria-modal="true" aria-label="Interval timer"></div>
+<div id="dg" class="pcl dg" hidden role="dialog" aria-modal="true" aria-label="Dryland team game"></div>
 <div id="dqp" hidden role="dialog" aria-label="DQ reason"></div>
 <div id="pq" hidden role="alertdialog" aria-label="Join request"></div>
 <div id="toast" class="toast" hidden></div>
@@ -2031,6 +2069,7 @@ const CARDS=[
   ['attend','Attendance',IC('<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 12l2 2 4-4"/>')],
   ['heats','Heats',IC('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M9 4v16"/>')],
   ['pace','Interval',IC('<circle cx="12" cy="14" r="7"/><path d="M12 14V10M10 3h4M12 3v4M18.5 7.5l1.5-1.5"/>')],
+  ['dry','Dryland',IC('<path d="M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12"/>')],
   ['places','Places',IC('<path d="M9 21V11H4v10M15 21V5h-5v16M20 21v-7h-5v7"/>')],
   ['swimmers','Swimmers',IC('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0M16 4.5a3.5 3.5 0 010 7M21.5 20a6.5 6.5 0 00-4-6"/>')],
 ];
@@ -2067,6 +2106,7 @@ function cardBody(id,m){
     case 'swimmers': return viewSwimmers();
     case 'heats': return viewHeats();
     case 'pace': return viewPace();
+    case 'dry': return viewDry();
     case 'places': return viewPlaces();
   } return ''; }
 function tileHTML(id,m,wide){
@@ -3847,7 +3887,7 @@ function paintPaceText(st){ const T=paceText(st);
   document.querySelectorAll('.pace-run').forEach(c=>c.classList.toggle('soon',!!T.soon)); }
 /* the full-screen layer */
 function paintPC(){ const el=document.getElementById('pc'); if(!el) return; const st=paceState(Date.now());
-  if(!UI.paceFull||!st){ if(!el.hidden){ el.hidden=true; el.innerHTML=''; el.className=''; } document.documentElement.classList.remove('pc-on'); return; }
+  if(!UI.paceFull||!st){ if(!el.hidden){ el.hidden=true; el.innerHTML=''; el.classList.remove('soon','go'); } document.documentElement.classList.remove('pc-on'); return; }
   const r=UI.pace.run, done=st.phase==='done';
   el.innerHTML=`<div class="pc-top"><div class="pc-set">${r.reps} x ${esc(paceFmt(r.iv))}</div><button class="pc-b" data-act="pace-exit" aria-label="Exit full screen">${IC('<path d="M18 6L6 18M6 6l12 12"/>')}Exit</button></div>
     <div class="pc-main"><div class="pc-rep" data-pace="rep"></div><div class="pc-left" data-pace="left"></div><div class="pc-phase" data-pace="phase"></div><div class="pc-snd" data-pace="snd"></div></div>
@@ -3884,6 +3924,179 @@ function paceSetupRefresh(){ const P=UI.pace;
 document.addEventListener('pointerdown',()=>{ if(UI.pace.run&&UI.pace.beep&&!paceSound()) paceAudio(); },{passive:true,capture:true});
 document.addEventListener('keydown',e=>{ if(!UI.paceFull) return; if(e.key==='Escape'){ e.preventDefault(); UI.paceFull=false; paintPC(); render(); } });
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&UI.pace.run){ keepAwake(true); if(!paceT) paceLoop(); } });
+
+/* ---------- Dryland: an exercise library (standard bodyweight exercises, described in our own words, plus the coach's
+   own) and a team station game: teams rotate through the stations on a work / rotate timer, with a scoreboard.
+   Same clock-based timing and beeps as the Interval timer. Never touches a meet, a timer or a time. ---------- */
+const DRY_KEY=DK+'.dry';
+const DRY_CATS=[['warm','Warm-up'],['core','Core'],['legs','Legs'],['upper','Upper body'],['power','Swim power'],['stretch','Stretch']];
+const DRY_LIB=[
+  ['warm','Jumping jacks','Arms and legs out and back in together. Stay light on your toes.'],
+  ['warm','Arm circles','Arms straight out to the sides. Small circles growing bigger, then switch direction.'],
+  ['warm','Leg swings','Hold a wall, swing one leg front to back, then side to side. Switch legs.'],
+  ['warm','High knees','Run in place, driving each knee up to hip height.'],
+  ['warm','Butt kicks','Jog in place, kicking your heels up toward your seat.'],
+  ['warm','Inchworms','Bend down, walk your hands out to a plank, then walk your feet up to your hands.'],
+  ['core','Plank','Forearms down, body in one straight line from head to heels. Squeeze your stomach and glutes.'],
+  ['core','Side plank','On one forearm, hips lifted so your body is a straight line. Switch sides halfway.'],
+  ['core','Plank shoulder taps','High plank, tap one shoulder with the opposite hand. Keep your hips still.'],
+  ['core','Dead bugs','On your back, arms and knees up. Lower the opposite arm and leg slowly, then switch.'],
+  ['core','Hollow hold','On your back, arms in streamline, legs and shoulders just off the ground. Low back stays down.'],
+  ['core','Flutter kicks','On your back, hands under your hips, small fast kicks with straight legs just off the ground.'],
+  ['core','Superman hold','On your stomach, lift your arms, chest and legs off the ground and hold.'],
+  ['core','Bicycle crunches','On your back, bring opposite elbow and knee together, switching sides.'],
+  ['core','V-ups','From lying flat, lift arms and legs at the same time to touch your toes.'],
+  ['core','Mountain climbers','High plank, drive your knees to your chest one at a time, fast.'],
+  ['core','Bird dogs','On hands and knees, reach out the opposite arm and leg, hold, then switch.'],
+  ['legs','Squats','Feet shoulder width, sit back like into a chair, chest up, then stand tall.'],
+  ['legs','Squat jumps','Squat down, then jump as high as you can. Land softly and go right into the next one.'],
+  ['legs','Lunges','Big step forward, both knees bend to 90 degrees, push back up. Switch legs.'],
+  ['legs','Wall sit','Back flat on the wall, knees bent to 90 degrees. Hold.'],
+  ['legs','Calf raises','Rise up onto your toes as high as you can, then lower slowly.'],
+  ['legs','Glute bridges','On your back, knees bent, push your hips up to the sky and squeeze.'],
+  ['legs','Broad jumps','Swing your arms and jump forward as far as you can with both feet. Stick the landing.'],
+  ['legs','Lateral shuffles','Low athletic stance, shuffle side to side without crossing your feet.'],
+  ['upper','Push-ups','Hands under shoulders, body straight, chest down to the ground and back up. Knees down is fine.'],
+  ['upper','Bear crawl','Hands and feet on the ground, knees just off the floor, crawl forward.'],
+  ['upper','Crab walk','Sit, hands behind you, lift your hips and walk on hands and feet.'],
+  ['upper','Tricep dips','Hands on a bench or the pool edge behind you, bend your elbows to lower, then press up.'],
+  ['upper','Plank walk-ups','From a forearm plank, push up to a high plank one hand at a time, then back down.'],
+  ['power','Streamline jumps','Arms locked in streamline over your head, jump straight up as tall as you can.'],
+  ['power','Streamline squats','Hold a tight streamline overhead while you squat down and stand up.'],
+  ['power','Star jumps','Jump up and spread arms and legs into a star, land with feet together.'],
+  ['power','Burpees','Squat, kick back to a plank, chest down, jump back in and jump up.'],
+  ['power','Tuck jumps','Jump and pull both knees up to your chest, land softly.'],
+  ['power','Skater hops','Hop side to side from one foot to the other, like a speed skater.'],
+  ['power','Start practice','Feet on the line, explode forward into a streamline, like a dive off the blocks.'],
+  ['stretch','Shoulder stretch','Pull one arm across your chest with the other hand. Hold, then switch.'],
+  ['stretch','Tricep stretch','Reach one hand down your back, gently press the elbow with the other hand.'],
+  ['stretch','Hamstring stretch','Sit with legs straight, reach for your toes and hold.'],
+  ['stretch','Hip flexor stretch','Kneel on one knee, push your hips forward gently. Switch sides.'],
+  ['stretch','Ankle circles','Lift one foot and draw slow circles with your toes, both directions.'],
+  ['stretch','Cat-cow','On hands and knees, round your back up, then let it sink down. Slow and easy.'],
+].map(([cat,name,how])=>({id:'b-'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-'),cat,name,how}));
+const DRY_TEAMS=[['Red','#D92D20','#FFFFFF'],['Blue','#1570EF','#FFFFFF'],['Green','#12B76A','#04120A'],['Yellow','#FDB022','#231900'],['Purple','#7A5AF8','#FFFFFF'],['Orange','#F97316','#1F0B00']];
+const DRY_WORK=[20,30,40,45,60,90], DRY_REST=[10,15,20,30];
+UI.dry={view:'lib',cat:'all',mine:[],game:{teams:4,work:40,rest:20,st:[],scores:[],run:null}};
+try{ const d0=JSON.parse(localStorage.getItem(DRY_KEY)||'null'); if(d0&&typeof d0==='object'){ UI.dry=Object.assign(UI.dry,d0); UI.dry.game=Object.assign({teams:4,work:40,rest:20,st:[],scores:[],run:null},d0.game||{}); } }catch(e){}
+UI.dry.q='';
+function drySave(){ try{ const {q,...keep}=UI.dry; localStorage.setItem(DRY_KEY,JSON.stringify(keep)); }catch(e){} }
+const dryAll=()=>DRY_LIB.concat(UI.dry.mine||[]);
+const dryById=id=>dryAll().find(x=>x.id===id);
+const dryCat=c=>(DRY_CATS.find(x=>x[0]===c)||[,'Other'])[1];
+const dryStations=()=>(UI.dry.game.st||[]).map(dryById).filter(Boolean);
+/* where the game is: getting to stations, working, rotating, or done */
+function dryState(now){ const r=UI.dry.game.run; if(!r) return null; const e=(now-r.t0)/1000, W=r.work, R=r.rest, N=r.rounds, cyc=W+R, end=(N-1)*cyc+W;
+  if(e<0) return {phase:'ready',left:-e,round:1,N,since:99};
+  if(e>=end) return {phase:'done',left:0,round:N,N,since:e-end};
+  const k=Math.floor(e/cyc), into=e-k*cyc;
+  if(into<W) return {phase:'work',left:W-into,round:k+1,N,since:into};
+  return {phase:'rotate',left:cyc-into,round:k+1,N,since:into-W}; }
+/* team t (from 0) in round k (from 1) is at station (t + k - 1); while rotating it walks to the next one */
+function dryAt(st,t){ const r=UI.dry.game.run, S=r.st.length; if(!S) return null; const k=st.phase==='rotate'?st.round:st.round-1; return dryById(r.st[(t+k)%S])||{name:'?'}; }
+let dryT=null, dryLast=null;
+function dryStart(){ const g=UI.dry.game, st=dryStations(); if(!st.length){ toast('Pick at least one station first'); return; }
+  paceAudio(); if(UI.paceFull){ UI.paceFull=false; paintPC(); }
+  g.scores=Array.from({length:g.teams},()=>0);
+  g.run={t0:Date.now()+10000,work:g.work,rest:g.rest,teams:g.teams,st:st.map(x=>x.id),rounds:st.length};
+  dryLast=null; drySave(); keepAwake(true); UI.dryFull=true; dryLoop(); paintDG(); render(); }
+function dryStop(){ UI.dry.game.run=null; dryLast=null; drySave(); clearInterval(dryT); dryT=null; UI.dryFull=false; paintDG(); if(!UI.kiosk&&!timingNow()&&!UI.hm&&!UI.pace.run) keepAwake(false); render(); }
+function dryLoop(){ clearInterval(dryT); dryT=setInterval(dryTick,100); dryTick(); }
+function dryTick(){ const r=UI.dry.game.run; if(!r){ clearInterval(dryT); dryT=null; return; }
+  const now=Date.now(), e=(now-r.t0)/1000, st=dryState(now), W=r.work, cyc=r.work+r.rest, N=r.rounds;
+  // boundaries: work starts at k*cyc, rotates start at k*cyc+W (not after the last round), the end at (N-1)*cyc+W
+  const B=[]; for(let k=0;k<N;k++){ B.push(k*cyc); B.push(k*cyc+W); }
+  const passed=B.filter(x=>x<=e).length, next=passed<B.length?B[passed]:null, cd=next==null?null:Math.ceil(next-e-1e-6);
+  if(dryLast&&UI.pace.beep){
+    if(passed>dryLast.passed){ const b=B[passed-1], isEnd=passed===B.length, isWork=passed%2===1;
+      if(isEnd){ paceTone(988,0.18); paceTone(988,0.18,0.25); paceTone(1319,0.5,0.5); } else if(isWork){ paceTone(880,0.6); buzz(); } else { paceTone(660,0.15); paceTone(660,0.15,0.22); } }
+    else if(cd!=null&&cd!==dryLast.cd&&cd>=1&&cd<=3) paceTone(660,0.12);
+  }
+  const key=st.phase+'|'+st.round, changed=!dryLast||dryLast.key!==key;
+  dryLast={passed,cd,key};
+  if(changed){ paintDG(); if(cardShown('dry')) render(); }
+  paintDryText(st);
+  if(st.phase==='done'&&st.since>2){ clearInterval(dryT); dryT=null; if(!UI.kiosk&&!timingNow()&&!UI.hm&&!UI.pace.run) keepAwake(false); } }
+function dryText(st){ if(!st) return {};
+  const snd=UI.pace.beep&&!paceSound()?'Tap anywhere to turn the beeps on':'';
+  const ph={ready:'Get to your station',work:'Work!',rotate:'Rotate',done:'Game over'}[st.phase];
+  return {left:st.phase==='done'?'':paceFmt(st.left),ph,rep:st.phase==='done'?'':'Round '+st.round+' of '+st.N,snd}; }
+function paintDryText(st){ const T=dryText(st);
+  document.querySelectorAll('[data-dry]').forEach(el=>{ const v=T[el.dataset.dry]; if(v!=null&&el.textContent!==v) el.textContent=v; });
+  const el=document.getElementById('dg'); if(el){ el.classList.toggle('rot',st.phase==='rotate'||st.phase==='ready'); el.classList.toggle('go',st.phase==='work'&&st.since<1.2); el.classList.toggle('soon',st.phase!=='done'&&st.left<=3); } }
+function dryWinners(){ const sc=UI.dry.game.scores||[], hi=Math.max(...sc); return hi>0?sc.map((s,i)=>s===hi?i:-1).filter(i=>i>=0):[]; }
+function paintDG(){ const el=document.getElementById('dg'); if(!el) return; const st=dryState(Date.now());
+  if(!UI.dryFull||!st){ if(!el.hidden){ el.hidden=true; el.innerHTML=''; el.classList.remove('rot','go','soon'); } if(!UI.paceFull) document.documentElement.classList.remove('pc-on'); return; }
+  const r=UI.dry.game.run, sc=UI.dry.game.scores||[], done=st.phase==='done', win=done?dryWinners():[];
+  const land=innerWidth>innerHeight, tc=land?(r.teams<=4?r.teams:3):(r.teams<=3?1:2);
+  const teams=Array.from({length:r.teams},(_,t)=>{ const [nm,bg,ink]=DRY_TEAMS[t]; const at=done?null:dryAt(st,t);
+    return `<div class="dg-team${win.includes(t)?' win':''}" style="--tb:${bg};--ti:${ink}"><span class="dg-tn">${esc(nm)}${!done&&st.phase==='rotate'?' · next':''}</span><span class="dg-ex">${done?(win.includes(t)?'Winner!':''):esc(at.name)}</span><span class="dg-sc"><button data-act="dry-pt" data-v="${t}:-1" aria-label="${esc(nm)} minus a point">−</button><b data-dsc="${t}">${sc[t]||0}</b><button data-act="dry-pt" data-v="${t}:1" aria-label="${esc(nm)} plus a point">+</button></span></div>`; }).join('');
+  el.innerHTML=`<div class="pc-top"><div class="pc-set">Team stations</div><button class="pc-b" data-act="dry-exit" aria-label="Exit full screen">${IC('<path d="M18 6L6 18M6 6l12 12"/>')}Exit</button></div>
+    <div class="pc-main"><div class="pc-rep" data-dry="rep"></div><div class="dg-ph" data-dry="ph"></div><div class="pc-left" data-dry="left"></div><div class="pc-snd" data-dry="snd"></div></div>
+    <div class="dg-teams" style="--tc:${tc}">${teams}</div>
+    <div class="pc-bot">${done?`<button class="pc-b fill" data-act="dry-start">Play again</button><button class="pc-b" data-act="dry-stop">Done</button>`:`<button class="pc-b" data-act="dry-stop">Stop</button>`}</div>`;
+  el.hidden=false; document.documentElement.classList.add('pc-on'); paintDryText(st); }
+window.addEventListener('resize',()=>{ if(UI.dryFull) paintDG(); });
+function dryPoint(t,d){ const g=UI.dry.game; g.scores=g.scores||[]; g.scores[t]=Math.max(0,(g.scores[t]||0)+d); drySave();
+  document.querySelectorAll(`[data-dsc="${t}"]`).forEach(b=>b.textContent=g.scores[t]); }
+function dryQuick(){ const g=UI.dry.game, pick=(g.st||[]).filter(dryById), n=Math.max(4,g.teams,pick.length), order=['power','core','legs','upper'];   // keeps the stations already picked, fills the rest
+  for(let i=0;pick.length<n&&i<40;i++){ const c=order[i%order.length]; const pool=dryAll().filter(x=>x.cat===c&&!pick.includes(x.id)); if(pool.length) pick.push(pool[Math.floor(Math.random()*pool.length)].id); }
+  g.st=pick; drySave(); }
+/* the Dryland card */
+function viewDry(){ const D=UI.dry, g=D.game, st=dryState(Date.now());
+  let h=`<div class="segs" role="group" aria-label="Dryland" style="align-self:flex-start"><button data-act="dry-view" data-v="lib" aria-pressed="${D.view!=='game'}">Exercises</button><button data-act="dry-view" data-v="game" aria-pressed="${D.view==='game'}">Team game</button></div>`;
+  if(st&&st.phase!=='done'){ const T=dryText(st);
+    h+=`<div class="card stack pace-run"><div class="eyebrow">Team stations</div><div class="small muted" data-dry="rep">${esc(T.rep)}</div><div class="small" style="font-weight:800" data-dry="ph">${esc(T.ph)}</div><div class="pace-big" data-dry="left">${esc(T.left)}</div>
+      <div class="dry-sb">${(g.scores||[]).map((s,t)=>`<span style="--tb:${DRY_TEAMS[t][1]};--ti:${DRY_TEAMS[t][2]}">${esc(DRY_TEAMS[t][0])} <b data-dsc="${t}">${s}</b></span>`).join('')}</div>
+      <div class="row"><button class="btn primary" data-act="dry-full">${IC(HM_IC)}Full screen</button><button class="btn danger" data-act="dry-stop">Stop</button></div></div>`; }
+  if(D.view==='game') return `<div class="stack">${h}${dryGameSetup()}</div>`;
+  const inGame=new Set(g.st||[]), cat=D.cat||'all';
+  const list=dryAll().filter(x=>cat==='all'||(cat==='mine'?x.mine:x.cat===cat));
+  h+=`<div class="pace-chips" role="group" aria-label="Category"><button data-act="dry-cat" data-v="all" aria-pressed="${cat==='all'}">All</button>${DRY_CATS.map(([k,n])=>`<button data-act="dry-cat" data-v="${k}" aria-pressed="${cat===k}">${esc(n)}</button>`).join('')}<button data-act="dry-cat" data-v="mine" aria-pressed="${cat==='mine'}">Yours</button></div>
+    <input class="inp dry-search" type="search" placeholder="Search exercises" autocomplete="off" aria-label="Search exercises">
+    <div class="dry-list">${list.map(x=>`<div class="dry-ex" data-name="${esc(norm(x.name))}"><div><b>${esc(x.name)}</b><span class="dry-tag">${esc(x.mine?'Yours · '+dryCat(x.cat):dryCat(x.cat))}</span><p>${esc(x.how||'')}</p></div><div class="dry-acts"><button class="btn sm" data-act="dry-pick" data-v="${esc(x.id)}" aria-pressed="${inGame.has(x.id)}">${inGame.has(x.id)?'Station ✓':'+ Station'}</button>${x.mine?`<button class="btn sm ghost ${UI.armed==='drydel-'+x.id?'armed':''}" data-act="dry-del" data-v="${esc(x.id)}" aria-label="Delete ${esc(x.name)}">${UI.armed==='drydel-'+x.id?'Delete?':'✕'}</button>`:''}</div></div>`).join('')||'<div class="card empty"><p style="margin:0">Nothing here yet. Add your own below.</p></div>'}</div>
+    <div class="card stack dry-add"><div class="eyebrow">Add your own exercise</div><input class="inp" id="dry-nm" maxlength="60" placeholder="Name, like Kickboard sit-ups" autocomplete="off"><select class="inp" id="dry-cat">${DRY_CATS.map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join('')}</select><input class="inp" id="dry-how" maxlength="160" placeholder="How to do it (one sentence)" autocomplete="off"><button class="btn primary" data-act="dry-add">Add exercise</button></div>`;
+  return `<div class="stack">${h}</div>`; }
+function dryGameSetup(){ const g=UI.dry.game, st=dryStations(), cyc=g.work+g.rest, tot=st.length?st.length*g.work+(st.length-1)*g.rest:0;
+  return `<div class="card stack"><div class="eyebrow">Team station game</div>
+    <p class="hint" style="margin:0">Each team starts at a different station. When the timer says Rotate, every team moves to the next station. Give points for effort, reps or winning a station, and the scoreboard keeps count.</p>
+    <div class="pace-row"><span>Teams</span><span class="pace-step"><button data-act="dry-teams" data-v="-1" aria-label="One less team">−</button><input value="${g.teams}" readonly aria-label="Teams" style="width:64px"><button data-act="dry-teams" data-v="1" aria-label="One more team">+</button></span></div>
+    <div class="dry-sb">${DRY_TEAMS.slice(0,g.teams).map(([n,bg,ink])=>`<span style="--tb:${bg};--ti:${ink}">${esc(n)}</span>`).join('')}</div>
+    <div class="pace-row"><span>Work</span><span class="pace-chips">${DRY_WORK.map(s=>`<button data-act="dry-work" data-v="${s}" aria-pressed="${g.work===s}">${esc(paceFmt(s))}</button>`).join('')}</span></div>
+    <div class="pace-row"><span>Rotate</span><span class="pace-chips">${DRY_REST.map(s=>`<button data-act="dry-rest" data-v="${s}" aria-pressed="${g.rest===s}">${esc(paceFmt(s))}</button>`).join('')}</span></div>
+    <div class="pace-row"><span>Stations</span><span class="row" style="gap:6px"><button class="btn sm" data-act="dry-quick">Pick for me</button>${st.length?'<button class="btn sm ghost" data-act="dry-clear">Clear</button>':''}</span></div>
+    ${st.length?`<div class="dry-list">${st.map((x,i)=>`<div class="dry-st"><span class="n">${i+1}</span><b>${esc(x.name)}</b><button data-act="dry-up" data-v="${i}" aria-label="Move up" ${i?'':'disabled'}>↑</button><button data-act="dry-rm" data-v="${i}" aria-label="Remove">✕</button></div>`).join('')}</div>`:'<p class="hint" style="margin:0">No stations yet. Tap Pick for me, or add them from Exercises with + Station.</p>'}
+    ${st.length?`<div class="pace-sum">${st.length} stations · ${esc(paceFmt(g.work))} work, ${esc(paceFmt(g.rest))} to rotate · about ${Math.round(tot/60)} min</div>`:''}
+    <button class="btn primary pace-go" data-act="dry-start" ${st.length?'':'disabled'}>Start the game</button>
+    ${(g.scores||[]).some(x=>x>0)&&!g.run?`<div class="dry-sb">Last game: ${g.scores.map((s,t)=>DRY_TEAMS[t]?`<span style="--tb:${DRY_TEAMS[t][1]};--ti:${DRY_TEAMS[t][2]}">${esc(DRY_TEAMS[t][0])} ${s}</span>`:'').join('')}</div>`:''}</div>`; }
+function dryAct(act,v){ const D=UI.dry, g=D.game;
+  switch(act){
+    case 'dry-view': D.view=v==='game'?'game':'lib'; break;
+    case 'dry-cat': D.cat=v; break;
+    case 'dry-pick': { const s=g.st||[]; const i=s.indexOf(v); if(i>=0) s.splice(i,1); else s.push(v); g.st=s; toast(i>=0?'Removed from the game':'Added as station '+s.length); break; }
+    case 'dry-del': if(!arm('drydel-'+v)){ render(); return; } D.mine=(D.mine||[]).filter(x=>x.id!==v); g.st=(g.st||[]).filter(x=>x!==v); toast('Deleted'); break;
+    case 'dry-add': { const nm=($('#dry-nm')||{}).value||'', c=($('#dry-cat')||{}).value||'core', how=($('#dry-how')||{}).value||''; if(!nm.trim()){ toast('Give it a name first'); return; }
+      D.mine=(D.mine||[]).concat([{id:'m-'+Date.now().toString(36),cat:c,name:nm.trim().slice(0,60),how:how.trim().slice(0,160),mine:true}]); D.cat='mine'; toast('Added'); break; }
+    case 'dry-teams': g.teams=Math.max(2,Math.min(DRY_TEAMS.length,g.teams+(+v||0))); break;
+    case 'dry-work': g.work=+v; break;
+    case 'dry-rest': g.rest=+v; break;
+    case 'dry-quick': dryQuick(); break;
+    case 'dry-clear': g.st=[]; break;
+    case 'dry-up': { const i=+v; if(i>0){ const s=g.st; [s[i-1],s[i]]=[s[i],s[i-1]]; } break; }
+    case 'dry-rm': g.st.splice(+v,1); break;
+    case 'dry-start': dryStart(); return;
+    case 'dry-stop': dryStop(); return;
+    case 'dry-full': UI.dryFull=true; paintDG(); return;
+    case 'dry-exit': UI.dryFull=false; paintDG(); render(); return;
+    case 'dry-pt': { const [t,d]=String(v).split(':').map(Number); dryPoint(t,d); return; }
+  }
+  drySave(); render(); }
+// a game in progress picks back up after a reload; one that ended long ago is let go
+{ const r=UI.dry.game.run; if(r&&!(r.t0&&r.rounds&&Date.now()<r.t0+((r.rounds*(r.work+r.rest))+600)*1000)){ UI.dry.game.run=null; drySave(); } else if(r){ keepAwake(true); setTimeout(dryLoop,0); } }
+document.addEventListener('pointerdown',()=>{ if(UI.dry.game.run&&UI.pace.beep&&!paceSound()) paceAudio(); },{passive:true,capture:true});
+document.addEventListener('keydown',e=>{ if(!UI.dryFull) return; if(e.key==='Escape'){ e.preventDefault(); UI.dryFull=false; paintDG(); render(); } });
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&UI.dry.game.run){ keepAwake(true); if(!dryT) dryLoop(); } });
+document.addEventListener('input',ev=>{ const t=ev.target; if(!t.classList||!t.classList.contains('dry-search')) return; const q=norm(t.value||''); document.querySelectorAll('.dry-ex[data-name]').forEach(r=>{ r.hidden=!!q&&!r.dataset.name.includes(q); }); });
 
 /* ---------- Places card: everyone in each event, fastest first ---------- */
 function viewPlaces(){ const m=M();
@@ -4652,6 +4865,7 @@ document.addEventListener('click',async ev=>{
   const b=ev.target.closest('[data-act]'); if(!b) return;
   if(b.tagName==='INPUT'&&b.type==='checkbox') return; // handled on change
   const act=b.dataset.act, v=b.dataset.v, m=MM();
+  if(act.startsWith('dry-')){ dryAct(act,v); return; }
   switch(act){
     case 'tab': UI.attEdit=false; if(v==='setup') UI.tab='setup'; else if(CARD_IDS.includes(v)) putDown(v); else UI.tab=UI.table[UI.table.length-1]||''; try{localStorage.setItem(LS+'.tab',UI.tab);}catch(e){} if(UI.sheet){UI.sheet=null;$('#sheet').hidden=true;} render(); window.scrollTo(0,0); break;
     case 'card': { if(UI.sheet&&!(sheetDocked()&&v!=='meet')){UI.sheet=null;$('#sheet').hidden=true;} UI.attEdit=false;
