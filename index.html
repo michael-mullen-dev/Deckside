@@ -2521,7 +2521,7 @@ async function pull(){
     S.meetOrder=[...new Set([...S.meetOrder.filter(id=>S.meets[id]),...Object.keys(S.meets)])];
     if(S.active&&!S.meets[S.active]) S.active=S.meetOrder[0]||null;
     writeLocal(); render(); if(UI.sheet) renderSheet();
-    setSync('synced'); flush(); subscribeLive(); discoverMeets().then(()=>{ cleanupBFree(); cleanupBFree2(); });
+    setSync('synced'); flush(); subscribeLive(); discoverMeets().then(()=>{ cleanupBFree(); cleanupBFree2(); cleanupRecMarks(); });
   }catch(e){ setSync('offline'); }
 }
 window.addEventListener('online',()=>{ if(sync.db){ sync.status==='offline'&&sync.dirty.size?flush():0; } });
@@ -2620,7 +2620,7 @@ function render(){ paintSpace();
   { const tp=document.querySelector('header.top'); if(tp) document.documentElement.style.setProperty('--hdr',tp.offsetHeight+'px'); }
   const fb=$('#fsbtn'); if(fb) fb.hidden=!document.fullscreenEnabled;
   const keep={}; main.querySelectorAll('.tbody[data-card]').forEach(t=>{ keep[t.dataset.card]=[t.scrollTop,t.scrollLeft]; });
-  main.innerHTML=`<div class="view">${fixBFreeBanner()}${fixB2Banner()}${h}</div>`;
+  main.innerHTML=`<div class="view">${fixBFreeBanner()}${fixB2Banner()}${fixRecBanner()}${h}</div>`;
   { const alias={cuts:'qualifying times',records:'records'}; main.querySelectorAll('.tile').forEach(t=>{ const id=t.dataset.card; const h=t.querySelector('.tbody h2'); if(!h||!h.parentElement.classList.contains('sec-h')) return; const tx=h.textContent.trim().toLowerCase(); if(tx!==cardName(id).toLowerCase()&&tx!==alias[id]) return;
     const sh=h.parentElement, hd=t.querySelector('.tile-h'), x=document.createElement('span'); x.className='tile-x';
     [...sh.children].forEach(c=>{ if(c!==h) x.appendChild(c); }); if(x.childNodes.length) hd.insertBefore(x,hd.querySelector('.tile-grip')||hd.querySelector('.tile-up')); sh.remove(); }); }
@@ -3557,6 +3557,23 @@ function undoBFree2(){ let log=[]; try{ log=JSON.parse(localStorage.getItem(DK+'
     for(const w of it.swims){ const m=S.meets[w.mid]; if(!m||!m.swims[w.eid]) continue; Object.assign(m.swims[w.eid],{time:w.time,at:Date.now()}); if(w.official!=null) m.swims[w.eid].official=w.official; if(m.gone) delete m.gone['s:'+w.eid]; save(w.mid); } }
   try{ localStorage.removeItem(DK+'.fixBFree2Log'); }catch(e){} UI.fixB2N=0; save('core'); render(); toast('Old 50 Free times are back'); }
 function fixB2Banner(){ if(!UI.fixB2N) return ''; return `<div class="banner"><span><b>Fixed the 50 Free times for ${UI.fixB2N} White B swimmers.</b> The wrong old times are gone. Anaisha and Arha now show their 2.00 drops.</span><span class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn sm" data-act="fixb2-undo">Undo</button><button class="btn sm ghost" data-act="fixb2-ok" aria-label="Close">✕</button></span></div>`; }
+/* one-time fix (Dec 1 2026): 153 swims were marked "Not a record", so records fell to slower swims
+   (Boys B 50 Free showed 51.58 when 42.67 was swum). Clear every mark so each record is the fastest real time,
+   and fix the spelling of Keira on the records typed in by hand. rec 'ok' (not blank) so another phone's old 'no'
+   can't come back in a sync. Logged so it can be undone. Runs from this phone's own data, no sign-in needed. */
+function cleanupRecMarks(){
+  if(SPACE.id!=='white'||S.fixRecMarks||S.demo||!S.roster.length) return; const log={swims:[],names:[]};
+  for(const id of allMeetIds()){ const m=S.meets[id]; if(!m||!m.swims) continue; let ch=false;
+    for(const eid in m.swims){ const sw=m.swims[eid]; if(sw&&sw.rec==='no'){ sw.rec='ok'; log.swims.push([id,eid]); ch=true; } }
+    if(ch) save(id); }
+  (S.records||[]).forEach((r,i)=>{ if(r.name==='Keria L.'){ r.name='Keira L.'; log.names.push(i); } });
+  S.fixRecMarks=Date.now(); try{ localStorage.setItem(DK+'.fixRecMarksLog',JSON.stringify(log)); }catch(e){} save('core');
+  UI.fixRecN=log.swims.length; if(UI.fixRecN||log.names.length) render(); }
+function undoRecMarks(){ let log={swims:[],names:[]}; try{ log=JSON.parse(localStorage.getItem(DK+'.fixRecMarksLog')||'{}'); }catch(e){}
+  for(const [mid,eid] of (log.swims||[])){ const m=S.meets[mid]; const sw=m&&m.swims&&m.swims[eid]; if(sw&&sw.rec==='ok'){ sw.rec='no'; save(mid); } }
+  for(const i of (log.names||[])){ const r=(S.records||[])[i]; if(r&&r.name==='Keira L.') r.name='Keria L.'; }
+  try{ localStorage.removeItem(DK+'.fixRecMarksLog'); }catch(e){} UI.fixRecN=0; save('core'); render(); toast('Records are back the way they were'); }
+function fixRecBanner(){ if(!UI.fixRecN) return ''; return `<div class="banner"><span><b>Records fixed.</b> ${UI.fixRecN} swims had been hidden from the records, so slower swims were showing. Every record is now the fastest real time.</span><span class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn sm" data-act="fixrec-undo">Undo</button><button class="btn sm ghost" data-act="fixrec-ok" aria-label="Close">✕</button></span></div>`; }
 function cleanupBFree(){
   if(SPACE.id!=='white'||S.fixBFree||S.demo||!S.roster.length) return; const now=Date.now(); const log=[];
   for(const sm of team().filter(x=>x.group==='B')){
@@ -3601,7 +3618,7 @@ function viewCuts(){
 }
 function recEditBtns(r,kind){ if(!UI.recEdit) return '';
   const key=r.base?'base|'+r.grp+r.g+'|'+r.ev+'|'+kind:'swim|'+r.mid+'|'+r.eid;
-  return `<span class="rr-ed"><button class="btn sm primary" data-act="rec-change" data-v="${esc(r.grp+r.g+'|'+r.ev+'|'+kind)}">Change</button>${r.base?`<button class="btn sm" data-act="rec-move" data-v="${esc(key)}">Move to ${kind==='meet'?'practice':'meet'}</button>`:''}<button class="btn sm danger ${UI.armed==='rec-del|'+key?'armed':''}" data-act="rec-del" data-v="${esc(key)}">${UI.armed==='rec-del|'+key?'Tap again':'Remove'}</button></span>`; }
+  return `<span class="rr-ed"><button class="btn sm primary" data-act="rec-change" data-v="${esc(r.grp+r.g+'|'+r.ev+'|'+kind)}">Change</button>${r.base?`<button class="btn sm" data-act="rec-move" data-v="${esc(key)}">Move to ${kind==='meet'?'practice':'meet'}</button>`:''}${r.base?`<button class="btn sm danger ${UI.armed==='rec-del|'+key?'armed':''}" data-act="rec-del" data-v="${esc(key)}">${UI.armed==='rec-del|'+key?'Tap again':'Remove'}</button>`:'<span class="small muted">Wrong time? Fix it in that swim</span>'}</span>`; }
 function recBoardHTML(cats,b,fresh,kind){ kind=kind||'meet'; b=b||recordBoard(kind); fresh=fresh||Date.now()-7*864e5; let h='';
   h+=`<div class="rboard c${cats.length}">${cats.map(([g,sx,nm])=>{ const rows=REC_EVENTS.map(([k,en])=>[k,en,b[g+sx+'|'+k]]); const set=rows.filter(x=>x[2]), open=rows.filter(x=>!x[2]);
     return `<section class="rcol ${sx==='F'?'girls':'boys'}"><header><span class="rcol-t">${esc(nm)}</span><span class="rcol-n">${set.length}<small>/${rows.length}</small></span></header>
@@ -3630,11 +3647,11 @@ function viewRecBoard(){ const top='';
     <div class="row" style="justify-content:flex-end;margin:-4px 0 0"><button class="btn sm" data-act="copy-check">Copy records check</button></div>`;
   h+=recConfirmHTML(pendingRecords());
   h+=`<div class="rfilter" role="group" aria-label="Which records">${[['meet','Meet records'],['practice','Practice records']].map(([x,t])=>`<button data-act="rec-kind" data-v="${x}" aria-pressed="${rk===x}">${t}</button>`).join('')}</div>`;
-  h+=`<p class="hint" style="margin:0">${UI.recEdit?'Tap Remove to take a record off (the next fastest takes its place), or move a record you typed in to the other board.':rk==='practice'?'Fastest times from practices and race days go up on their own. Meet times never count here.':'Official times only. Load the results after a meet and new records go up on their own. Your watch times never count here.'}</p>`;
+  h+=`<p class="hint" style="margin:0">${UI.recEdit?'Records you typed in can be removed or moved to the other board. A record from a swim is always the fastest real time: if the time is wrong, open that swim and fix or clear it.':rk==='practice'?'Fastest times from practices and race days go up on their own. Meet times never count here.':'Official times only. Load the results after a meet and new records go up on their own. Your watch times never count here.'}</p>`;
   h+=`<div class="rfilter">${[['all','All groups'],['A','White A'],['B','White B']].map(([x,t])=>`<button data-act="rec-view" data-v="${x}" aria-pressed="${v===x}">${t}</button>`).join('')}</div>`;
   h+=recBoardHTML(cats,b,fresh,rk);
   h+=`<section class="stack"><div class="sec-h"><h2>Broken this season</h2><span class="small muted">${recent.length}</span></div>`;
-  h+=recent.length?`<div class="rbroke">${recent.map(r=>`<div class="rb1"><div class="rb-top"><span class="rb-t">${fmt(r.time)}</span><span class="rb-cat">${esc(recCatName(r.grp,r.g))} · ${esc(recEvName(r.ev))}</span></div><b class="rb-n">${esc(r.name)}</b><span class="small muted">${esc(recDate(r.date))}${r.was?' · was '+fmt(r.was.time)+' ('+esc(r.was.name)+')':' · first record'}</span><button class="btn sm ghost ${UI.armed==='unrec-'+r.eid?'armed':''}" data-act="rec-undo" data-v="${esc(r.mid+'|'+r.eid)}">${UI.armed==='unrec-'+r.eid?'Tap again to remove':'Not a record'}</button></div>`).join('')}</div>`:`<div class="card empty"><p style="margin:0">No records broken in the app yet. When someone breaks one at practice, you confirm it and it shows up here.</p></div>`;
+  h+=recent.length?`<div class="rbroke">${recent.map(r=>`<div class="rb1"><div class="rb-top"><span class="rb-t">${fmt(r.time)}</span><span class="rb-cat">${esc(recCatName(r.grp,r.g))} · ${esc(recEvName(r.ev))}</span></div><b class="rb-n">${esc(r.name)}</b><span class="small muted">${esc(recDate(r.date))}${r.was?' · was '+fmt(r.was.time)+' ('+esc(r.was.name)+')':' · first record'}</span></div>`).join('')}</div>`:`<div class="card empty"><p style="margin:0">No records broken in the app yet. When someone breaks one at practice, you confirm it and it shows up here.</p></div>`;
   return h+'</section>';
 }
 const evTitle=(m,ev)=>!m.practice&&ev.title?(ev.num?'#'+ev.num+' · ':'')+ev.title:ev.dist+' '+STROKE_NAME[ev.stroke];
@@ -5110,6 +5127,8 @@ document.addEventListener('click',async ev=>{
     case 'miss-all': UI.missAll=true; render(); break;
     case 'fixb2-undo': undoBFree2(); break;
     case 'fixb2-ok': UI.fixB2N=0; render(); break;
+    case 'fixrec-undo': undoRecMarks(); break;
+    case 'fixrec-ok': UI.fixRecN=0; render(); break;
     case 'fixb-undo': undoBFree(); break;
     case 'fixb-ok': UI.fixBFreeN=0; render(); break;
     case 'space-pick': openSheet({type:'spaces'}); break;
@@ -5136,7 +5155,6 @@ document.addEventListener('click',async ev=>{
       S.records.push({grp:cat[0],g:cat[1],ev,kind,name,time:t,date,pin:true,at:Date.now()}); save('core'); closeSheet(); toast('Record saved'); break; }
     case 'rec-clear': { if(!arm('rec-clear')){ renderSheet(); break; } const [gk,ev,kind]=v.split('|'); const now=Date.now();
       S.records=(S.records||[]).filter(r=>!((r.grp+r.g)===gk&&r.ev===ev&&(r.kind||'meet')===kind));
-      for(const x of recordSwims(kind)) if(x.k===gk+'|'+ev&&x.sw.rec!=='no'){ x.sw.rec='no'; save(x.m.id); }
       save('core'); closeSheet(); toast('Record cleared'); break; }
     case 'rec-move': { const [,gk,ev,kind]=v.split('|'); const r=(S.records||[]).find(x=>(x.grp+x.g)===gk&&x.ev===ev&&(x.kind||'meet')===kind);
       if(r){ const to=kind==='meet'?'practice':'meet'; r.kind=to; save('core'); toast('Moved to '+to+' records'); } render(); break; }
@@ -6072,7 +6090,7 @@ function helpNext(m,hk){ const i=m.heats.findIndex(x=>x.k===hk); for(const hh of
 if(!loadLocal()){ S=SPACE.id==='white'?demoState():blank(); writeLocal(); }
 S.testMode=false;   // test mode never carries over: every time the app opens, times count
 restoreDraft(false);
-cleanupSub30(); cleanupOver330(); if(!supaCfg()){ cleanupBFree(); cleanupBFree2(); } render();
+cleanupSub30(); cleanupOver330(); cleanupRecMarks(); if(!supaCfg()){ cleanupBFree(); cleanupBFree2(); } render();
 if(UI.kiosk){ keepAwake(true); document.addEventListener('pointerdown',function fsOnce(){ document.removeEventListener('pointerdown',fsOnce); try{ if(UI.kiosk&&document.fullscreenEnabled&&!document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{}); }catch(e){} }); }
 else reopenSheet();
 initSync().then(()=>{ if(UI.kiosk) render(); else if(!UI.sheet) reopenSheet(); if(HP){ paintParty(); hostLoop(true); } });
