@@ -2041,7 +2041,7 @@ const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMo
 
 function blank(){ return {v:1,records:[],attendance:{},roster:[],standards:[],meets:{},meetOrder:[],active:null,tags:TAGS_DEFAULT.slice(),coreAt:0,deleted:[],demo:false}; }
 let S=null, localOK=true;
-const APP_V='115';   // keep in step with sw.js CACHE
+const APP_V='116';   // keep in step with sw.js CACHE
 const UI={secOpen:{},tab:'meet',sheet:null,hideDone:true,draft:null,armed:null};
 UI.quickStop=true;
 try{ UI.kiosk=localStorage.getItem(LS+'.kiosk')==='1'; }catch(e){}
@@ -2628,11 +2628,13 @@ function render(){ paintSpace();
   { const tp=document.querySelector('header.top'); if(tp) document.documentElement.style.setProperty('--hdr',tp.offsetHeight+'px'); }
   const fb=$('#fsbtn'); if(fb) fb.hidden=!document.fullscreenEnabled;
   const keep={}; main.querySelectorAll('.tbody[data-card]').forEach(t=>{ keep[t.dataset.card]=[t.scrollTop,t.scrollLeft]; });
+  const keepY=window.scrollY;
   main.innerHTML=`<div class="view">${fixBFreeBanner()}${fixB2Banner()}${fixRecBanner()}${h}</div>`;
   { const alias={cuts:'qualifying times',records:'records'}; main.querySelectorAll('.tile').forEach(t=>{ const id=t.dataset.card; const h=t.querySelector('.tbody h2'); if(!h||!h.parentElement.classList.contains('sec-h')) return; const tx=h.textContent.trim().toLowerCase(); if(tx!==cardName(id).toLowerCase()&&tx!==alias[id]) return;
     const sh=h.parentElement, hd=t.querySelector('.tile-h'), x=document.createElement('span'); x.className='tile-x';
     [...sh.children].forEach(c=>{ if(c!==h) x.appendChild(c); }); if(x.childNodes.length) hd.insertBefore(x,hd.querySelector('.tile-grip')||hd.querySelector('.tile-up')); sh.remove(); }); }
   main.querySelectorAll('.tbody[data-card]').forEach(t=>{ const k=keep[t.dataset.card]; if(k){ t.scrollTop=k[0]; t.scrollLeft=k[1]; } });
+  keepScroll(keepY);
   { const rb=main.querySelector('.rnav [aria-pressed="true"]'); if(rb){ const nv=rb.parentNode; nv.scrollLeft=Math.max(0,rb.offsetLeft-nv.offsetLeft-(nv.clientWidth-rb.offsetWidth)/2); } }
   if(UI.sheet) dockSheet();
   if(document.querySelector('.tbody[data-card="meet"] .clk')) startTick();
@@ -4371,7 +4373,13 @@ function viewClock(m){
   const nav=`<div class="clk-close"><button class="btn" data-act="hm-open">${IC(HM_IC)} Heats mode</button><button class="btn" data-act="clock-off">${IC('<path d="M18 6L6 18M6 6l12 12"/>')} Close timer</button></div><div class="clk-nav"><button class="btn sm" data-act="timer" data-v="${esc((tlist[i-1]||{}).k||'')}" ${i>0?'':'disabled'} aria-label="Previous heat">‹</button><span class="small muted">${esc(m.practice&&!m.plan?'Set '+(i+1)+' of '+tlist.length:heatLabel(m,k))}</span><button class="btn sm" data-act="timer" data-v="${esc((tlist[i+1]||{}).k||'')}" ${i<tlist.length-1?'':'disabled'} aria-label="Next heat">›</button></div>`;
   return h+nav+`<div class="clk">${body}</div>`+(m.practice&&!m.plan?'<div class="row" style="justify-content:center"><button class="btn ghost" data-act="quick">Time a new set</button></div>':'');
 }
-function paintClock(){ const tb=document.querySelector('.tbody[data-card="meet"]'); const m=M(); if(!tb||!clockInCard()) return; const v=tb.querySelector(':scope>.view'); if(v) v.innerHTML=viewClock(m); startTick(); }
+/* a redraw must never move the page: put it back where the coach had it (iPhone jumps to the top otherwise).
+   Screens that mean to go to the top call scrollTo(0,0) after the redraw, so they still do. */
+const rawScrollTo=window.scrollTo.bind(window); let scrollCalls=0;
+window.scrollTo=function(...a){ scrollCalls++; return rawScrollTo(...a); };
+function keepScroll(y){ if(!(y>0)) return; const t=scrollCalls; if(Math.abs(window.scrollY-y)>2) rawScrollTo(0,y);
+  requestAnimationFrame(()=>{ if(scrollCalls!==t) return; if(window.scrollY<5&&y>40) rawScrollTo(0,y); }); }   // later: only undo a jump to the very top, never fight a finger that's scrolling
+function paintClock(){ const tb=document.querySelector('.tbody[data-card="meet"]'); const m=M(); if(!tb||!clockInCard()) return; const v=tb.querySelector(':scope>.view'); if(v){ const y=window.scrollY; v.innerHTML=viewClock(m); keepScroll(y); } startTick(); }
 function closeSheet(){ UI.sheet=null; $('#sheet').hidden=true; $('#sheet').innerHTML=''; rememberSheet(); render(); }
 function renderSheet(){
   const el=$('#sheet'); const s=UI.sheet; if(!s){ el.hidden=true; if(OFF.m&&OFF.paint) OFF.paint(); else paintClock(); return; }
