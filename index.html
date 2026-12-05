@@ -2041,7 +2041,7 @@ const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMo
 
 function blank(){ return {v:1,records:[],attendance:{},roster:[],standards:[],meets:{},meetOrder:[],active:null,tags:TAGS_DEFAULT.slice(),coreAt:0,deleted:[],demo:false}; }
 let S=null, localOK=true;
-const APP_V='113';   // keep in step with sw.js CACHE
+const APP_V='114';   // keep in step with sw.js CACHE
 const UI={secOpen:{},tab:'meet',sheet:null,hideDone:true,draft:null,armed:null};
 UI.quickStop=true;
 try{ UI.kiosk=localStorage.getItem(LS+'.kiosk')==='1'; }catch(e){}
@@ -2196,7 +2196,9 @@ const shortName=id=>{const s=swimmer(id);return s?(s.nick||s.first)+(s.last?' '+
 const sync={db:null,uid:null,status:'local',dirty:new Set(),busy:false,timer:null};
 function withTimeout(p,ms){ return Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),ms||15000))]); }
 const CFG_KEY=LS+'.supa';
-function supaCfg(){ try{ return JSON.parse(localStorage.getItem(CFG_KEY)||'null'); }catch(e){ return null; } }
+/* the old sign-in server (jlehvpntnnlphwvltoyo) is locked; a device that saved it as its server uses the current one instead */
+const DEAD_DB=['jlehvpntnnlphwvltoyo'];
+function supaCfg(){ try{ const c=JSON.parse(localStorage.getItem(CFG_KEY)||'null'); if(c&&c.url&&DEAD_DB.some(x=>String(c.url).includes(x))){ localStorage.removeItem(CFG_KEY); localStorage.removeItem(LS+'.auth'); return null; } return c; }catch(e){ return null; } }
 let supa=null;
 const TBL='deckside_docs', TEAM_TBL='deckside_members';
 /* this device keeps one team's data at a time; when it switches to a different team's data, clear the local copy first so two teams never mix */
