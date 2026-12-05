@@ -2041,7 +2041,7 @@ const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMo
 
 function blank(){ return {v:1,records:[],attendance:{},roster:[],standards:[],meets:{},meetOrder:[],active:null,tags:TAGS_DEFAULT.slice(),coreAt:0,deleted:[],demo:false}; }
 let S=null, localOK=true;
-const APP_V='112';   // keep in step with sw.js CACHE
+const APP_V='113';   // keep in step with sw.js CACHE
 const UI={secOpen:{},tab:'meet',sheet:null,hideDone:true,draft:null,armed:null};
 UI.quickStop=true;
 try{ UI.kiosk=localStorage.getItem(LS+'.kiosk')==='1'; }catch(e){}
@@ -2200,9 +2200,14 @@ function supaCfg(){ try{ return JSON.parse(localStorage.getItem(CFG_KEY)||'null'
 let supa=null;
 const TBL='deckside_docs', TEAM_TBL='deckside_members';
 /* this device keeps one team's data at a time; when it switches to a different team's data, clear the local copy first so two teams never mix */
-function dataOwnerChanged(uid){ let prev=null; try{ prev=localStorage.getItem(LS+'.dataUid'); }catch(e){}
+/* Signing in as a different coach clears this phone's copy and loads theirs. But if this is the coach's own account
+   and it has nothing saved yet (a new account, or the sign-in server was moved), this phone's data is theirs:
+   keep it and upload it instead of wiping the only copy. If the check can't be made, keep the data too. */
+async function dataOwnerChanged(uid){ let prev=null; try{ prev=localStorage.getItem(LS+'.dataUid'); }catch(e){}
   if(prev===uid) return false;
   if(prev==null&&uid===sync.me){ try{ localStorage.setItem(LS+'.dataUid',uid); }catch(e){} return false; }
+  if(uid===sync.me){ let empty=true; try{ const r=await sync.db.from(TBL).select('key',{count:'exact',head:true}).eq('user_id',uid); empty=!!r.error||!(r.count>0); }catch(e){ empty=true; }
+    if(empty){ try{ localStorage.setItem(LS+'.dataUid',uid); }catch(e){} sync.dirty.add('core'); for(const id of Object.keys(S.meets||{})) sync.dirty.add('meet_'+id); return false; } }
   try{ const keep=['.supa','.auth','.theme','.table','.hiddenCards','.autoHide','.dmode','.tab','.secOpen','.hide','.kiosk'].map(x=>LS+x);
     Object.keys(localStorage).filter(k=>k.startsWith(LS)&&!keep.includes(k)).forEach(k=>localStorage.removeItem(k)); localStorage.setItem(LS+'.dataUid',uid); }catch(e){}
   location.reload(); return true; }
@@ -2395,7 +2400,7 @@ async function initSync(){
     /* invited coaches work on the head coach's team: same rosters, times, records and meet days */
     try{ const r=await supa.from(TEAM_TBL).select('owner_id,owner_name').eq('member_email',String(session.user.email||'').toLowerCase()).order('created_at',{ascending:false}).limit(1);
       if(!r.error&&r.data&&r.data.length&&r.data[0].owner_id!==sync.me){ sync.uid=r.data[0].owner_id; sync.team={owner:r.data[0].owner_id,name:r.data[0].owner_name||'your head coach'}; } }catch(e){}
-    if(dataOwnerChanged(sync.uid)) return;
+    if(await dataOwnerChanged(sync.uid)) return;
     if(!sync.team) loadCoaches();
     render(); await pull();
   }catch(e){ if(sync.db) setSync('offline'); }
@@ -4912,7 +4917,7 @@ document.addEventListener('click',async ev=>{
       if(r.error){ toast(String(r.error.code)==='23505'?'Already invited':'Invite failed. Run the Supabase setup first.'); break; }
       toast('Invited '+em+'. They sign in with that email to join.'); loadCoaches(); break; }
     case 'coach-rm': { if(!arm('coach-rm-'+v)){ render(); break; } const r=await sync.db.from(TEAM_TBL).delete().eq('owner_id',sync.me).eq('member_email',v); if(r.error){ toast("Couldn't remove"); break; } toast('Removed '+v); loadCoaches(); break; }
-    case 'team-leave': { if(!arm('team-leave')){ render(); break; } await sync.db.from(TEAM_TBL).delete().eq('owner_id',sync.team.owner).eq('member_email',String(sync.email||'').toLowerCase()); sync.team=null; dataOwnerChanged(sync.me); break; }
+    case 'team-leave': { if(!arm('team-leave')){ render(); break; } await sync.db.from(TEAM_TBL).delete().eq('owner_id',sync.team.owner).eq('member_email',String(sync.email||'').toLowerCase()); sync.team=null; await dataOwnerChanged(sync.me); break; }
     case 'card-up': sendUp(v); if(UI.sheet&&!sheetDocked()&&v==='meet'){ UI.sheet=null; $('#sheet').hidden=true; } render(); break;
     case 'heats-done': UI.heatsHideDone=!UI.heatsHideDone; render(); break;
     case 'hm-open': hmOpen(); break;
