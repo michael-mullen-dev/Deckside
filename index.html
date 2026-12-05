@@ -2041,7 +2041,7 @@ const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMo
 
 function blank(){ return {v:1,records:[],attendance:{},roster:[],standards:[],meets:{},meetOrder:[],active:null,tags:TAGS_DEFAULT.slice(),coreAt:0,deleted:[],demo:false}; }
 let S=null, localOK=true;
-const APP_V='114';   // keep in step with sw.js CACHE
+const APP_V='115';   // keep in step with sw.js CACHE
 const UI={secOpen:{},tab:'meet',sheet:null,hideDone:true,draft:null,armed:null};
 UI.quickStop=true;
 try{ UI.kiosk=localStorage.getItem(LS+'.kiosk')==='1'; }catch(e){}
@@ -2086,7 +2086,8 @@ const isWide=()=>window.innerWidth>=900;
 try{ UI.split=localStorage.getItem(LS+'.split')!=='0'; }catch(e){ UI.split=true; }
 const splitOn=()=>isWide()&&UI.split!==false;
 /* split screen off on a computer: the bottom bar picks the one card to show. The split layout (UI.table) is left as it was. */
-const soloOn=()=>isWide()&&UI.split===false&&!UI.kiosk;
+/* phones are always one card at a time: tap a card at the bottom and it shows, nothing stacks up */
+const soloOn=()=>(!isWide()||UI.split===false)&&!UI.kiosk;
 const tableMode=()=>splitOn()&&!UI.kiosk&&UI.tab!=='setup';
 /* is this card on screen right now? (big screens show every card on the table, phones show one) */
 function cardShown(id){ if(UI.kiosk) return id==='display'; if(soloOn()) return UI.tab===id; if(UI.tab==='setup'||!UI.table.includes(id)) return false; return splitOn()||UI.tab===id; }
