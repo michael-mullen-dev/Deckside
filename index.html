@@ -237,7 +237,8 @@ textarea{resize:vertical;min-height:120px;font-family:ui-monospace,SFMono-Regula
 /* timer */
 .tm-clock{font-family:var(--display);font-weight:700;font-size:min(22vw,112px);line-height:.95;text-align:center;letter-spacing:.01em}
 .tm-add{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin:-2px 0 4px}
-.tm-add .btn{min-height:36px;min-width:52px;font-weight:700}
+.tm-add>span{flex-basis:100%;text-align:center}
+.tm-add .btn{min-height:36px;min-width:48px;padding-inline:8px;font-weight:700}
 .swap-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:var(--blocks);color:var(--blocks-ink);font-size:14px;line-height:1.3}
 .splitbtn.swapto{background:var(--blocks);color:var(--blocks-ink)}
 .qb.swapto{background:var(--blocks);color:var(--blocks-ink)}
@@ -2049,7 +2050,7 @@ const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMo
 
 function blank(){ return {v:1,records:[],attendance:{},roster:[],standards:[],meets:{},meetOrder:[],active:null,tags:TAGS_DEFAULT.slice(),coreAt:0,deleted:[],demo:false}; }
 let S=null, localOK=true;
-const APP_V='117';   // keep in step with sw.js CACHE
+const APP_V='118';   // keep in step with sw.js CACHE
 const UI={secOpen:{},tab:'meet',sheet:null,hideDone:true,draft:null,armed:null};
 UI.quickStop=true;
 try{ UI.kiosk=localStorage.getItem(LS+'.kiosk')==='1'; }catch(e){}
@@ -4466,7 +4467,7 @@ function sheetTimer(m,hk){
   h+=`<div class="tm-clock t" data-clock="main">${T&&T.t0?fmt(((T.doneAt||Date.now())-T.t0)/1000):'0.00'}</div>`;
   // started the clock late: add the seconds it missed (until someone finishes; not when helpers time lanes, their clocks wouldn't move)
   if(T&&T.t0&&!T.done&&!m.party&&!ents.some(e=>T.fin[e.id])&&!ents.some(e=>hostOwners(m)[e.id])){ const a=Math.round((T.add||0)/1000);
-    h+=`<div class="tm-add"><span class="small muted">${a?'Clock +'+a+'s for a late start':'Started late?'}</span>${[1,5,10].map(s=>`<button class="btn sm" data-act="tm-add" data-v="${esc(hk)}|${s}">+${s}s</button>`).join('')}${a?`<button class="btn sm ghost" data-act="tm-add" data-v="${esc(hk)}|${-(T.add/1000)}">Clear</button>`:''}</div>`; }
+    h+=`<div class="tm-add"><span class="small muted">${a>0?'Clock +'+a+'s, started late':a<0?'Clock −'+(-a)+'s, started early':'Clock off?'}</span>${[-5,-1,1,5,10].map(s=>`<button class="btn sm" data-act="tm-add" data-v="${esc(hk)}|${s}">${s>0?'+'+s:'−'+(-s)}s</button>`).join('')}${a?`<button class="btn sm ghost" data-act="tm-add" data-v="${esc(hk)}|${-(T.add/1000)}">Clear</button>`:''}</div>`; }
   if(!T||!T.t0){
     if(!(UI.quickStop&&ents.length>1)) h+=`<div class="row" style="justify-content:center"><span class="small muted">Splits every</span><div class="segs" role="group" aria-label="Split distance">${[25,50,100].filter(d=>d<=ev.dist&&ev.dist%d===0).map(d=>`<button data-act="split-dist" data-v="${d}" aria-pressed="${d===splitDist}">${d}</button>`).join('')}</div></div>`;
     if(UI.noStart) h+=`<div class="ml-wait"><b>Waiting for the start</b><span class="small muted">The heat starts on the other phone and shows up here in a second.</span><button class="btn sm ghost" data-act="tm-start" data-v="${esc(hk)}">Start here instead</button></div>`;
@@ -4968,12 +4969,15 @@ function swapLanes(m,a,b){
 function meetDropBase(m,e){ if(e.seed!=null) return {time:e.seed}; if(e.relay) return null; const ev=m.events[e.ev]; const sw=(m.swims||{})[e.id]||{};
   return priorBest(e.swimmers[0],ev,entryCourse(m,ev),e.id,sw.at||Date.now()); }
 function swapToBtn(e,fin){ return `<button class="splitbtn swapto" data-act="tm-swap-to" data-v="${esc(e.id)}">${fin?'Swap times with them':'Give them this stop'}</button>`; }
-/* started the clock late: move the start back so the clock reads what it should. Only before anyone finishes,
+/* started the clock late (+) or early (-): move the start so the clock reads what it should. Only before anyone finishes,
    so no saved time has to change. Taps already in (splits) move with it. */
 function addTime(m,hk,sec){
   const T=m.timers&&m.timers[hk]; if(!T||!T.t0||T.done||m.party) return;
   if(Object.keys(T.fin||{}).some(id=>T.fin[id])){ toast('Someone already finished, so the start can\'t move now'); renderSheet(); return; }
-  const d=Math.round(sec*1000), add=(T.add||0)+d; if(add<0||!d) return;
+  const d=Math.round(sec*1000), add=(T.add||0)+d; if(!d) return;
+  if(d<0){ const left=Date.now()-T.t0+d, tap=Object.values(T.laps||{}).flat(); const minLap=tap.length?Math.min(...tap):Infinity;
+    if(left<1000){ toast('Can\'t take off that much: the clock would go below zero'); return; }
+    if(minLap+d<=0){ toast('Can\'t take off that much: it would go past a split already tapped'); return; } }
   if(!T.s0) T.s0=T.t0;   // the real tap on Start: two copies of one heat match on this, wherever their clocks are
   T.t0-=d; T.add=add; T.addAt=Date.now();
   for(const id in (T.laps||{})) T.laps[id]=T.laps[id].map(x=>x+d);

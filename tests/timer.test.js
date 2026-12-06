@@ -77,6 +77,12 @@ test('a split from the other phone moves onto the late-start clock',()=>{
     eq(mg.timers.h1.t0,T0-5000); eq(mg.timers.h1.laps.b,[19000],'Bo\'s split reads on the new clock'); }
 });
 
+test('seconds taken off for an early start survive a join too',()=>{
+  const cloud=meet(); cloud.timers.h1={hk:'h1',t0:T0,splitDist:25,laps:{a:[16000]},fin:{}}; cloud.updatedAt=T0+17000;
+  const phone=clone(cloud); Object.assign(phone.timers.h1,{s0:T0,t0:T0+3000,add:-3000,addAt:T0+18000}); phone.timers.h1.laps.a=[13000]; phone.updatedAt=T0+18000;
+  for(const mg of [mergeMeet(phone,cloud),mergeMeet(cloud,phone)]){ eq(mg.timers.h1.t0,T0+3000,'clock started 3s later'); eq(mg.timers.h1.laps.a,[13000],'split moved with it'); }
+});
+
 test('a restarted heat still replaces the old run',()=>{
   const old=meet(); old.timers.h1={hk:'h1',t0:T0,splitDist:25,laps:{a:[15000]},fin:{},s0:T0,add:0};
   const fresh=meet(); fresh.timers.h1={hk:'h1',t0:T0+90000,splitDist:25,laps:{},fin:{}}; fresh.updatedAt=T0+90000;
