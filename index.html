@@ -2069,7 +2069,7 @@ const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMo
 
 function blank(){ return {v:1,records:[],attendance:{},roster:[],standards:[],meets:{},meetOrder:[],active:null,tags:TAGS_DEFAULT.slice(),coreAt:0,deleted:[],demo:false}; }
 let S=null, localOK=true;
-const APP_V='118';   // keep in step with sw.js CACHE
+const APP_V='119';   // keep in step with sw.js CACHE
 const UI={secOpen:{},tab:'meet',sheet:null,hideDone:true,draft:null,armed:null};
 UI.quickStop=true;
 try{ UI.kiosk=localStorage.getItem(LS+'.kiosk')==='1'; }catch(e){}
@@ -2143,7 +2143,7 @@ function cardBody(id,m){
   } return ''; }
 function tileHTML(id,m,wide){
   let body=''; try{ body=cardBody(id,m); }catch(e){ console.error(e); body=`<div class="card empty"><p>This card hit a problem: ${esc(e.message||e)}</p></div>`; }
-  return `<section class="tile ${UI.tab===id?'focus':''}" data-card="${id}"><header class="tile-h" data-card="${id}" ${wide?'draggable="true"':''}><span class="tile-ic">${(CARDS.find(c=>c[0]===id)||[])[2]||''}</span><b>${esc(cardName(id))}</b>${wide?'<span class="tile-grip" aria-hidden="true">⠿</span>':''}<button class="tile-up" data-act="card-up" data-v="${id}" title="Send back up to your hand" aria-label="Send ${esc(cardName(id))} back up">${IC('<path d="M12 19V5M5 12l7-7 7 7"/>')}</button></header><div class="tbody" data-card="${id}"><div class="view">${body}</div></div></section>`; }
+  return `<section class="tile ${UI.tab===id?'focus':''}" data-card="${id}"><header class="tile-h" data-card="${id}" ${wide?'draggable="true"':''}><span class="tile-ic">${(CARDS.find(c=>c[0]===id)||[])[2]||''}</span><b>${esc(cardName(id))}</b>${wide?'<span class="tile-grip" aria-hidden="true">⠿</span>':''}${soloOn()?'':`<button class="tile-up" data-act="card-up" data-v="${id}" title="Send back up to your hand" aria-label="Send ${esc(cardName(id))} back up">${IC('<path d="M12 19V5M5 12l7-7 7 7"/>')}</button>`}</header><div class="tbody" data-card="${id}"><div class="view">${body}</div></div></section>`; }
 function paintHand(){ const nv=$('#hand'); if(!nv) return;
   nv.innerHTML=CARDS.filter(([id])=>!UI.hidden.includes(id)).map(([id,nm,ic])=>{ const on=soloOn()?UI.tab===id:UI.table.includes(id); return `<button data-act="card" data-v="${id}" data-card="${id}" draggable="true" aria-pressed="${on}" aria-current="${UI.tab===id}" title="${on?'On the table':'Put on the table'}">${ic}<span>${esc(nm)}</span></button>`; }).join(''); 
   const cur=nv.querySelector('[aria-current="true"]'); if(cur&&nv.scrollWidth>nv.clientWidth) nv.scrollLeft=Math.max(0,cur.offsetLeft-(nv.clientWidth-cur.offsetWidth)/2); }
@@ -2665,7 +2665,8 @@ function render(){ paintSpace();
   { const sb=$('#splitbtn'); if(sb){ sb.hidden=!wide||UI.kiosk; sb.setAttribute('aria-pressed',String(UI.split!==false)); sb.querySelector('b').textContent=UI.split!==false?'On':'Off'; } }
   if(UI.kiosk) h+=`<div class="tbody flow">${viewDisplay(m)}</div>`;
   else if(UI.tab==='setup') h+=`<div class="set-h"><h1>Settings</h1><button class="btn" data-act="tab" data-v="${esc(UI.lastCard||'')}">${IC('<path d="M15 18l-6-6 6-6"/>')} Back to the table</button></div><div class="tbody flow"><div class="view">${viewSetup(m)}</div></div>`;
-  else if(!UI.table.length) h+=`<div class="table-empty"><div class="te-in"><h2>Your table is clear</h2><p>Tap a card at the bottom to put it on the table${wide?', or drag it up here. Put down as many as you want and they share the screen':''}.</p></div></div>`;
+  else if(soloOn()&&!CARD_IDS.includes(UI.tab)){ UI.tab=UI.table[UI.table.length-1]||(UI.hidden.includes('meet')?CARD_IDS.find(c=>!UI.hidden.includes(c)):'meet'); h+=tileHTML(UI.tab,m,false); }
+  else if(!UI.table.length&&!soloOn()) h+=`<div class="table-empty"><div class="te-in"><h2>Your table is clear</h2><p>Tap a card at the bottom to put it on the table${wide?', or drag it up here. Put down as many as you want and they share the screen':''}.</p></div></div>`;
   else if(tmode){ const n=UI.table.length; const cols=n<=3?n:n===4?2:n<=6?3:n<=8?4:n===9?3:4;
     h+=`<div class="table" style="--tc:${cols}">${UI.table.map(id=>tileHTML(id,m,true)).join('')}</div>`; }
   else { const id=UI.tab; const i=UI.table.indexOf(id);
