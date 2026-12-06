@@ -2074,7 +2074,7 @@ const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMo
 
 function blank(){ return {v:1,records:[],attendance:{},roster:[],standards:[],meets:{},meetOrder:[],active:null,tags:TAGS_DEFAULT.slice(),coreAt:0,deleted:[],demo:false}; }
 let S=null, localOK=true;
-const APP_V='120';   // keep in step with sw.js CACHE
+const APP_V='121';   // keep in step with sw.js CACHE
 const UI={secOpen:{},tab:'meet',sheet:null,hideDone:true,draft:null,armed:null};
 UI.quickStop=true;
 try{ UI.kiosk=localStorage.getItem(LS+'.kiosk')==='1'; }catch(e){}
@@ -2891,7 +2891,7 @@ function boardTable(m,cols,compact,opts){ opts=opts||{};
       const r=CUT_ORDER.indexOf((b.match(/>(?:NEW )?([AB]+)</)||[])[1])+(b.includes(' new')?.5:0); if(r>bestR){ bestR=r; bestB=b; } }
     if(opts.cuts||opts.plain) bestB='';   // plain: just the times and drops, one line a swimmer (Display in the app)
     h+=`<tr><td><b>${esc(shortName(id))}</b>${bestB}</td>${evs.map(ev=>{ const c=cell[id+'|'+ev.idx]; if(!c) return `<td class="r muted ${ev.idx===lastEv?'hot':''}">—</td>`;
-      const pb=priorBest(id,ev,ev.course,null,dayStart(m)-1,!!m.practice); const d=pb?c.best-pb.time:null;
+      const pb=priorBest(id,ev,ev.course,null,dayStart(m)-1,!!m.practice); const sd=!pb&&!m.practice?((m.entries.find(x=>x.id===c.id)||{}).seed):null; const d=pb?c.best-pb.time:sd!=null?c.best-sd:null;   // no earlier meet in Deckside: the drop is from their seed time
       const tap=opts.plain&&c.id&&!m.party?` data-act="board-time" data-v="${esc(c.id)}"`:'';
       return `<td class="r ${ev.idx===lastEv?'hot':''}"${tap}><span class="bt">${fmt(c.best)}${c.rec?'<span class="recstar">*</span>':''}</span>${opts.cuts?(()=>{ const b=cutBadge(id,ev,c.best,pb&&pb.time); return b?`<span class="bcut">${b}</span>`:''; })():''}${d!=null?`<span class="bd ${dClass(d)}">${fmtDiff(d)}</span>`:''}${c.n>1&&!opts.plain?`<span class="bd">${c.n} swims</span>`:''}</td>`; }).join('')}</tr>`;
   }
@@ -4227,7 +4227,7 @@ function viewPlaces(){ const m=M();
     let place=0, prev=null;
     h+=`<section class="pl-ev"><div class="pl-h"><h3>${esc(evTitle(m,ev))}</h3><span class="small muted">${timed.length} swimmer${timed.length===1?'':'s'}${waiting?' · '+waiting+' still to swim':''}</span></div><ol class="pl-list">`;
     timed.forEach((id,i)=>{ const c=cell[id+'|'+ev.idx]; if(prev==null||c.best!==prev) place=i+1; prev=c.best;
-      const pb=priorBest(id,ev,ev.course,null,dayStart(m)-1,!!m.practice); const d=pb?c.best-pb.time:null;
+      const pb=priorBest(id,ev,ev.course,null,dayStart(m)-1,!!m.practice); const sd=!pb&&!m.practice?((m.entries.find(x=>x.id===c.id)||{}).seed):null; const d=pb?c.best-pb.time:sd!=null?c.best-sd:null;   // no earlier meet in Deckside: the drop is from their seed time
       h+=`<li class="pl-r tap ${place<=3?'p'+place:''}" data-act="swimmer" data-v="${esc(id)}"><span class="pl-p">${place}</span><span class="pl-nm"><b>${esc(shortName(id))}</b>${ro(id).group&&g==='all'&&groups.length>1?`<small>White ${esc(ro(id).group)}</small>`:''}</span><span class="pl-t">${fmt(c.best)}${c.rec?'<span class="recstar">*</span>':''}${d!=null?`<small class="${dClass(d)}">${fmtDiff(d)}</small>`:''}</span></li>`; });
     dq.forEach(id=>{ h+=`<li class="pl-r tap" data-act="swimmer" data-v="${esc(id)}"><span class="pl-p">–</span><span class="pl-nm"><b>${esc(shortName(id))}</b></span><span class="pl-t"><span class="chip dq">DQ</span></span></li>`; });
     h+='</ol></section>'; }
