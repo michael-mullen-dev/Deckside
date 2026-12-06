@@ -142,15 +142,20 @@ html:fullscreen main{padding-block:20px}
 .disp.dispboard .board td{padding:.12em .3em;line-height:1.05}
 .disp.dispboard .board td:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .disp.dispboard .board td b{font-size:1.3em}
-.disp.dispboard .board .bt{font-size:1.7em;line-height:1}
+.disp.dispboard .board .bt{display:inline;font-size:1.7em;line-height:1}
+.disp.dispboard .board td.r{white-space:nowrap}
+.disp.dispboard .board .bd{display:inline;font-size:.95em;margin-left:.3em;vertical-align:baseline}   /* the drop sits right next to the time */
 .disp.dispboard .dboard{padding:.2em .3em}
 .disp.dispboard .disp-body.split{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .disp.dispboard .disp-body:not(.split){gap:0}
 .disp.dispboard .disp-body:not(.split)>.dboard:not(:last-child){border-bottom-left-radius:0;border-bottom-right-radius:0;padding-bottom:0}
 .disp.dispboard .disp-body:not(.split)>.dboard+.dboard{border-top-left-radius:0;border-top-right-radius:0;padding-top:0}
 .disp.dispboard .disp-body:not(.split)>.dboard+.dboard thead{display:none}
-.disp.dispboard .board .bcut,.disp.dispboard .board .bd{display:inline-block;margin:0 0 0 .25em;vertical-align:middle}   /* cut and drop share one line under the time */
-.disp.dispboard .board .bcut:first-of-type{margin-left:0}
+.disp.dispboard .board td[data-act]{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.bt-opts .btn{width:100%;justify-content:flex-start;min-height:48px}
+.bt-edit{display:flex;gap:8px}.bt-edit input{flex:1;min-width:0;font-size:20px;font-family:var(--display);font-weight:700}
+.bt-opts .bt-edit .btn{width:auto;flex:none;justify-content:center;padding-inline:22px}
+.bt-swaps{display:grid;gap:6px}
 .db-head{flex-wrap:wrap;align-items:center}
 .disp .dboard{background:var(--surface);border-radius:.9em;box-shadow:var(--shadow);padding:.3em .4em}
 .disp .dboard h2{font-family:var(--display);font-size:1.3em;text-transform:uppercase;padding:.3em .5em 0}
@@ -2069,7 +2074,7 @@ const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMo
 
 function blank(){ return {v:1,records:[],attendance:{},roster:[],standards:[],meets:{},meetOrder:[],active:null,tags:TAGS_DEFAULT.slice(),coreAt:0,deleted:[],demo:false}; }
 let S=null, localOK=true;
-const APP_V='119';   // keep in step with sw.js CACHE
+const APP_V='120';   // keep in step with sw.js CACHE
 const UI={secOpen:{},tab:'meet',sheet:null,hideDone:true,draft:null,armed:null};
 UI.quickStop=true;
 try{ UI.kiosk=localStorage.getItem(LS+'.kiosk')==='1'; }catch(e){}
@@ -2862,7 +2867,7 @@ function boardData(m){
   const tk=m.test?{}:testKeys(m);   // test sets stay off the board (unless the whole day is a test)
   // each cell shows the swimmer's best time today; the * only shows when that very swim earned one
   for(const e of m.entries){ if(tk[e.hk]) continue; const t=entryTime(m.swims&&m.swims[e.id]); const h=hund(t); if(h==null) continue; const k=e.swimmers[0]+'|'+e.ev; const c=cell[k]||(cell[k]={best:null,bh:null,n:0}); c.n++;
-    if(c.bh==null||h<c.bh){ c.bh=h; c.best=t; c.rec=false; } if(h===c.bh&&!e.relay&&isStar(m,e)) c.rec=true; }
+    if(c.bh==null||h<c.bh){ c.bh=h; c.best=t; c.rec=false; c.id=e.id; } if(h===c.bh&&!e.relay&&isStar(m,e)) c.rec=true; }
   return {evs,ids,cell};
 }
 /* the board in one piece, or two halves for a long list, so the halves can sit side by side on a wide screen
@@ -2884,10 +2889,11 @@ function boardTable(m,cols,compact,opts){ opts=opts||{};
   for(const id of ids){
     let bestB='',bestR=-1; for(const ev of evs){ const c=cell[id+'|'+ev.idx]; if(!c) continue; const pb=priorBest(id,ev,ev.course,null,dayStart(m)-1,!!m.practice); const b=cutBadge(id,ev,c.best,pb&&pb.time); if(!b) continue;
       const r=CUT_ORDER.indexOf((b.match(/>(?:NEW )?([AB]+)</)||[])[1])+(b.includes(' new')?.5:0); if(r>bestR){ bestR=r; bestB=b; } }
-    if(opts.cuts||opts.plain) bestB='';   // plain: just the times, one line a swimmer (Display in the app)
+    if(opts.cuts||opts.plain) bestB='';   // plain: just the times and drops, one line a swimmer (Display in the app)
     h+=`<tr><td><b>${esc(shortName(id))}</b>${bestB}</td>${evs.map(ev=>{ const c=cell[id+'|'+ev.idx]; if(!c) return `<td class="r muted ${ev.idx===lastEv?'hot':''}">—</td>`;
       const pb=priorBest(id,ev,ev.course,null,dayStart(m)-1,!!m.practice); const d=pb?c.best-pb.time:null;
-      return `<td class="r ${ev.idx===lastEv?'hot':''}"><span class="bt">${fmt(c.best)}${c.rec?'<span class="recstar">*</span>':''}</span>${opts.cuts?(()=>{ const b=cutBadge(id,ev,c.best,pb&&pb.time); return b?`<span class="bcut">${b}</span>`:''; })():''}${d!=null&&!opts.plain?`<span class="bd ${dClass(d)}">${fmtDiff(d)}</span>`:''}${c.n>1&&!opts.plain?`<span class="bd">${c.n} swims</span>`:''}</td>`; }).join('')}</tr>`;
+      const tap=opts.plain&&c.id&&!m.party?` data-act="board-time" data-v="${esc(c.id)}"`:'';
+      return `<td class="r ${ev.idx===lastEv?'hot':''}"${tap}><span class="bt">${fmt(c.best)}${c.rec?'<span class="recstar">*</span>':''}</span>${opts.cuts?(()=>{ const b=cutBadge(id,ev,c.best,pb&&pb.time); return b?`<span class="bcut">${b}</span>`:''; })():''}${d!=null?`<span class="bd ${dClass(d)}">${fmtDiff(d)}</span>`:''}${c.n>1&&!opts.plain?`<span class="bd">${c.n} swims</span>`:''}</td>`; }).join('')}</tr>`;
   }
   return h+'</tbody></table>';
 }
@@ -4458,6 +4464,7 @@ function renderSheet(){
   try{
     if(s.type==='timer'){ [title,body]=sheetTimer(m,s.v); }
     else if(s.type==='entry'){ [title,body]=m&&m.lesson?sheetLzSwim(m,s.v):sheetEntry(m,s.v); }
+    else if(s.type==='btime'){ [title,body]=sheetBoardTime(m,s.v); }
     else if(s.type==='party'){ [title,body]=sheetParty(); }
     else if(s.type==='dq-reasons'){ [title,body]=sheetDQReasons(); }
     else if(s.type==='swimmer'){ [title,body]=sheetSwimmer(s.v); }
@@ -4958,7 +4965,7 @@ function sheetDQReasons(){ const c=S.dqReasons||{}; const rows=[['FR','Freestyle
     <div class="row"><button class="btn primary" data-act="dqr-save">Save lists</button><button class="btn ghost" data-act="dqr-reset">Back to the standard lists</button></div>`]; }
 function delSwim(mm,v){ const sw=mm&&mm.swims&&mm.swims[v]; if(!sw) return false;
   delete sw.time; delete sw.splits; delete sw.rec; delete sw.official; delete sw.dq; noSrc(sw); mm.gone=mm.gone||{}; mm.gone['s:'+v]=Date.now();
-  const e=mm.entries.find(x=>x.id===v); const T=e&&mm.timers&&mm.timers[e.hk]; if(T){ if(T.laps) delete T.laps[v]; if(T.fin) delete T.fin[v]; }
+  const e=mm.entries.find(x=>x.id===v); const T=e&&mm.timers&&mm.timers[e.hk]; if(T){ if(T.laps) delete T.laps[v]; if(T.fin) delete T.fin[v]; (T.ed=T.ed||{})[v]=Date.now(); }
   save(mm.id); return true; }
 function deleteMeet(id){ if(!S.meets[id]) return; delete S.meets[id]; S.meetOrder=S.meetOrder.filter(x=>x!==id); S.deleted=[...(S.deleted||[]),id]; sync.dirty.add('del_'+id); if(sync.db) ref('raw_'+id).delete().catch(()=>{}); if(S.active===id) S.active=S.meetOrder[0]||null; try{localStorage.removeItem(DK+'.raw.'+id);}catch(e){} save('core'); }
 function arm(key){ if(UI.armed===key){ UI.armed=null; return true; } UI.armed=key; setTimeout(()=>{ if(UI.armed===key){ UI.armed=null; UI.sheet?renderSheet():render(); } },3500); return false; }
@@ -5009,6 +5016,34 @@ function swapLanes(m,a,b){
 /* what a meet swim is measured against for its drop: the seed time, or with no seed (NT) their best from an earlier meet in Deckside */
 function meetDropBase(m,e){ if(e.seed!=null) return {time:e.seed}; if(e.relay) return null; const ev=m.events[e.ev]; const sw=(m.swims||{})[e.id]||{};
   return priorBest(e.swimmers[0],ev,entryCourse(m,ev),e.id,sw.at||Date.now()); }
+/* a time tapped on the board: fix it right there */
+function sheetBoardTime(m,v){
+  const e=m&&m.entries.find(x=>x.id===v); if(!e) return ['Time','<p>Not found.</p>'];
+  const ev=m.events[e.ev]||{}, sw=m.swims[v]||{}, t=entryTime(sw), nm=e.relay?'Relay':swName(e.swimmers[0]);
+  // swap with: the rest of that heat first, then everyone else in the event
+  const others=m.entries.filter(x=>x.id!==v&&x.ev===e.ev&&entryTime(m.swims[x.id])!=null).sort((a,b)=>(b.hk===e.hk)-(a.hk===e.hk)||(a.lane||0)-(b.lane||0));
+  let h=`<div class="stack bt-opts"><div class="eyebrow">${ev.dist||''} ${esc(STROKE_NAME[ev.stroke]||'')} · ${t!=null?fmt(t):'no time'}</div>`;
+  h+=`<div class="card stack"><b>Edit time</b><div class="bt-edit"><input id="bt-in" inputmode="decimal" value="${t!=null?fmt(t):''}" placeholder="1:05.29" autocomplete="off"><button class="btn primary" data-act="bt-edit" data-v="${esc(v)}">Save</button></div></div>`;
+  h+=`<button class="btn danger ${UI.armed==='bdel-'+v?'armed':''}" data-act="board-del" data-v="${esc(v)}">${UI.armed==='bdel-'+v?'Tap again to remove this time':'Remove time'}</button>`;
+  h+=`<button class="btn" data-act="entry" data-v="${esc(v)}">Notes, DQ and cuts</button>`;
+  h+=`<div class="card stack"><b>Swap time with</b>${others.length?`<div class="bt-swaps">${others.slice(0,12).map(x=>`<button class="btn" data-act="bt-swap" data-v="${esc(x.id)}">${esc(x.relay?'Relay':swName(x.swimmers[0]))} · ${fmt(entryTime(m.swims[x.id]))}${x.hk===e.hk?' · same heat':''}</button>`).join('')}</div>`:'<p class="hint" style="margin:0">No one else in this event has a time yet.</p>'}</div>`;
+  h+='</div>';
+  return [nm,h];
+}
+/* two swimmers' times trade places: the taps on the timer when they're in one heat, otherwise the times themselves */
+function swapTimes(m,a,b){
+  const A=m.entries.find(x=>x.id===a), B=m.entries.find(x=>x.id===b); if(!A||!B||a===b) return;
+  const T=A.hk===B.hk&&m.timers&&m.timers[A.hk];
+  const sa=m.swims[a]=m.swims[a]||{tags:[],note:''}, sb=m.swims[b]=m.swims[b]||{tags:[],note:''};
+  const oa=sa.official, ob=sb.official;
+  if(T&&T.t0&&((T.laps[a]||[]).length||(T.laps[b]||[]).length)){ swapLanes(m,a,b);   // a time typed in by hand moves along with the rest of the swap
+    if(oa!=null||ob!=null){ const ta=ob, tb=oa; if(ta!=null) sa.official=ta; else delete sa.official; if(tb!=null) sb.official=tb; else delete sb.official; save(m.id); } return; }
+  const ta=entryTime(sa), tb=entryTime(sb);
+  if(tb!=null) sa.official=tb; else delete sa.official; if(ta!=null) sb.official=ta; else delete sb.official;   // official times sync field by field, so the swap holds
+  if(!sa.at) sa.at=Date.now(); if(!sb.at) sb.at=Date.now(); save(m.id);
+  const nmOf=e=>e.relay?'Relay':shortName(e.swimmers[0]);
+  toastUndo('Swapped '+nmOf(A)+' and '+nmOf(B),()=>{ const m2=MM(); if(m2) { swapTimes(m2,a,b); render(); } });
+}
 function swapToBtn(e,fin){ return `<button class="splitbtn swapto" data-act="tm-swap-to" data-v="${esc(e.id)}">${fin?'Swap times with them':'Give them this stop'}</button>`; }
 /* started the clock late (+) or early (-): move the start so the clock reads what it should. Only before anyone finishes,
    so no saved time has to change. Taps already in (splits) move with it. */
@@ -5218,6 +5253,11 @@ document.addEventListener('click',async ev=>{
       else { UI.resumeTap={v,at:now}; setTimeout(()=>{ if(UI.resumeTap&&UI.resumeTap.at===now) toast('Stopped too early? Double-tap the time to put them back on the clock'); },520); }   // the hint waits, so it never lands under the second tap
       break; }
     case 'tm-resume1': resumeLane(m,v); break;
+    case 'board-time': openSheet({type:'btime',v}); break;
+    case 'bt-edit': { const sw=m&&m.swims[v]; const i=$('#bt-in'); const x=i?parseTime(i.value):null; if(!sw||x==null){ toast('Use a time like 1:05.29'); break; }
+      sw.official=x; if(!sw.at) sw.at=Date.now(); save(m.id); UI.sheet=null; $('#sheet').hidden=true; render(); toast('Time changed to '+fmt(x)); break; }
+    case 'bt-swap': { const a=UI.sheet&&UI.sheet.v; if(!a||!m) break; swapTimes(m,a,v); UI.sheet=null; $('#sheet').hidden=true; render(); break; }
+    case 'board-del': { if(!m) break; if(!arm('bdel-'+v)){ renderSheet(); break; } if(delSwim(m,v)){ UI.sheet=null; $('#sheet').hidden=true; render(); toast('Time removed'); } break; }
     case 'tm-swap': UI.swapFrom=UI.swapFrom===v?null:v; renderSheet(); break;
     case 'tm-swap-off': UI.swapFrom=null; renderSheet(); break;
     case 'tm-swap-to': { const a=UI.swapFrom; UI.swapFrom=null; if(a&&a!==v) swapLanes(m,a,v); else renderSheet(); break; }
