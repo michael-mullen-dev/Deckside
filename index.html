@@ -137,14 +137,15 @@ html:fullscreen main{padding-block:20px}
 .disp.dispboard{gap:.5em}
 .disp.dispboard.scrolls{overflow-y:auto}
 .disp.dispboard .board{width:100%;table-layout:fixed}   /* fixed columns: two halves one under the other line up as one table */
-.disp.dispboard .board th:first-child,.disp.dispboard .board td:first-child{width:26%}
+.disp.dispboard .board th:first-child,.disp.dispboard .board td:first-child{width:20%}
 .disp.dispboard .board th{padding:.25em .3em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .disp.dispboard .board td{padding:.12em .3em;line-height:1.05}
 .disp.dispboard .board td:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .disp.dispboard .board td b{font-size:1.3em}
 .disp.dispboard .board .bt{display:inline;font-size:1.7em;line-height:1}
 .disp.dispboard .board td.r{white-space:nowrap}
-.disp.dispboard .board .bd{display:inline;font-size:.95em;margin-left:.3em;vertical-align:baseline}   /* the drop sits right next to the time */
+.disp.dispboard .board .bd{display:inline;font-size:.8em;margin-left:.25em;vertical-align:baseline}   /* the drop sits right next to the time */
+.disp.dispboard.wrapd .board .bd{display:block;margin:0;line-height:1}   /* too tight side by side: the drop goes under the time */
 .disp.dispboard .dboard{padding:.2em .3em}
 .disp.dispboard .disp-body.split{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .disp.dispboard .disp-body:not(.split){gap:0}
@@ -153,6 +154,9 @@ html:fullscreen main{padding-block:20px}
 .disp.dispboard .disp-body:not(.split)>.dboard+.dboard thead{display:none}
 .disp.dispboard .board td[data-act]{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .bt-opts .btn{width:100%;justify-content:flex-start;min-height:48px}
+.disp.dispboard .board th.tot,.disp.dispboard .board td.tot{width:14%}
+.disp.dispboard .board td.tot{border-left:1px solid var(--line)}
+.db-tot{order:3;display:flex;flex-wrap:wrap;gap:4px 14px;width:100%;font-size:14px;font-weight:700}
 .bt-edit{display:flex;gap:8px}.bt-edit input{flex:1;min-width:0;font-size:20px;font-family:var(--display);font-weight:700}
 .bt-opts .bt-edit .btn{width:auto;flex:none;justify-content:center;padding-inline:22px}
 .bt-swaps{display:grid;gap:6px}
@@ -2074,7 +2078,7 @@ const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMo
 
 function blank(){ return {v:1,records:[],attendance:{},roster:[],standards:[],meets:{},meetOrder:[],active:null,tags:TAGS_DEFAULT.slice(),coreAt:0,deleted:[],demo:false}; }
 let S=null, localOK=true;
-const APP_V='121';   // keep in step with sw.js CACHE
+const APP_V='122';   // keep in step with sw.js CACHE
 const UI={secOpen:{},tab:'meet',sheet:null,hideDone:true,draft:null,armed:null};
 UI.quickStop=true;
 try{ UI.kiosk=localStorage.getItem(LS+'.kiosk')==='1'; }catch(e){}
@@ -2870,10 +2874,17 @@ function boardData(m){
     if(c.bh==null||h<c.bh){ c.bh=h; c.best=t; c.rec=false; c.id=e.id; } if(h===c.bh&&!e.relay&&isStar(m,e)) c.rec=true; }
   return {evs,ids,cell};
 }
+/* the team's time dropped and gained today, from the same numbers the board shows (null if nothing to compare yet) */
+function boardTotals(m){ const {evs,ids,cell}=boardData(m); let drop=0,gain=0,n=0;
+  for(const id of ids) for(const ev of evs){ const c=cell[id+'|'+ev.idx]; if(!c) continue;
+    const pb=priorBest(id,ev,ev.course,null,dayStart(m)-1,!!m.practice); const sd=!pb&&!m.practice?((m.entries.find(x=>x.id===c.id)||{}).seed):null;
+    const d=pb?c.best-pb.time:sd!=null?c.best-sd:null; if(d==null) continue; n++; if(d<0) drop-=d; else gain+=d; }
+  return n?{drop:Math.round(drop*100)/100,gain:Math.round(gain*100)/100}:null; }
 /* the board in one piece, or two halves for a long list, so the halves can sit side by side on a wide screen
    or one under the other on a phone held up (fitDisplay picks whichever shows the times biggest) */
 function boardParts(m,opts){ const bd=boardData(m); let evs=bd.evs; const cell=bd.cell;
   const ck=currentHeat(m); const lastH=ck?m.heats.find(x=>x.k===ck):m.heats[m.heats.length-1]; const lastEv=lastH?lastH.ev:null;
+  if(opts&&opts.plain) evs=evs.filter(ev=>!ev.relay);   // a relay column has no one swimmer's time in it
   const ids=bd.ids.filter(id=>evs.some(ev=>cell[id+'|'+ev.idx])); evs=evs.filter(ev=>ev.idx===lastEv||ids.some(id=>cell[id+'|'+ev.idx]));
   if(!ids.length) return [];
   const half=ids.length>12?Math.ceil(ids.length/2):ids.length;
@@ -2885,15 +2896,17 @@ function boardTable(m,cols,compact,opts){ opts=opts||{};
   if(!allIds.length) return '';
   if(cols>1&&allIds.length>12){ const half=Math.ceil(allIds.length/2); return `<div class="bsplit">${[allIds.slice(0,half),allIds.slice(half)].map(part=>boardTable({...m,__ids:part,__evs:evs},1,false,opts)).join('')}</div>`; }
   const ids=m.__ids||allIds; if(m.__evs) evs=m.__evs;
-  let h=`<table class="board"><thead><tr><th>Swimmer</th>${evs.map(ev=>`<th class="r ${ev.idx===lastEv?'hot':''}">${ev.dist} ${esc(STROKE_NAME[ev.stroke])}</th>`).join('')}</tr></thead><tbody>`;
+  let h=`<table class="board"><thead><tr><th>Swimmer</th>${evs.map(ev=>`<th class="r ${ev.idx===lastEv?'hot':''}">${ev.dist} ${esc(STROKE_NAME[ev.stroke])}</th>`).join('')}${opts.plain?'<th class="r tot">Total</th>':''}</tr></thead><tbody>`;
   for(const id of ids){
     let bestB='',bestR=-1; for(const ev of evs){ const c=cell[id+'|'+ev.idx]; if(!c) continue; const pb=priorBest(id,ev,ev.course,null,dayStart(m)-1,!!m.practice); const b=cutBadge(id,ev,c.best,pb&&pb.time); if(!b) continue;
       const r=CUT_ORDER.indexOf((b.match(/>(?:NEW )?([AB]+)</)||[])[1])+(b.includes(' new')?.5:0); if(r>bestR){ bestR=r; bestB=b; } }
     if(opts.cuts||opts.plain) bestB='';   // plain: just the times and drops, one line a swimmer (Display in the app)
+    let net=0, nd=0;   // this swimmer's drops and gains, added up as the cells are drawn
     h+=`<tr><td><b>${esc(shortName(id))}</b>${bestB}</td>${evs.map(ev=>{ const c=cell[id+'|'+ev.idx]; if(!c) return `<td class="r muted ${ev.idx===lastEv?'hot':''}">—</td>`;
       const pb=priorBest(id,ev,ev.course,null,dayStart(m)-1,!!m.practice); const sd=!pb&&!m.practice?((m.entries.find(x=>x.id===c.id)||{}).seed):null; const d=pb?c.best-pb.time:sd!=null?c.best-sd:null;   // no earlier meet in Deckside: the drop is from their seed time
+      if(d!=null){ net+=d; nd++; }
       const tap=opts.plain&&c.id&&!m.party?` data-act="board-time" data-v="${esc(c.id)}"`:'';
-      return `<td class="r ${ev.idx===lastEv?'hot':''}"${tap}><span class="bt">${fmt(c.best)}${c.rec?'<span class="recstar">*</span>':''}</span>${opts.cuts?(()=>{ const b=cutBadge(id,ev,c.best,pb&&pb.time); return b?`<span class="bcut">${b}</span>`:''; })():''}${d!=null?`<span class="bd ${dClass(d)}">${fmtDiff(d)}</span>`:''}${c.n>1&&!opts.plain?`<span class="bd">${c.n} swims</span>`:''}</td>`; }).join('')}</tr>`;
+      return `<td class="r ${ev.idx===lastEv?'hot':''}"${tap}><span class="bt">${fmt(c.best)}${c.rec?'<span class="recstar">*</span>':''}</span>${opts.cuts?(()=>{ const b=cutBadge(id,ev,c.best,pb&&pb.time); return b?`<span class="bcut">${b}</span>`:''; })():''}${d!=null?`<span class="bd ${dClass(d)}">${fmtDiff(d)}</span>`:''}${c.n>1&&!opts.plain?`<span class="bd">${c.n} swims</span>`:''}</td>`; }).join('')}${opts.plain?`<td class="r tot">${nd?`<span class="bt ${dClass(net)}">${fmtDiff(Math.round(net*100)/100)}</span>`:'<span class="muted">—</span>'}</td>`:''}</tr>`;
   }
   return h+'</tbody></table>';
 }
@@ -2980,10 +2993,11 @@ function viewDisplay(m){
   /* in the app, Display is just the board: everyone's times today filling the screen, one column on a phone held up,
      two side by side when there's room. Board mode (a TV or laptop) keeps its own views. */
   if(!UI.kiosk){
-    const top=`<div class="disp-head db-head"><div class="eyebrow">${esc(m?m.name:'Deckside')}</div><div class="row">${UI.updReady?'<button class="btn upd-now" data-act="app-update">New version ready · tap to update</button>':''}${isFullScreen()?'':'<button class="btn sm ghost" data-act="fullscreen">Full screen</button>'}<button class="btn sm ghost" data-act="kiosk-on">Board mode</button></div></div>`;
+    let top=`<div class="disp-head db-head"><div class="eyebrow">${esc(m?m.name:'Deckside')}</div><div class="row">${UI.updReady?'<button class="btn upd-now" data-act="app-update">New version ready · tap to update</button>':''}${isFullScreen()?'':'<button class="btn sm ghost" data-act="fullscreen">Full screen</button>'}<button class="btn sm ghost" data-act="kiosk-on">Board mode</button></div></div>`;
     const parts=m?boardParts(m,{plain:true}):[];
     if(!parts.length) return `<div class="disp" id="disp">${top}<section class="dboard dempty"><h2>No times yet</h2><p>Times show up here as soon as the first heat finishes.</p></section></div>`;
     const rec=parts.some(t=>t.includes('recstar'))?'<p class="reclegend"><span class="recstar">*</span> New White Group record</p>':'';
+    const tt=boardTotals(m); if(tt) top=top.replace('<div class="row">',`<div class="db-tot"><span class="drop">Dropped ${fmt(tt.drop)}</span><span class="gain">Gained ${fmt(tt.gain)}</span><b class="${dClass(tt.gain-tt.drop)}">Net ${fmtDiff(Math.round((tt.gain-tt.drop)*100)/100)}</b></div><div class="row">`);
     return `<div class="disp dispboard" id="disp">${top}<div class="disp-body">${parts.map(t=>`<section class="dboard fullboard">${t}</section>`).join('')}</div>${rec}</div>`;
   }
   const dm=(UI.dispMode==='records'?'times':UI.dispMode)||'times'; // Records lives on its own page now
@@ -3059,7 +3073,7 @@ function fitDisplay(){
   el.style.height='auto';
   const tb=el.closest('.tile .tbody');
   const avail=tb&&document.body.classList.contains('tablemode')?Math.max(120,tb.clientHeight-(el.getBoundingClientRect().top-tb.getBoundingClientRect().top+tb.scrollTop)-14):window.innerHeight-el.getBoundingClientRect().top-navH-(document.fullscreenElement||UI.kiosk?10:20);
-  let nmChk=true; el.classList.remove('nmwrap');
+  let nmChk=true; el.classList.remove('nmwrap','wrapd');
   const isB=el.classList.contains('dispboard'), cellsFit=()=>!isB||[...el.querySelectorAll('.board td')].every(td=>td.scrollWidth<=td.clientWidth+1);   // the board's columns are fixed, so a time too wide for its cell would run into the next one
   const fits=fs=>{ el.style.setProperty('--fs',fs+'px'); return el.scrollHeight<=avail+1&&el.scrollWidth<=el.clientWidth+1&&cellsFit()&&[...el.querySelectorAll('.dboard,.latest,.dl-names,.dheats-top'+(nmChk?',.lt-nm':''))].every(d=>d.scrollWidth<=d.clientWidth+1); };
   const best=()=>{ let lo=6,hi=120; for(let i=0;i<16;i++){ const mid=(lo+hi)/2; if(fits(mid)) lo=mid; else hi=mid; } return lo; };
@@ -3073,6 +3087,7 @@ function fitDisplay(){
   // full names on one line if that doesn't shrink the board much; otherwise let long names wrap
   if(el.querySelector('.lt-nm')){ nmChk=false; el.classList.add('nmwrap'); const w=best(); if(w>lo*1.2) lo=w; else { el.classList.remove('nmwrap'); } nmChk=true; }
   // the board never hides a swimmer: if it can't all fit even at the smallest size (a phone on its side), keep it readable and let it scroll
+  if(isB&&!fits(lo)&&el.querySelector('.board .bd')){ el.classList.add('wrapd'); const w=best(); if(fits(w)) lo=w; }
   if(isB&&!fits(lo)){ let a=6,z=9; for(let i=0;i<10;i++){ const mid=(a+z)/2; el.style.setProperty('--fs',mid+'px'); if(cellsFit()) a=mid; else z=mid; } lo=a; el.classList.add('scrolls'); } else el.classList.remove('scrolls');
   el.style.setProperty('--fs',(Math.floor(lo*100)/100)+'px');
   el.style.height=avail+'px';
