@@ -154,6 +154,12 @@ html:fullscreen main{padding-block:20px}
 .disp.dispboard .disp-body:not(.split)>.dboard+.dboard thead{display:none}
 .disp.dispboard .board td[data-act]{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .bt-opts .btn{width:100%;justify-content:flex-start;min-height:48px}
+.rec-pick{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;margin-bottom:10px}
+.rec-pick .segs button{min-height:40px;padding-inline:16px;font-size:15px;font-weight:700}
+.rboard.c1 .rcol{max-width:none}
+.rboard.c1 .rrow{padding:8px 4px}
+.rboard.c1 .rr-t{font-size:20px}
+.rec-more{margin-top:12px}.rec-more>summary{cursor:pointer;font-weight:600;color:var(--muted)}
 .disp.dispboard .board th.tot,.disp.dispboard .board td.tot{width:14%}
 .disp.dispboard .board td.tot{border-left:1px solid var(--line)}
 .db-tot{order:3;display:flex;flex-wrap:wrap;gap:4px 14px;width:100%;font-size:14px;font-weight:700}
@@ -2078,7 +2084,7 @@ const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMo
 
 function blank(){ return {v:1,records:[],attendance:{},roster:[],standards:[],meets:{},meetOrder:[],active:null,tags:TAGS_DEFAULT.slice(),coreAt:0,deleted:[],demo:false}; }
 let S=null, localOK=true;
-const APP_V='122';   // keep in step with sw.js CACHE
+const APP_V='123';   // keep in step with sw.js CACHE
 const UI={secOpen:{},tab:'meet',sheet:null,hideDone:true,draft:null,armed:null};
 UI.quickStop=true;
 try{ UI.kiosk=localStorage.getItem(LS+'.kiosk')==='1'; }catch(e){}
@@ -2088,6 +2094,7 @@ let idleT=null; function boardWake(){ document.body.classList.remove('idle'); cl
 ['mousemove','pointerdown','keydown','touchstart'].forEach(t=>document.addEventListener(t,boardWake,{passive:true})); boardWake();
 try{ const t=sessionStorage.getItem('deckside.tab'); if(t){ UI.tab=t; sessionStorage.removeItem('deckside.tab'); } }catch(e){}
 try{ UI.dispMode=localStorage.getItem(LS+'.dmode')||'times'; }catch(e){}
+try{ UI.recGrp=localStorage.getItem(LS+'.rec-grp')||'A'; UI.recSex=localStorage.getItem(LS+'.rec-sex')||'M'; }catch(e){}   // the Records card opens on the last group picked
 try{ UI.grp=localStorage.getItem(DK+'.grp')||'all'; }catch(e){ UI.grp='all'; }
 try{ const q0=localStorage.getItem(DK+'.qs'); if(q0!=null) UI.quickStop=q0==='1'; }catch(e){}
 try{ UI.qsHidden=localStorage.getItem(DK+'.qsHide')==='1'; UI.secOpen=JSON.parse(localStorage.getItem(LS+'.secOpen')||'{}')||{}; }catch(e){}
@@ -3738,24 +3745,20 @@ function viewRecords(){
   if(UI.recTab==='best') return top+viewBest();
   if(UI.recTab==='rank') return top+viewRank();
   return top+viewRecBoard(); }
-function viewRecBoard(){ const top='';
-  const v=UI.recView||'all', rk=UI.recKind||'all'; const b=recordBoard(rk); const fresh=Date.now()-7*864e5;
-  const cats=v==='all'?REC_CATS:REC_CATS.filter(c=>c[0]===v);
-  const all=Object.values(b); const setN=cats.reduce((n,[g,sx])=>n+REC_EVENTS.filter(([k])=>b[g+sx+'|'+k]).length,0), totN=cats.length*REC_EVENTS.length;
-  const recent=rk==='all'?[]:all.filter(r=>!r.base).sort((x,y)=>(y.at||0)-(x.at||0));
-  let h=top+`<section class="rec-hero"><div class="pd-l"><div class="eyebrow">${esc(SPACE.name)}</div><div class="pd-title">${rk==='all'?'Team records':rk==='meet'?'Meet records':'Practice records'}</div>
-    <div class="pd-stats"><span><b>${setN}</b> of ${totN} set</span>${rk==='all'?'':`<span><b>${recent.length}</b> broken this season</span>`}${recent[0]?`<span class="pd-saved">Latest: ${esc(recent[0].name)} · ${esc(recEvName(recent[0].ev))} ${fmt(recent[0].time)}</span>`:''}</div></div>
-    <div class="pd-acts">${rk==='all'?'':`<button class="btn ${UI.recEdit?'primary':''}" data-act="rec-edit">${UI.recEdit?'Done':'Edit'}</button>`}</div></section>
-    <div class="row" style="justify-content:flex-end;margin:-4px 0 0"><button class="btn sm" data-act="copy-check">Copy records check</button></div>`;
+/* Records: pick the group and boys or girls at the top, and that one list fills the card. Everything else is under More. */
+function viewRecBoard(){
+  const g=UI.recGrp||'A', sx=UI.recSex||'M', rk=UI.recKind||'all'; const b=recordBoard(rk); const fresh=Date.now()-7*864e5;
+  const seg=(act,cur,opts)=>`<div class="segs" role="group">${opts.map(([x,t])=>`<button data-act="${act}" data-v="${x}" aria-pressed="${cur===x}">${t}</button>`).join('')}</div>`;
+  let h=`<div class="rec-pick">${seg('rec-grp',g,[['A','White A'],['B','White B']])}${seg('rec-sex',sx,[['M','Boys'],['F','Girls']])}</div>`;
   h+=recConfirmHTML(pendingRecords());
+  h+=recBoardHTML([[g,sx,(sx==='F'?'Girls':'Boys')+' · White '+g]],b,fresh,rk);
+  const all=Object.values(b), recent=rk==='all'?[]:all.filter(r=>!r.base).sort((x,y)=>(y.at||0)-(x.at||0));
+  h+=`<details class="rec-more" ${UI.recEdit||rk!=='all'?'open':''}><summary>More</summary><div class="stack" style="margin-top:10px">`;
   h+=`<div class="rfilter" role="group" aria-label="Which records">${[['all','Team'],['meet','Meets only'],['practice','Practice only']].map(([x,t])=>`<button data-act="rec-kind" data-v="${x}" aria-pressed="${rk===x}">${t}</button>`).join('')}</div>`;
-  h+=`<p class="hint" style="margin:0">${rk==='all'?'The fastest time each swimmer has ever done, from practices, meets and their saved best times. Same as #1 on Top 5. Updates on its own.':UI.recEdit?'Records you typed in can be removed or moved to the other board. A record from a swim is always the fastest real time: if the time is wrong, open that swim and fix or clear it.':rk==='practice'?'Fastest times from practices and race days go up on their own. Meet times never count here.':'Official times only. Load the results after a meet and new records go up on their own. Your watch times never count here.'}</p>`;
-  h+=`<div class="rfilter">${[['all','All groups'],['A','White A'],['B','White B']].map(([x,t])=>`<button data-act="rec-view" data-v="${x}" aria-pressed="${v===x}">${t}</button>`).join('')}</div>`;
-  h+=recBoardHTML(cats,b,fresh,rk);
-  if(rk==='all') return h;
-  h+=`<section class="stack"><div class="sec-h"><h2>Broken this season</h2><span class="small muted">${recent.length}</span></div>`;
-  h+=recent.length?`<div class="rbroke">${recent.map(r=>`<div class="rb1"><div class="rb-top"><span class="rb-t">${fmt(r.time)}</span><span class="rb-cat">${esc(recCatName(r.grp,r.g))} · ${esc(recEvName(r.ev))}</span></div><b class="rb-n">${esc(r.name)}</b><span class="small muted">${esc(recDate(r.date))}${r.was?' · was '+fmt(r.was.time)+' ('+esc(r.was.name)+')':r.was===null?' · first record':''}</span></div>`).join('')}</div>`:`<div class="card empty"><p style="margin:0">No records broken in the app yet. When someone breaks one at practice, you confirm it and it shows up here.</p></div>`;
-  return h+'</section>';
+  h+=`<p class="hint" style="margin:0">${rk==='all'?'The fastest time each swimmer has ever done, from practices, meets and their saved best times. Updates on its own.':rk==='practice'?'Fastest times from practices and race days. Meet times never count here.':'Official times only, from meet results you load.'}</p>`;
+  h+=`<div class="row" style="gap:8px">${rk==='all'?'':`<button class="btn sm ${UI.recEdit?'primary':''}" data-act="rec-edit">${UI.recEdit?'Done':'Edit records'}</button>`}<button class="btn sm" data-act="copy-check">Copy records check</button></div>`;
+  if(rk!=='all') h+=`<div class="sec-h"><h2>Broken this season</h2><span class="small muted">${recent.length}</span></div>`+(recent.length?`<div class="rbroke">${recent.map(r=>`<div class="rb1"><div class="rb-top"><span class="rb-t">${fmt(r.time)}</span><span class="rb-cat">${esc(recCatName(r.grp,r.g))} · ${esc(recEvName(r.ev))}</span></div><b class="rb-n">${esc(r.name)}</b><span class="small muted">${esc(recDate(r.date))}${r.was?' · was '+fmt(r.was.time)+' ('+esc(r.was.name)+')':r.was===null?' · first record':''}</span></div>`).join('')}</div>`:'<p class="hint" style="margin:0">No records broken in the app yet.</p>');
+  return h+'</div></details>';
 }
 const evTitle=(m,ev)=>!m.practice&&ev.title?(ev.num?'#'+ev.num+' · ':'')+ev.title:ev.dist+' '+STROKE_NAME[ev.stroke];
 /* ---------- Heats card: same look as the Display's heats board, plus each lane's time ---------- */
@@ -5316,7 +5319,7 @@ document.addEventListener('click',async ev=>{
     case 'app-update': { appReload(); break; }
     case 'kiosk-on': { UI.kiosk=true; try{ localStorage.setItem(LS+'.kiosk','1'); }catch(e){} if(UI.sheet){ UI.sheet=null; $('#sheet').hidden=true; } UI.tab='display'; render(); keepAwake(true); try{ if(document.fullscreenEnabled&&!document.fullscreenElement) await document.documentElement.requestFullscreen(); }catch(e){} break; }
     case 'kiosk-exit': { if(!arm('kiosk-exit')){ render(); break; } UI.kiosk=false; try{ localStorage.removeItem(LS+'.kiosk'); }catch(e){} try{ if(document.fullscreenElement) await document.exitFullscreen(); }catch(e){} keepAwake(false); UI.tab='setup'; render(); break; }
-    case 'rec-grp': UI.recGrp=v; render(); break;
+    case 'rec-grp': UI.recGrp=v; try{ localStorage.setItem(LS+'.rec-grp',v); }catch(e){} render(); break;   // Records card and the records editor share it
     case 'cur-grp': S.curGrp=v; UI.grpNag=false; if(UI.quick) UI.quick.ids=groupIds(attList(todayISO())); if(v&&hasGroups()) UI.grp=v; UI.lineup=null;
       { const pid=practiceId(); if(S.meets[pid]&&m&&m.practice&&m.id!==pid){ S.active=pid; save('core'); UI.sheet?renderSheet():render(); toast('Showing White '+v+' race day'); break; } }
       save('core');
@@ -5376,6 +5379,7 @@ document.addEventListener('click',async ev=>{
     case 'cut-g': UI.cutG=v; render(); break;
     case 'load-usa10': { const n=loadUsa10u(); render(); toast(n+' qualifying times loaded'); break; }
     case 'rec-view': UI.recView=v; render(); break;
+    case 'rec-sex': UI.recSex=v; try{ localStorage.setItem(LS+'.rec-sex',v); }catch(e){} render(); break;
     case 'go-records': UI.tab='setup'; UI.secOpen.recs=true; if(UI.sheet){ UI.sheet=null; $('#sheet').hidden=true; } render(); setTimeout(()=>{ const el=$('#setup-records'); if(el) el.scrollIntoView({block:'start'}); },30); break;
     case 'rec-del': { if(!arm('rec-'+b.dataset.i)){ renderSheet(); break; } S.records=(S.records||[]).filter(r=>(r.grp+r.g+'|'+r.ev)!==v); save('core'); renderSheet(); break; }
     case 'copy-recs': { const txt=recordsText(); try{ await navigator.clipboard.writeText(txt); toast('Records copied'); }catch(e){ const t=$('#rec-text'); if(t){ t.value=txt; t.select(); } toast('Select all and copy'); } break; }
