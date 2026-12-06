@@ -133,6 +133,25 @@ html:fullscreen main{padding-block:20px}
 .lt-clock{font-family:var(--display);font-weight:700;font-size:3.6em;line-height:1;font-variant-numeric:tabular-nums}
 .bsplit{display:grid;grid-template-columns:1fr 1fr;gap:.8em}
 .disp .dboard{overflow:hidden}
+/* Display in the app: just the board. Halves side by side, or stacked as one table with one header row */
+.disp.dispboard{gap:.5em}
+.disp.dispboard.scrolls{overflow-y:auto}
+.disp.dispboard .board{width:100%;table-layout:fixed}   /* fixed columns: two halves one under the other line up as one table */
+.disp.dispboard .board th:first-child,.disp.dispboard .board td:first-child{width:26%}
+.disp.dispboard .board th{padding:.25em .3em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.disp.dispboard .board td{padding:.12em .3em;line-height:1.05}
+.disp.dispboard .board td:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.disp.dispboard .board td b{font-size:1.3em}
+.disp.dispboard .board .bt{font-size:1.7em;line-height:1}
+.disp.dispboard .dboard{padding:.2em .3em}
+.disp.dispboard .disp-body.split{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.disp.dispboard .disp-body:not(.split){gap:0}
+.disp.dispboard .disp-body:not(.split)>.dboard:not(:last-child){border-bottom-left-radius:0;border-bottom-right-radius:0;padding-bottom:0}
+.disp.dispboard .disp-body:not(.split)>.dboard+.dboard{border-top-left-radius:0;border-top-right-radius:0;padding-top:0}
+.disp.dispboard .disp-body:not(.split)>.dboard+.dboard thead{display:none}
+.disp.dispboard .board .bcut,.disp.dispboard .board .bd{display:inline-block;margin:0 0 0 .25em;vertical-align:middle}   /* cut and drop share one line under the time */
+.disp.dispboard .board .bcut:first-of-type{margin-left:0}
+.db-head{flex-wrap:wrap;align-items:center}
 .disp .dboard{background:var(--surface);border-radius:.9em;box-shadow:var(--shadow);padding:.3em .4em}
 .disp .dboard h2{font-family:var(--display);font-size:1.3em;text-transform:uppercase;padding:.3em .5em 0}
 .disp .board th{font-size:.75em;padding:.4em .6em}
@@ -2845,6 +2864,14 @@ function boardData(m){
     if(c.bh==null||h<c.bh){ c.bh=h; c.best=t; c.rec=false; } if(h===c.bh&&!e.relay&&isStar(m,e)) c.rec=true; }
   return {evs,ids,cell};
 }
+/* the board in one piece, or two halves for a long list, so the halves can sit side by side on a wide screen
+   or one under the other on a phone held up (fitDisplay picks whichever shows the times biggest) */
+function boardParts(m,opts){ const bd=boardData(m); let evs=bd.evs; const cell=bd.cell;
+  const ck=currentHeat(m); const lastH=ck?m.heats.find(x=>x.k===ck):m.heats[m.heats.length-1]; const lastEv=lastH?lastH.ev:null;
+  const ids=bd.ids.filter(id=>evs.some(ev=>cell[id+'|'+ev.idx])); evs=evs.filter(ev=>ev.idx===lastEv||ids.some(id=>cell[id+'|'+ev.idx]));
+  if(!ids.length) return [];
+  const half=ids.length>12?Math.ceil(ids.length/2):ids.length;
+  return [ids.slice(0,half),ids.slice(half)].filter(p=>p.length).map(p=>boardTable({...m,__ids:p,__evs:evs},1,false,opts)); }
 function boardTable(m,cols,compact,opts){ opts=opts||{};
   const bd=boardData(m); let {evs,cell}=bd; let allIds=bd.ids;
   const ck=currentHeat(m); const lastH=ck?m.heats.find(x=>x.k===ck):m.heats[m.heats.length-1]; const lastEv=lastH?lastH.ev:null;
@@ -2856,10 +2883,10 @@ function boardTable(m,cols,compact,opts){ opts=opts||{};
   for(const id of ids){
     let bestB='',bestR=-1; for(const ev of evs){ const c=cell[id+'|'+ev.idx]; if(!c) continue; const pb=priorBest(id,ev,ev.course,null,dayStart(m)-1,!!m.practice); const b=cutBadge(id,ev,c.best,pb&&pb.time); if(!b) continue;
       const r=CUT_ORDER.indexOf((b.match(/>(?:NEW )?([AB]+)</)||[])[1])+(b.includes(' new')?.5:0); if(r>bestR){ bestR=r; bestB=b; } }
-    if(opts.cuts) bestB='';
+    if(opts.cuts||opts.plain) bestB='';   // plain: just the times, one line a swimmer (Display in the app)
     h+=`<tr><td><b>${esc(shortName(id))}</b>${bestB}</td>${evs.map(ev=>{ const c=cell[id+'|'+ev.idx]; if(!c) return `<td class="r muted ${ev.idx===lastEv?'hot':''}">—</td>`;
       const pb=priorBest(id,ev,ev.course,null,dayStart(m)-1,!!m.practice); const d=pb?c.best-pb.time:null;
-      return `<td class="r ${ev.idx===lastEv?'hot':''}"><span class="bt">${fmt(c.best)}${c.rec?'<span class="recstar">*</span>':''}</span>${opts.cuts?(()=>{ const b=cutBadge(id,ev,c.best,pb&&pb.time); return b?`<span class="bcut">${b}</span>`:''; })():''}${d!=null?`<span class="bd ${dClass(d)}">${fmtDiff(d)}</span>`:''}${c.n>1?`<span class="bd">${c.n} swims</span>`:''}</td>`; }).join('')}</tr>`;
+      return `<td class="r ${ev.idx===lastEv?'hot':''}"><span class="bt">${fmt(c.best)}${c.rec?'<span class="recstar">*</span>':''}</span>${opts.cuts?(()=>{ const b=cutBadge(id,ev,c.best,pb&&pb.time); return b?`<span class="bcut">${b}</span>`:''; })():''}${d!=null&&!opts.plain?`<span class="bd ${dClass(d)}">${fmtDiff(d)}</span>`:''}${c.n>1&&!opts.plain?`<span class="bd">${c.n} swims</span>`:''}</td>`; }).join('')}</tr>`;
   }
   return h+'</tbody></table>';
 }
@@ -2943,6 +2970,15 @@ function viewDisplay(m){
   if(m){ const rk=Object.keys(m.timers||{}).find(k=>{ const T=m.timers[k]; return T&&T.t0&&!T.done; });
     if(rk&&UI.seenRun!==m.id+'|'+rk+'|'+m.timers[rk].t0){ UI.seenRun=m.id+'|'+rk+'|'+m.timers[rk].t0; if(UI.dispMode&&UI.dispMode!=='times'){ UI.dispMode='times'; try{ localStorage.setItem(LS+'.dmode','times'); }catch(e){} } } }
   const live=sync.db?(sync.status==='offline'?'<span class="chip blocks">Offline · will catch up</span>':`<span class="chip done">Live · v${APP_V}</span>`):`<span class="chip later">Not live on this device · v${APP_V}</span>`;
+  /* in the app, Display is just the board: everyone's times today filling the screen, one column on a phone held up,
+     two side by side when there's room. Board mode (a TV or laptop) keeps its own views. */
+  if(!UI.kiosk){
+    const top=`<div class="disp-head db-head"><div class="eyebrow">${esc(m?m.name:'Deckside')}</div><div class="row">${UI.updReady?'<button class="btn upd-now" data-act="app-update">New version ready · tap to update</button>':''}${isFullScreen()?'':'<button class="btn sm ghost" data-act="fullscreen">Full screen</button>'}<button class="btn sm ghost" data-act="kiosk-on">Board mode</button></div></div>`;
+    const parts=m?boardParts(m,{plain:true}):[];
+    if(!parts.length) return `<div class="disp" id="disp">${top}<section class="dboard dempty"><h2>No times yet</h2><p>Times show up here as soon as the first heat finishes.</p></section></div>`;
+    const rec=parts.some(t=>t.includes('recstar'))?'<p class="reclegend"><span class="recstar">*</span> New White Group record</p>':'';
+    return `<div class="disp dispboard" id="disp">${top}<div class="disp-body">${parts.map(t=>`<section class="dboard fullboard">${t}</section>`).join('')}</div>${rec}</div>`;
+  }
   const dm=(UI.dispMode==='records'?'times':UI.dispMode)||'times'; // Records lives on its own page now
   const head=`<div class="disp-head"><div><div class="eyebrow">${esc(m?m.name:'Deckside')}</div></div><div class="row"><span class="segs" role="group" aria-label="Show"><button data-act="disp-mode" data-v="times" aria-pressed="${dm==='times'&&!(m&&m.board)}">Times</button>${m?`<button data-act="disp-mode" data-v="board" aria-pressed="${dm==='board'&&!m.board}">Board</button>`:''}${m&&m.plan?`<button data-act="disp-mode" data-v="heats" aria-pressed="${!!(m.board&&m.board.mode==='heats')}">Heats</button>`:''}${m&&m.practice?`<button data-act="disp-mode" data-v="drops" aria-pressed="${dm==='drops'&&!m.board}">Drops</button>`:''}<button data-act="disp-mode" data-v="goal" aria-pressed="${dm==='goal'&&!(m&&m.board)}">Goal</button></span>${live}${UI.updReady?'<button class="btn upd-now" data-act="app-update">New version ready · tap to update</button>':''}${m&&!UI.kiosk&&hmHeats(m).length?`<button class="btn sm" data-act="hm-open">Heats mode</button>`:''}${isFullScreen()?'':'<button class="btn sm" data-act="fullscreen">Full screen</button>'}${UI.kiosk?`<button class="btn sm ${UI.armed==='kiosk-exit'?'danger armed':''}" data-act="kiosk-exit">${UI.armed==='kiosk-exit'?'Tap again to exit':'Exit board'}</button>`:`<button class="btn sm" data-act="kiosk-on">Board mode</button>`}</div></div>`;
   if(UI.kiosk&&!sync.db) return `<div class="disp" style="gap:16px">${head}<div class="card empty"><h3>Not connected to your phone</h3><p>To show live times here, turn on sync in Settings on this device and on your phone, with the same email and password. Tap Exit board to get to Settings.</p></div></div>`;
@@ -3007,6 +3043,7 @@ function viewDisplay(m){
   return wrap(strip+`<div class="disp-body ${latest&&t?'split':''}">${latest}${t?`<section class="dboard tbl-wrap"><h2>Results</h2>${t}</section>`:''}</div>`+(anyRec?'<p class="reclegend"><span class="recstar">*</span> New White Group record</p>':''));
 }
 /* shrink or grow the display text so everything fits on one screen */
+/* the board's two halves can sit side by side from 520 wide (a phone on its side); other display views need 760 */
 function fitDisplay(){
   const el=document.getElementById('disp'); if(!el||!cardShown('display')) return;
   const body=el.querySelector('.disp-body');
@@ -3016,17 +3053,20 @@ function fitDisplay(){
   const tb=el.closest('.tile .tbody');
   const avail=tb&&document.body.classList.contains('tablemode')?Math.max(120,tb.clientHeight-(el.getBoundingClientRect().top-tb.getBoundingClientRect().top+tb.scrollTop)-14):window.innerHeight-el.getBoundingClientRect().top-navH-(document.fullscreenElement||UI.kiosk?10:20);
   let nmChk=true; el.classList.remove('nmwrap');
-  const fits=fs=>{ el.style.setProperty('--fs',fs+'px'); return el.scrollHeight<=avail+1&&el.scrollWidth<=el.clientWidth+1&&[...el.querySelectorAll('.dboard,.latest,.dl-names,.dheats-top'+(nmChk?',.lt-nm':''))].every(d=>d.scrollWidth<=d.clientWidth+1); };
+  const isB=el.classList.contains('dispboard'), cellsFit=()=>!isB||[...el.querySelectorAll('.board td')].every(td=>td.scrollWidth<=td.clientWidth+1);   // the board's columns are fixed, so a time too wide for its cell would run into the next one
+  const fits=fs=>{ el.style.setProperty('--fs',fs+'px'); return el.scrollHeight<=avail+1&&el.scrollWidth<=el.clientWidth+1&&cellsFit()&&[...el.querySelectorAll('.dboard,.latest,.dl-names,.dheats-top'+(nmChk?',.lt-nm':''))].every(d=>d.scrollWidth<=d.clientWidth+1); };
   const best=()=>{ let lo=6,hi=120; for(let i=0;i<16;i++){ const mid=(lo+hi)/2; if(fits(mid)) lo=mid; else hi=mid; } return lo; };
   let lo; const dh=el.querySelector('.dheats');
   if(dh){ const n=+dh.dataset.n; const opts=[...new Set([Math.min(n,4),Math.ceil(n/2),n>=3?3:n].filter(x=>x>=1))]; let bestFs=0,bestC=opts[0];
     for(const c of opts){ dh.style.setProperty('--hc',c); const f=best(); if(f>bestFs){ bestFs=f; bestC=c; } }
     dh.style.setProperty('--hc',bestC); lo=bestFs; }
-  else if(two){ body.classList.add('split'); const a=el.clientWidth>=760?best():0; body.classList.remove('split'); const b=best();
-    if(a>b){ body.classList.add('split'); lo=a; } else lo=b; }
+  else if(two){ body.classList.add('split'); const a=el.clientWidth>=(el.classList.contains('dispboard')?520:760)?best():0; body.classList.remove('split'); const b=best();
+    if(a>b||(a&&a===b&&el.classList.contains('dispboard'))){ body.classList.add('split'); lo=a; } else lo=b; }
   else lo=best();
   // full names on one line if that doesn't shrink the board much; otherwise let long names wrap
   if(el.querySelector('.lt-nm')){ nmChk=false; el.classList.add('nmwrap'); const w=best(); if(w>lo*1.2) lo=w; else { el.classList.remove('nmwrap'); } nmChk=true; }
+  // the board never hides a swimmer: if it can't all fit even at the smallest size (a phone on its side), keep it readable and let it scroll
+  if(isB&&!fits(lo)){ let a=6,z=9; for(let i=0;i<10;i++){ const mid=(a+z)/2; el.style.setProperty('--fs',mid+'px'); if(cellsFit()) a=mid; else z=mid; } lo=a; el.classList.add('scrolls'); } else el.classList.remove('scrolls');
   el.style.setProperty('--fs',(Math.floor(lo*100)/100)+'px');
   el.style.height=avail+'px';
 }
