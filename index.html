@@ -236,6 +236,13 @@ textarea{resize:vertical;min-height:120px;font-family:ui-monospace,SFMono-Regula
 
 /* timer */
 .tm-clock{font-family:var(--display);font-weight:700;font-size:min(22vw,112px);line-height:.95;text-align:center;letter-spacing:.01em}
+.tm-add{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin:-2px 0 4px}
+.tm-add .btn{min-height:36px;min-width:52px;font-weight:700}
+.swap-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:var(--blocks);color:var(--blocks-ink);font-size:14px;line-height:1.3}
+.splitbtn.swapto{background:var(--blocks);color:var(--blocks-ink)}
+.qb.swapto{background:var(--blocks);color:var(--blocks-ink)}
+.qb.swapsrc{outline:3px solid var(--blocks);outline-offset:-3px}
+.lane .t[data-act="tm-resume"]{cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .tm-head{text-align:center;display:flex;flex-direction:column;gap:4px}
 .startbtn{touch-action:manipulation;width:100%;min-height:120px;border-radius:18px;border:0;background:var(--good);color:var(--surface);font-family:var(--display);font-weight:700;font-size:44px;letter-spacing:.06em;text-transform:uppercase}
 .lane{background:var(--surface);border-radius:16px;box-shadow:var(--shadow);padding:12px;display:flex;flex-direction:column;gap:10px}
@@ -1130,6 +1137,7 @@ label.toggle{min-height:40px}
 #dqp .dqp-f{display:flex;justify-content:flex-end}
 #dqp .dqp-run{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:8px 0}#dqp .dqp-run>span{font-size:13px;color:var(--muted);font-weight:700}
 #dqp .dqp-stops{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}#dqp .dqp-stop{flex:0 0 auto;min-height:52px;min-width:84px;border-radius:12px;border:0;background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:800;font-size:15px;padding:6px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:manipulation}#dqp .dqp-stop i{font-style:normal;font-size:12px;opacity:.85}
+.toast{pointer-events:none} .toast .toast-undo{pointer-events:auto}   /* a tap on the message goes through to the lane under it: a stop is never lost to a toast */
 .toast-undo{margin-left:12px;border:0;background:transparent;color:var(--blocks);font:inherit;font-weight:800;text-decoration:underline;padding:6px 4px;cursor:pointer}
 .qs-dq{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.qs-dq .dqbtn{min-width:0;padding:0 10px}
 .dq-why{color:var(--bad);font-weight:700;margin-right:auto}
@@ -2041,7 +2049,7 @@ const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMo
 
 function blank(){ return {v:1,records:[],attendance:{},roster:[],standards:[],meets:{},meetOrder:[],active:null,tags:TAGS_DEFAULT.slice(),coreAt:0,deleted:[],demo:false}; }
 let S=null, localOK=true;
-const APP_V='116';   // keep in step with sw.js CACHE
+const APP_V='117';   // keep in step with sw.js CACHE
 const UI={secOpen:{},tab:'meet',sheet:null,hideDone:true,draft:null,armed:null};
 UI.quickStop=true;
 try{ UI.kiosk=localStorage.getItem(LS+'.kiosk')==='1'; }catch(e){}
@@ -2081,7 +2089,10 @@ try{ UI.autoHide=localStorage.getItem(LS+'.autoHide')!=='0'; }catch(e){ UI.autoH
 UI.table=UI.table.filter(x=>!UI.hidden.includes(x));
 function saveHidden(){ try{ localStorage.setItem(LS+'.hiddenCards',JSON.stringify(UI.hidden)); }catch(e){} }
 function saveTable(){ try{ localStorage.setItem(LS+'.table',JSON.stringify(UI.table)); if(UI.tab) localStorage.setItem(LS+'.tab',UI.tab); }catch(e){} }
-const isWide=()=>window.innerWidth>=900;
+/* a phone on its side can be over 900 wide, but it is still a phone: one card at a time, never split screen.
+   A phone's screen is under 600 on its short side, a tablet's or computer's is not. */
+const isPhone=()=>{ try{ return Math.min(screen.width,screen.height)<600; }catch(e){ return false; } };
+const isWide=()=>window.innerWidth>=900&&!isPhone();
 /* split screen: on a computer, the cards on the table share the screen. Off = one card at a time, like the phone. */
 try{ UI.split=localStorage.getItem(LS+'.split')!=='0'; }catch(e){ UI.split=true; }
 const splitOn=()=>isWide()&&UI.split!==false;
@@ -2305,18 +2316,36 @@ function mergeMeet(a,b){
   const hk=new Set(M.heats.map(x=>x.k));
   for(const e of O.entries||[]){ if(M.entries.some(x=>x.id===e.id)||gone['e:'+e.id]||!hk.has(e.hk)||map[e.ev]==null) continue; M.entries.push({...clone(e),ev:map[e.ev]}); }
   if(Object.keys(gone).length) M.entries=M.entries.filter(e=>!gone['e:'+e.id]);
-  for(const k in (O.timers||{})){ const OT=O.timers[k], MT=M.timers[k], g=gone['t:'+k]||0; if(!hk.has(k)) continue;
-    if(!MT){ if((OT.t0||0)>g) M.timers[k]=clone(OT); continue; }
-    if(MT.t0===OT.t0){ MT.fin={...(OT.fin||{}),...(MT.fin||{})}; MT.laps=MT.laps||{}; for(const id in (OT.laps||{})) if(!MT.laps[id]||OT.laps[id].length>MT.laps[id].length) MT.laps[id]=clone(OT.laps[id]); if(OT.done&&!MT.done){ MT.done=true; MT.doneAt=OT.doneAt; } }
-    else if((OT.t0||0)>(MT.t0||0)) M.timers[k]=clone(OT); }
-  for(const k in M.timers) if((gone['t:'+k]||0)>=(M.timers[k].t0||0)&&gone['t:'+k]) delete M.timers[k];
+  const run=T=>T.s0||T.t0||0;   // the real tap on Start, even after seconds were added for a late start
+  for(const k in (O.timers||{})){ let OT=O.timers[k]; const MT=M.timers[k], g=gone['t:'+k]||0; if(!hk.has(k)) continue;
+    if(!MT){ if(run(OT)>g) M.timers[k]=clone(OT); continue; }
+    if(MT.t0!==OT.t0&&run(MT)===run(OT)){   // one heat, but a copy added seconds for a late start: the latest change wins, and the taps in the other copy move with it
+      const to=(OT.addAt||0)>(MT.addAt||0)?OT:MT, fr=to===OT?MT:OT, d=fr.t0-to.t0, mv=T=>{ for(const id in (T.laps||{})) T.laps[id]=T.laps[id].map(x=>x+d); };
+      if(to===OT){ mv(MT); MT.t0=OT.t0; MT.s0=OT.s0; MT.add=OT.add; MT.addAt=OT.addAt; } else { OT=clone(OT); mv(OT); OT.t0=MT.t0; } }
+    if(MT.t0===OT.t0){ MT.fin=MT.fin||{}; MT.laps=MT.laps||{}; const me=MT.ed||{}, oe=OT.ed||{};
+      for(const id of new Set([...Object.keys(OT.laps||{}),...Object.keys(OT.fin||{}),...Object.keys(oe)])){
+        if((me[id]||0)>(oe[id]||0)) continue;   // a lane taken back (undo or resume) here more recently: the lane in this copy stands
+        if((oe[id]||0)>(me[id]||0)){ if(OT.laps&&OT.laps[id]) MT.laps[id]=clone(OT.laps[id]); else delete MT.laps[id]; if(OT.fin&&OT.fin[id]) MT.fin[id]=true; else delete MT.fin[id]; continue; }
+        if(OT.fin&&OT.fin[id]) MT.fin[id]=true; if(OT.laps&&OT.laps[id]&&(!MT.laps[id]||OT.laps[id].length>MT.laps[id].length)) MT.laps[id]=clone(OT.laps[id]); }
+      const ed={...me}; for(const id in oe) ed[id]=Math.max(ed[id]||0,oe[id]); if(Object.keys(ed).length) MT.ed=ed;
+      const last=E=>Math.max(0,...Object.values(E));
+      if(OT.done&&!MT.done&&!(last(me)>(OT.doneAt||0))){ MT.done=true; MT.doneAt=OT.doneAt; }   // ...unless a lane was put back on the clock here after that copy ended
+      else if(MT.done&&!OT.done&&last(oe)>(MT.doneAt||0)){ MT.done=false; delete MT.doneAt; } }
+    else if(run(OT)>run(MT)) M.timers[k]=clone(OT); }
+  for(const k in M.timers) if((gone['t:'+k]||0)>=run(M.timers[k])&&gone['t:'+k]) delete M.timers[k];
   /* two phones timing one heat: once every lane has a finish from either phone, the heat is done */
   for(const k in M.timers){ const T=M.timers[k]; if(!T||T.done||!T.t0) continue; const es=M.entries.filter(e=>e.hk===k); if(es.length&&es.every(e=>T.fin&&T.fin[e.id])){ T.done=true; T.doneAt=Math.max(...es.map(e=>{ const a=T.laps&&T.laps[e.id]; return T.t0+(a&&a.length?a[a.length-1]:0)+((e.offset||0)*1000); })); } }
   const oIds=new Set((O.entries||[]).map(e=>e.id));
+  /* when each copy last took back the stop for this swim (undo or resume): only counts when both copies have the same run of that heat */
+  const laneEds=id=>{ const e=M.entries.find(x=>x.id===id), tN=e&&newer.timers&&newer.timers[e.hk], tO=e&&O.timers&&O.timers[e.hk];
+    if(!tN||!tO||run(tN)!==run(tO)) return [0,0]; return [tN.ed&&tN.ed[id]||0, tO.ed&&tO.ed[id]||0]; };
   for(const id in (O.swims||{})){ const OS=O.swims[id], MS=M.swims[id];
     if(!MS){ M.swims[id]=clone(OS); continue; }
     if(!oIds.has(id)) continue;   // a leftover time whose swim isn't in that copy can't be checked, so it never replaces one here
-    if(OS.time!=null&&(MS.time==null||(OS.at||0)>(MS.at||0))){ Object.assign(MS,{time:OS.time,splits:OS.splits?clone(OS.splits):undefined,splitDist:OS.splitDist,at:OS.at}); if(OS.dq!=null) MS.dq=OS.dq; if(OS.official!=null) MS.official=OS.official; for(const f of ['src','by','own']){ if(OS[f]===undefined) delete MS[f]; else MS[f]=clone(OS[f]); } }
+    const [eN,eO]=laneEds(id);   // a lane put back on the clock: the copy that did it last decides the time
+    if(eN>eO) {}
+    else if(eO>eN&&OS.time==null){ delete MS.time; delete MS.splits; }
+    else if(OS.time!=null&&(eO>eN||MS.time==null||(OS.at||0)>(MS.at||0))){ Object.assign(MS,{time:OS.time,splits:OS.splits?clone(OS.splits):undefined,splitDist:OS.splitDist,at:OS.at}); if(OS.dq!=null) MS.dq=OS.dq; if(OS.official!=null) MS.official=OS.official; for(const f of ['src','by','own']){ if(OS[f]===undefined) delete MS[f]; else MS[f]=clone(OS[f]); } }
     if((!MS.tags||!MS.tags.length)&&OS.tags&&OS.tags.length) MS.tags=clone(OS.tags); if(!MS.note&&OS.note) MS.note=OS.note; if(!MS.rec&&OS.rec&&MS.time===OS.time) MS.rec=OS.rec; }
   for(const id in M.swims){ const g=gone['s:'+id]; const sw=M.swims[id]; if(g&&sw.time!=null&&(sw.at||0)<=g){ delete sw.time; delete sw.splits; } }
   if(O.plan&&(!M.plan||(O.plan.at||0)>(M.plan.at||0))) M.plan=clone(O.plan);
@@ -4435,6 +4464,9 @@ function sheetTimer(m,hk){
   const est=estimates(m);
   let h=`<div class="tm-head"><div class="eyebrow">${m.practice?(hh.planHeat?esc(heatLabel(m,hk))+' of '+m.plan.H:(m.lesson?'Lesson · Set ':'Practice · Set ')+(i+1)):`E${esc(ev.num)} · Heat ${hh.heat}${hh.of?' of '+hh.of:''}${hh.est?' (est.)':''}${m.party?'':' · ~'+clock(est[i])}`}</div><div class="muted">${esc(ev.title)}</div></div>`;
   h+=`<div class="tm-clock t" data-clock="main">${T&&T.t0?fmt(((T.doneAt||Date.now())-T.t0)/1000):'0.00'}</div>`;
+  // started the clock late: add the seconds it missed (until someone finishes; not when helpers time lanes, their clocks wouldn't move)
+  if(T&&T.t0&&!T.done&&!m.party&&!ents.some(e=>T.fin[e.id])&&!ents.some(e=>hostOwners(m)[e.id])){ const a=Math.round((T.add||0)/1000);
+    h+=`<div class="tm-add"><span class="small muted">${a?'Clock +'+a+'s for a late start':'Started late?'}</span>${[1,5,10].map(s=>`<button class="btn sm" data-act="tm-add" data-v="${esc(hk)}|${s}">+${s}s</button>`).join('')}${a?`<button class="btn sm ghost" data-act="tm-add" data-v="${esc(hk)}|${-(T.add/1000)}">Clear</button>`:''}</div>`; }
   if(!T||!T.t0){
     if(!(UI.quickStop&&ents.length>1)) h+=`<div class="row" style="justify-content:center"><span class="small muted">Splits every</span><div class="segs" role="group" aria-label="Split distance">${[25,50,100].filter(d=>d<=ev.dist&&ev.dist%d===0).map(d=>`<button data-act="split-dist" data-v="${d}" aria-pressed="${d===splitDist}">${d}</button>`).join('')}</div></div>`;
     if(UI.noStart) h+=`<div class="ml-wait"><b>Waiting for the start</b><span class="small muted">The heat starts on the other phone and shows up here in a second.</span><button class="btn sm ghost" data-act="tm-start" data-v="${esc(hk)}">Start here instead</button></div>`;
@@ -4447,13 +4479,17 @@ function sheetTimer(m,hk){
   const mine=(m.party||m.lesson)?null:(UI.myLanes&&UI.myLanes.length?UI.myLanes:null);
   const pOwn=hostOwners(m), pw=e=>!!(pOwn[e.id]&&!(mine&&mine.includes(e.lane))), anyOwn=ents.some(pw);   // party: lanes a helper times
   const quick=UI.quickStop&&ents.length>1&&!mine&&!anyOwn;
+  // stopped the wrong lane: the swimmer whose stop is moving (only while they're in this heat and have a stop)
+  const swapV=!m.party&&UI.swapFrom&&ents.some(e=>e.id===UI.swapFrom)&&T&&T.t0&&(T.laps[UI.swapFrom]||[]).length?UI.swapFrom:null;
   if(m.party){ const st=helpSync(); h+=`<div class="help-sync"><span data-hbar class="p-st ${st.cls}">${esc(st.txt)}</span></div>`; }
   if(!(T&&T.done)&&!m.party&&!m.lesson) h+=lanesBar(ents,m);
-  if(ents.length>1&&!mine&&!anyOwn) h+=`<div class="qs-bar"><button class="qs-toggle" data-act="qs-toggle" aria-pressed="${!!UI.quickStop}"><span class="sw"></span>Quick stop</button>${quick&&T&&T.t0&&(T.log||[]).length?`<button class="btn sm" data-act="qs-undo">Undo last tap</button>`:''}</div>`;
-  if(quick){ h+=quickPad(m,ents,T,laps,pairs);
+  if(ents.length>1&&!mine&&!anyOwn) h+=`<div class="qs-bar"><button class="qs-toggle" data-act="qs-toggle" aria-pressed="${!!UI.quickStop}"><span class="sw"></span>Quick stop</button>${quick&&T&&T.t0&&(T.log||[]).length?`<span class="row" style="gap:6px">${m.party?'':`<button class="btn sm" data-act="tm-swap" data-v="${esc(T.log[T.log.length-1])}">Wrong lane?</button>`}<button class="btn sm" data-act="qs-undo">Undo last tap</button></span>`:''}</div>`;
+  if(swapV){ const se=ents.find(e=>e.id===swapV), sa=T.laps[swapV];
+    h+=`<div class="swap-bar"><span><b>${esc(se.relay?'Relay':shortName(se.swimmers[0]))} · ${fmt(sa[sa.length-1]/1000)}</b><br>Tap the swimmer who really touched. The stop moves to them.</span><button class="btn sm" data-act="tm-swap-off">Cancel</button></div>`; }
+  if(quick){ h+=quickPad(m,ents,T,laps,pairs,swapV);
     if(T&&T.t0) h+=`<div class="qs-dq"><span class="small muted">DQ</span>${ents.map(e=>{ const s=m.swims&&m.swims[e.id]; return `<button class="dqbtn ${s&&s.dq?'on':''}" data-act="tm-dq" data-v="${esc(e.id)}">${esc(e.relay?'Relay':shortName(e.swimmers[0]))}${s&&s.dq?' ✓':''}</button>`; }).join('')}</div>`;
     if(T&&T.done){ const rs=ents.map(e=>({e,t:entryTime(m.swims&&m.swims[e.id])})).sort((a,b)=>(a.t??1e9)-(b.t??1e9));
-      h+=`<div class="list">${rs.map((r,i)=>`<button class="srow" ${m.party?'':'data-act="entry"'} data-v="${esc(r.e.id)}"><span class="clock">${i+1}<small>L${r.e.lane}${r.e.offset?' · 2nd':''}</small></span><span class="who"><b>${esc(r.e.relay?'Relay':swName(r.e.swimmers[0]))}</b><span>${m.party?helpMarkText(r.e.id):m.lesson?'Tap for details':'Tap for notes'}</span></span><span class="res"><span class="t">${fmt(r.t)}</span>${isStar(m,r.e)?'<span class="recchip">RECORD</span>':pendingFor(m,r.e)?'<span class="recchip" style="opacity:.75">RECORD?</span>':''}${r.t!=null&&!r.e.relay&&!m.party&&!m.lesson?cutChip(r.e.swimmers[0],m.events[r.e.ev],entryCourse(m,m.events[r.e.ev]),r.t):''}${(pb=>pb&&r.t!=null?`<span class="small ${dClass(r.t-pb.time)}">${fmtDiff(r.t-pb.time)}</span>`:'')(m.lesson?lzPriorPB(m,r.e):m.practice?priorBest(r.e.swimmers[0],ev,entryCourse(m,ev),r.e.id,(m.swims[r.e.id]||{}).at,true):null)}</span></button>`).join('')}</div>`; }
+      h+=`<div class="list">${rs.map((r,i)=>`<button class="srow" ${m.party?'':'data-act="entry"'} data-v="${esc(r.e.id)}"><span class="clock">${i+1}<small>L${r.e.lane}${r.e.offset?' · 2nd':''}</small></span><span class="who"><b>${esc(r.e.relay?'Relay':swName(r.e.swimmers[0]))}</b><span>${m.party?helpMarkText(r.e.id):m.lesson?'Tap for details':'Tap for notes'}</span></span><span class="res"><span class="t">${fmt(r.t)}</span>${isStar(m,r.e)?'<span class="recchip">RECORD</span>':pendingFor(m,r.e)?'<span class="recchip" style="opacity:.75">RECORD?</span>':''}${r.t!=null&&!r.e.relay&&!m.party&&!m.lesson?cutChip(r.e.swimmers[0],m.events[r.e.ev],entryCourse(m,m.events[r.e.ev]),r.t):''}${(pb=>pb&&r.t!=null?`<span class="small ${dClass(r.t-pb.time)}">${fmtDiff(r.t-pb.time)}</span>`:'')(m.lesson?lzPriorPB(m,r.e):m.practice?priorBest(r.e.swimmers[0],ev,entryCourse(m,ev),r.e.id,(m.swims[r.e.id]||{}).at,true):meetDropBase(m,r.e))}</span></button>`).join('')}</div>`; }
     h+=timerFooter(m,hh,hk,T); return ['Timer',h]; }
   h+=`<div class="lanes ${pairs?'pairs':ents.length>=3?'multi':''} ${ents.length>=6?'dense':''}">`;
   const cells=[];
@@ -4471,24 +4507,25 @@ function sheetTimer(m,hk){
     const lapTxt=arr.map((ms,j)=>`<span>${(j+1)*splitDist}: <b>${fmt(ms/1000)}</b>${j>0?' ('+fmt((ms-arr[j-1])/1000)+')':''}</span>`).join('');
     if(ents.length>=6){
       const lastS=arr.length?(arr.length*splitDist)+': '+fmt(arr[arr.length-1]/1000):'';
-      h+=`<div class="lane"><div class="lane-top"><b>${esc(nm)}</b><span class="t" ${fin?'':`data-clock="${esc(e.id)}" data-off="${off}"`}>${fin?fmt(arr[arr.length-1]/1000):(T&&T.t0?clockText((Date.now()-T.t0)/1000-off):'')}</span></div>
-        <div class="dmeta"><span>L${e.lane}${pairs?(off?' · 2nd':' · 1st'):''}${lastS&&!fin?' · '+lastS:''}</span>${T&&T.t0&&n?`<button class="btn sm ghost" data-act="tm-undo" data-v="${esc(e.id)}">Undo</button>`:''}</div>
-        ${T&&T.t0&&!fin&&!T.done?`<button class="splitbtn ${isLast?'fin':''}" data-act="tm-split" data-v="${esc(e.id)}">${isLast?'Finish':'Split '+(n+1)+'/'+laps}</button>`:''}
+      h+=`<div class="lane"><div class="lane-top"><b>${esc(nm)}</b><span class="t" ${fin?resumeAttrs(m,e):`data-clock="${esc(e.id)}" data-off="${off}"`}>${fin?fmt(arr[arr.length-1]/1000):(T&&T.t0?clockText((Date.now()-T.t0)/1000-off):'')}</span></div>
+        <div class="dmeta"><span>L${e.lane}${pairs?(off?' · 2nd':' · 1st'):''}${lastS&&!fin?' · '+lastS:''}</span>${T&&T.t0&&n?(fin&&!m.party?`<span><button class="btn sm ghost" data-act="tm-swap" data-v="${esc(e.id)}">${swapV===e.id?'Cancel':'Swap'}</button><button class="btn sm ghost" data-act="tm-resume1" data-v="${esc(e.id)}">Resume</button></span>`:`<button class="btn sm ghost" data-act="tm-undo" data-v="${esc(e.id)}">Undo</button>`):''}</div>
+        ${swapV&&swapV!==e.id?swapToBtn(e,fin):T&&T.t0&&!fin&&!T.done?`<button class="splitbtn ${isLast?'fin':''}" data-act="tm-split" data-v="${esc(e.id)}">${isLast?'Finish':'Split '+(n+1)+'/'+laps}</button>`:''}
         <div class="row" style="gap:6px">${fin&&!m.party?`<button class="btn sm" data-act="entry" data-v="${esc(e.id)}">Notes</button>`:''}${T&&T.t0?dqBtn:''}</div></div>`;
       continue;
     }
     h+=`<div class="lane ${solo?'solo':''}"><div class="lane-top"><div><b>${esc(nm)}</b><div class="small muted">${e.lane!=null?'Lane '+e.lane:'Lane ?'}${pairs?(off?' · 2nd, +'+off+'s':' · 1st'):''} · ${m.lesson?esc(lzBestText(m,e,sw)):m.practice?(()=>{const pb=priorBest(e.swimmers[0],ev,entryCourse(m,ev),e.id,sw&&sw.at||Date.now(),true);return 'best '+(pb?fmt(pb.time):'—');})():'seed '+esc(e.seed!=null?fmt(e.seed):'NT')}${e.relay&&e.swimmers.length?' · '+e.swimmers.map(shortName).map(esc).join(', '):''}</div></div>
-      <span class="t" ${fin?'':`data-clock="${esc(e.id)}" data-off="${off}"`}>${fin?fmt(arr[arr.length-1]/1000):(T&&T.t0?clockText((Date.now()-T.t0)/1000-off):'—')}</span></div>`;
-    if(T&&T.t0&&!fin&&!T.done) h+=`<button class="splitbtn ${isLast?'fin':''}" data-act="tm-split" data-v="${esc(e.id)}">${isLast?'Finish':'Split '+(n+1)+'/'+laps}</button>`;
+      <span class="t" ${fin?resumeAttrs(m,e):`data-clock="${esc(e.id)}" data-off="${off}"`}>${fin?fmt(arr[arr.length-1]/1000):(T&&T.t0?clockText((Date.now()-T.t0)/1000-off):'—')}</span></div>`;
+    if(swapV&&swapV!==e.id) h+=swapToBtn(e,fin);
+    else if(T&&T.t0&&!fin&&!T.done) h+=`<button class="splitbtn ${isLast?'fin':''}" data-act="tm-split" data-v="${esc(e.id)}">${isLast?'Finish':'Split '+(n+1)+'/'+laps}</button>`;
     if(T&&T.t0) h+=`<div class="row" style="justify-content:flex-end">${sw&&sw.dq?`<span class="small dq-why">${esc(sw.dqReason||'DQ')}</span>`:''}${dqBtn}</div>`;
     if(lapTxt) h+=`<div class="laps">${lapTxt}</div>`;
-    if(T&&T.t0) h+=`<div class="lane-ctl">${fin&&m.party?'<span class="small muted">Saved</span>':fin?`<button class="btn sm primary" data-act="entry" data-v="${esc(e.id)}">${m.lesson?'Details':'Notes &amp; cuts'}</button>`:(T.done?'<span class="small muted">No time</span>':`<button class="btn sm" data-act="tm-finish" data-v="${esc(e.id)}">Finish now</button>`)}<button class="btn sm ghost" data-act="tm-undo" data-v="${esc(e.id)}" ${n?'':'disabled'}>Undo split</button></div>`;
+    if(T&&T.t0) h+=`<div class="lane-ctl">${fin&&m.party?'<span class="small muted">Saved</span>':fin?`<button class="btn sm primary" data-act="entry" data-v="${esc(e.id)}">${m.lesson?'Details':'Notes &amp; cuts'}</button>`:(T.done?'<span class="small muted">No time</span>':`<button class="btn sm" data-act="tm-finish" data-v="${esc(e.id)}">Finish now</button>`)}${fin&&!m.party?`<span class="row" style="gap:6px"><button class="btn sm ghost" data-act="tm-swap" data-v="${esc(e.id)}">${swapV===e.id?'Cancel swap':'Swap'}</button><button class="btn sm ghost" data-act="tm-resume1" data-v="${esc(e.id)}">Resume</button></span>`:`<button class="btn sm ghost" data-act="tm-undo" data-v="${esc(e.id)}" ${n?'':'disabled'}>Undo split</button>`}</div>`;
     if(fin&&sw&&isStar(m,e)) h+=`<div class="row"><span class="recchip">NEW RECORD ✓</span></div>`;
     else if(fin&&sw&&!e.relay&&pendingFor(m,e)) h+=`<div class="row"><span class="recchip">POSSIBLE RECORD</span><button class="btn sm primary" data-act="rec-yes" data-v="${esc(m.id+'|'+e.id)}">Confirm</button><button class="btn sm" data-act="rec-no" data-v="${esc(m.id+'|'+e.id)}">Not a record</button></div>`;
     if(fin&&sw&&m.lesson) h+=lzChips(m,e,sw);
     else if(fin&&sw&&m.practice){ const pb=priorBest(e.swimmers[0],ev,entryCourse(m,ev),e.id,sw.at,true); const cc=cutChip(e.swimmers[0],ev,entryCourse(m,ev),entryTime(sw)); if(pb||cc) h+=`<div class="row">${pb?`<span class="chip ${dClass(entryTime(sw)-pb.time)||'later'}">${fmtDiff(entryTime(sw)-pb.time)} vs best</span>`:''}${cc}</div>`; }
     else if(fin&&sw&&!m.party){ const pr=!e.relay&&isPR(m,e,sw); const ev2=m.events[e.ev]; const st=e.relay?[]:standardsFor(myGender(m,e),myAge(m,e),ev2,entryCourse(m,ev2)); const c=cutsFor(entryTime(sw),st);
-      h+=`<div class="row">${pr?'<span class="chip pr">PR</span>':''}${e.seed!=null?`<span class="chip ${dClass(entryTime(sw)-e.seed)||'later'}">${fmtDiff(entryTime(sw)-e.seed)} vs seed</span>`:''}${c.hit.slice(-1).map(x=>`<span class="chip cut">${esc(x.name)} cut</span>`).join('')}${c.next?`<span class="chip miss">${fmt(entryTime(sw)-c.next.time)} to ${esc(c.next.name)}</span>`:''}</div>`; }
+      h+=`<div class="row">${pr?'<span class="chip pr">PR</span>':''}${e.seed!=null?`<span class="chip ${dClass(entryTime(sw)-e.seed)||'later'}">${fmtDiff(entryTime(sw)-e.seed)} vs seed</span>`:(b=>b?`<span class="chip ${dClass(entryTime(sw)-b.time)||'later'}">${fmtDiff(entryTime(sw)-b.time)} vs best</span>`:'')(meetDropBase(m,e))}${c.hit.slice(-1).map(x=>`<span class="chip cut">${esc(x.name)} cut</span>`).join('')}${c.next?`<span class="chip miss">${fmt(entryTime(sw)-c.next.time)} to ${esc(c.next.name)}</span>`:''}</div>`; }
     h+='</div>';
   }
   h+='</div>';
@@ -4510,7 +4547,7 @@ function timerFooter(m,hh,hk,T){
   return h;
 }
 /* Quick stop: every stop button packed into one grid laid out like the pool (lanes across, 2nd swimmers underneath) */
-function quickPad(m,ents,T,laps,pairs){
+function quickPad(m,ents,T,laps,pairs,swapV){
   const lanes=[...new Set(ents.map(e=>e.lane??0))].sort((a,b)=>a-b);
   const rows=pairs?2:1;
   const cols=pairs||lanes.length<=5?lanes.length:Math.min(4,Math.ceil(ents.length/2));
@@ -4531,7 +4568,9 @@ function quickPad(m,ents,T,laps,pairs){
     else if(T.done){ cls='wait'; a='No time'; }
     else { cls='fin'; a='Stop'; t=''; }
     const waiting=T&&T.t0&&!T.done&&!fin&&off&&(Date.now()-T.t0)/1000<off;
-    h+=`<button class="qb ${cls} ${last===e.id?'flash':''}" ${T&&T.t0&&!fin&&!T.done?`data-fast="tm-split" data-act="tm-split" data-finish="1" data-v="${esc(e.id)}"`:fin?'aria-disabled="true"':'disabled'}>
+    if(swapV){ const src=e.id===swapV;
+      h+=`<button class="qb ${cls} ${src?'swapsrc':'swapto'}" data-act="${src?'tm-swap-off':'tm-swap-to'}" data-v="${esc(e.id)}"><span class="qn">${esc(nm)}</span><span class="qa">${src?esc(a):fin?esc(a):'Here'}</span><span class="qt">${src?'Cancel':'⇄'}</span></button>`; continue; }
+    h+=`<button class="qb ${cls} ${last===e.id?'flash':''}" ${T&&T.t0&&!fin&&!T.done?`data-fast="tm-split" data-act="tm-split" data-finish="1" data-v="${esc(e.id)}"`:fin?(m.party?'aria-disabled="true"':`data-act="tm-resume" data-v="${esc(e.id)}" title="Double-tap to put them back on the clock"`):'disabled'}>
       <span class="qn">${esc(nm)}</span><span class="qa" ${waiting?`data-wait="${off}" data-next="${esc(a)}"`:''}>${waiting?'Go in '+Math.ceil(off-(Date.now()-T.t0)/1000):esc(a)}</span><span class="qt">${esc(t)}</span></button>`;
   }
   h+='</div>';
@@ -4826,6 +4865,8 @@ function tick(){
 }
 async function keepAwake(on){ try{ if(on&&!wake&&navigator.wakeLock){ wake=await navigator.wakeLock.request('screen'); wake.addEventListener('release',()=>{wake=null;}); } if(!on&&wake){ await wake.release(); wake=null; } }catch(e){} }
 function clockText(t){ return t<0?'Go in '+Math.ceil(-t):fmt(t); }
+/* a stopped time you can double-tap to put that swimmer back on the clock (not on a helper's phone: its times are already sent) */
+function resumeAttrs(m,e){ return m.party?'':`data-act="tm-resume" data-v="${esc(e.id)}" role="button" title="Double-tap to put them back on the clock"`; }
 function buzz(){ try{ navigator.vibrate&&navigator.vibrate(25); }catch(e){} }
 /* party mode: a time the coach timed (or cleared) himself is his own, not a helper's */
 function noSrc(sw){ if(sw){ delete sw.src; delete sw.by; delete sw.own; } }
@@ -4892,8 +4933,51 @@ function doSplit(m,v,finishNow,now){
 }
 function undoSplit(m,v){
   const e=m.entries.find(x=>x.id===v); if(!e) return; const T=m.timers[e.hk]; if(!T||!T.laps[v]||!T.laps[v].length) return; T.laps[v].pop();
+  (T.ed=T.ed||{})[v]=Date.now();   // this lane was taken back: a copy from another phone or the cloud that still has the old tap can't put it back
   if(T.fin[v]){ delete T.fin[v]; T.done=false; delete T.doneAt; const sw=m.swims[v]; if(sw){ delete sw.time; delete sw.splits; noSrc(sw); } }
   save(m.id); renderSheet();
+}
+/* stopped too early: take the stop away and their clock carries on from the start, as if it had never stopped.
+   Undo in the toast puts the old time back. */
+function resumeLane(m,v){
+  const e=m.entries.find(x=>x.id===v); if(!e||m.party) return; const T=m.timers&&m.timers[e.hk];
+  if(!T||!T.t0||!T.fin[v]||!(T.laps[v]||[]).length) return;
+  const ms=T.laps[v][T.laps[v].length-1], hk=e.hk, nm=e.relay?'Relay':shortName(e.swimmers[0]);
+  if(T.log){ const i=T.log.lastIndexOf(v); if(i>=0) T.log.splice(i,1); }
+  undoSplit(m,v); keepAwake(true); buzz();
+  toastUndo(nm+' is back on the clock',()=>{ const m2=MM(); const T2=m2&&m2.timers&&m2.timers[hk]; if(T2&&T2.t0&&!T2.fin[v]) doSplit(m2,v,true,T2.t0+ms+(e.offset||0)*1000); });
+}
+/* stopped the wrong lane: the two swimmers trade taps, so the stop goes to the one who really touched.
+   If the other one hadn't been stopped yet, the first goes back on the clock. Doing it again puts it back. */
+function swapLanes(m,a,b){
+  const A=m.entries.find(x=>x.id===a), B=m.entries.find(x=>x.id===b); if(!A||!B||a===b||A.hk!==B.hk||m.party) return;
+  const T=m.timers&&m.timers[A.hk]; if(!T||!T.t0) return;
+  const mv=(arr,fe,te)=>(arr||[]).map(x=>x+((fe.offset||0)-(te.offset||0))*1000);   // 2nd swimmers in a lane start later
+  const la=T.laps[a], lb=T.laps[b], fa=!!T.fin[a], fb=!!T.fin[b], na=mv(lb,B,A), nb=mv(la,A,B), wasDone=T.done, doneAt=T.doneAt;
+  if(na.length) T.laps[a]=na; else delete T.laps[a]; if(nb.length) T.laps[b]=nb; else delete T.laps[b];
+  const now=Date.now(); T.ed=T.ed||{}; T.ed[a]=now; T.ed[b]=now;   // a copy elsewhere with the old taps can't swap them back
+  if(T.log) T.log=T.log.map(x=>x===a?b:x===b?a:x);
+  delete T.fin[a]; delete T.fin[b];
+  for(const [id,f] of [[a,fb],[b,fa]]){ const sw=m.swims&&m.swims[id]; if(sw){ delete sw.time; delete sw.splits; noSrc(sw); } if(f) finalize(m,T,id); }
+  if(fa&&fb){ T.done=wasDone; if(doneAt) T.doneAt=doneAt; } else { T.done=false; delete T.doneAt; keepAwake(true); }
+  save(m.id); renderSheet(); buzz();
+  const nmOf=e=>e.relay?'Relay':shortName(e.swimmers[0]);
+  toastUndo(fa&&fb?'Swapped '+nmOf(A)+' and '+nmOf(B):'Stop moved to '+nmOf(fa?B:A),()=>{ const m2=MM(); if(m2) swapLanes(m2,a,b); });
+}
+/* what a meet swim is measured against for its drop: the seed time, or with no seed (NT) their best from an earlier meet in Deckside */
+function meetDropBase(m,e){ if(e.seed!=null) return {time:e.seed}; if(e.relay) return null; const ev=m.events[e.ev]; const sw=(m.swims||{})[e.id]||{};
+  return priorBest(e.swimmers[0],ev,entryCourse(m,ev),e.id,sw.at||Date.now()); }
+function swapToBtn(e,fin){ return `<button class="splitbtn swapto" data-act="tm-swap-to" data-v="${esc(e.id)}">${fin?'Swap times with them':'Give them this stop'}</button>`; }
+/* started the clock late: move the start back so the clock reads what it should. Only before anyone finishes,
+   so no saved time has to change. Taps already in (splits) move with it. */
+function addTime(m,hk,sec){
+  const T=m.timers&&m.timers[hk]; if(!T||!T.t0||T.done||m.party) return;
+  if(Object.keys(T.fin||{}).some(id=>T.fin[id])){ toast('Someone already finished, so the start can\'t move now'); renderSheet(); return; }
+  const d=Math.round(sec*1000), add=(T.add||0)+d; if(add<0||!d) return;
+  if(!T.s0) T.s0=T.t0;   // the real tap on Start: two copies of one heat match on this, wherever their clocks are
+  T.t0-=d; T.add=add; T.addAt=Date.now();
+  for(const id in (T.laps||{})) T.laps[id]=T.laps[id].map(x=>x+d);
+  buzz(); save(m.id); renderSheet();
 }
 /* record the time on touch-down, not on lift, so close finishes are accurate */
 document.addEventListener('pointerdown',ev=>{
@@ -5084,6 +5168,15 @@ document.addEventListener('click',async ev=>{
     case 'tm-split': case 'tm-finish': { if(act==='tm-split'&&Date.now()-lastFastTap<800) break; doSplit(m,v,act==='tm-finish'||b.dataset.finish==='1',Date.now()); break; }
     case 'qs-toggle': UI.quickStop=!UI.quickStop; try{ localStorage.setItem(DK+'.qs',UI.quickStop?'1':'0'); }catch(e){} renderSheet(); break;
     case 'qs-undo': { const s0=UI.sheet; const T=m.timers&&m.timers[s0&&s0.v]; if(!T||!T.log||!T.log.length) break; const eid=T.log.pop(); undoSplit(m,eid); break; }
+    case 'tm-resume': { const now=Date.now(), r=UI.resumeTap;   // double-tap a stopped time: they go back on the clock
+      if(r&&r.v===v&&now-r.at<500){ UI.resumeTap=null; resumeLane(m,v); }
+      else { UI.resumeTap={v,at:now}; setTimeout(()=>{ if(UI.resumeTap&&UI.resumeTap.at===now) toast('Stopped too early? Double-tap the time to put them back on the clock'); },520); }   // the hint waits, so it never lands under the second tap
+      break; }
+    case 'tm-resume1': resumeLane(m,v); break;
+    case 'tm-swap': UI.swapFrom=UI.swapFrom===v?null:v; renderSheet(); break;
+    case 'tm-swap-off': UI.swapFrom=null; renderSheet(); break;
+    case 'tm-swap-to': { const a=UI.swapFrom; UI.swapFrom=null; if(a&&a!==v) swapLanes(m,a,v); else renderSheet(); break; }
+    case 'tm-add': { const i=v.lastIndexOf('|'); addTime(m,v.slice(0,i),+v.slice(i+1)); break; }
     case 'tm-undo': { const T=m.timers[(m.entries.find(x=>x.id===v)||{}).hk]; if(T&&T.log){ const i=T.log.lastIndexOf(v); if(i>=0) T.log.splice(i,1); } undoSplit(m,v); break; }
     case 'tm-reset': { if(!arm('tm-reset')){ renderSheet(); break; } const T=m.timers[v]; if(T){ m.gone=m.gone||{}; const gt=Date.now(); m.gone['t:'+v]=gt; m.entries.filter(e=>e.hk===v).forEach(e=>m.gone['s:'+e.id]=gt); for(const id in T.fin){ const sw=m.swims[id]; if(sw){ delete sw.time; delete sw.splits; delete sw.rec; noSrc(sw); } } delete m.timers[v]; } keepAwake(false); save(m.id); renderSheet(); break; }
     case 'tag': { m.swims=m.swims||{}; const sw=m.swims[v]=m.swims[v]||{tags:[],note:''}; sw.tags=sw.tags||[]; const tg=b.dataset.tag; sw.tags=sw.tags.includes(tg)?sw.tags.filter(x=>x!==tg):[...sw.tags,tg]; save(m.id); renderSheet(); break; }
