@@ -1739,13 +1739,20 @@ function dateAt(day,hm){
   let h=+x[1]; if(x[3]==='PM'&&h<12) h+=12; if(x[3]==='AM'&&h===12) h=0;
   return d.getTime()+(h*60+ +x[2])*60e3;
 }
+/* Where the meet is: the heat whose timer started most recently (no tapping a pool clock).
+   Starts from another day (a test the night before) are ignored so they can't throw off the meet. */
+function onMeetDay(m,t){ if(!m.date||!t) return !!t; const d=new Date(t); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')===m.date; }
+function poolNow(m){ let n=m.now&&m.now.k&&onMeetDay(m,m.now.at)?m.now:null;
+  for(const k in (m.timers||{})){ const T=m.timers[k]; if(T&&T.t0&&onMeetDay(m,T.t0)&&(!n||T.t0>n.at)) n={k,at:T.t0}; }
+  return n; }
 function estimates(m){
   const hs=m.heats, out=new Array(hs.length); let live=false;
-  const day=m.date||null;
+  const day=m.date||null, nw=poolNow(m);
   for(let i=0;i<hs.length;i++){
-    const h=hs[i];
+    const h=hs[i], T=m.timers&&m.timers[h.k];
     const proj=i===0?dateAt(day,h.startsAt||m.startTime||'9:00'):out[i-1]+heatDur(m,hs[i-1])*1000;
-    if(m.now&&m.now.k===h.k){ out[i]=m.now.at; live=true; }
+    if(T&&T.t0&&onMeetDay(m,T.t0)){ out[i]=T.t0; live=true; }
+    else if(nw&&nw.k===h.k){ out[i]=nw.at; live=true; }
     else if(h.startsAt&&i>0){ const s=dateAt(day,h.startsAt); out[i]=live?Math.max(s,proj):s; }
     else out[i]=proj;
   }
@@ -2087,7 +2094,7 @@ const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMo
 
 function blank(){ return {v:1,records:[],attendance:{},roster:[],standards:[],meets:{},meetOrder:[],active:null,tags:TAGS_DEFAULT.slice(),coreAt:0,deleted:[],demo:false}; }
 let S=null, localOK=true;
-const APP_V='125';   // keep in step with sw.js CACHE
+const APP_V='126';   // keep in step with sw.js CACHE
 const UI={secOpen:{},tab:'meet',sheet:null,hideDone:true,draft:null,armed:null};
 UI.quickStop=true;
 try{ UI.kiosk=localStorage.getItem(LS+'.kiosk')==='1'; }catch(e){}
@@ -2613,8 +2620,9 @@ function status(m,idx,est,e){
   const sw=m.swims&&m.swims[e.id];
   if(sw&&(sw.time!=null||sw.official!=null||sw.dq)) return {st:'done',label:sw.dq?'DQ':'Done'};
   const i=idx[e.hk]; if(i==null) return {st:'later',label:'—'};
-  if(m.now&&idx[m.now.k]!=null){
-    const d=i-idx[m.now.k];
+  const nw=poolNow(m);
+  if(nw&&idx[nw.k]!=null){
+    const d=i-idx[nw.k];
     if(d<0) return {st:'past',label:'Swum'};
     if(d===0) return {st:'swim',label:'In the water'};
     if(d<=2) return {st:'blocks',label:'Behind blocks'};
@@ -2740,22 +2748,8 @@ function viewMeet(m){
   let h=`<section class="mhead"><div class="mh-l"><div class="eyebrow">${esc(mdate)} · ${nTimed} of ${ents.length} swims timed</div><div class="mh-name">${esc(m.name||'Meet')}</div></div><div class="mh-acts"><button class="btn sm primary" data-act="finish-meet" data-v="1">Finish meet</button><button class="btn sm" data-act="close-day">Close</button></div></section>`;
   // the next heat with our swimmers (shown inside the pool clock when it's the heat in the water)
   const nextE=ents.find(e=>{ const st=status(m,idx,est,e).st; return st!=='done'&&st!=='past'&&!(m.timers&&m.timers[e.hk]&&m.timers[e.hk].done); });
-  const nextRun=nextE&&m.timers&&m.timers[nextE.hk]&&m.timers[nextE.hk].t0&&!m.timers[nextE.hk].done;
-  const ourLanes=nextE?ents.filter(x=>x.hk===nextE.hk&&status(m,idx,est,x).st!=='done').map(x=>`<span><b>${x.lane!=null?'L'+x.lane:'L?'}</b> ${esc(x.relay?'Relay':shortName(x.swimmers[0]))}</span>`).join(''):'';
-  let mergedNext=false;
-  // pool clock
-  const ni=m.now&&idx[m.now.k]!=null?idx[m.now.k]:null;
-  if(ni!=null){
-    const hh=m.heats[ni], ev=m.events[hh.ev];
-    h+=`<section class="now" aria-label="Pool clock"><div class="now-top"><span class="eyebrow">In the water now · set ${clock(m.now.at)}</span><button class="btn sm now-undo" data-act="now-clear">Not started yet</button></div>
-      <div class="now-main"><div><div class="now-code">E${esc(ev.num)} · H${hh.heat}${hh.of?'/'+hh.of:''}</div><div class="now-sub">${esc(ev.title)}</div></div></div>
-      ${nextE&&nextE.hk===m.now.k?(mergedNext=true,`<div class="now-ours"><div class="tn-lanes">${ourLanes}</div><button class="btn primary tn-go" data-act="timer" data-v="${esc(nextE.hk)}">${nextRun?'Back to timer':'Time this heat'}</button></div>`):''}
-      <div class="now-ctrl"><button class="btn" data-act="now-step" data-v="-1" aria-label="Previous heat">‹</button><button class="btn primary" data-act="now-step" data-v="1">Next heat is up ›</button><button class="btn" data-act="sheet" data-v="pick">Jump</button></div></section>`;
-  } else {
-    h+=`<section class="now" aria-label="Pool clock"><div class="eyebrow">Pool clock</div>
-      <div class="now-main"><div><div class="now-code">Starts ~${clock(est[0]||Date.now())}</div><div class="now-sub">Tap when the first heat goes, or jump to where the meet is. Times re-estimate from there.</div></div></div>
-      <div class="now-ctrl" style="grid-template-columns:1fr auto"><button class="btn primary" data-act="now-set" data-v="${esc(m.heats[0]?m.heats[0].k:'')}">First heat is in the water</button><button class="btn" data-act="sheet" data-v="pick">Jump</button></div></section>`;
-  }
+  const mergedNext=false;
+  // no pool clock to tap: starting a heat's timer tells the app where the meet is, and times re-estimate from it
   // running timers
   for(const k in (m.timers||{})){ const T=m.timers[k]; if(T.t0&&!T.done){ const hh=m.heats[idx[k]]; if(!hh) continue; const ev=m.events[hh.ev];
     h+=`<div class="banner"><span><b>Timer running</b> · E${esc(ev.num)} H${hh.heat}</span><button class="btn sm" data-act="timer" data-v="${esc(k)}">Open timer</button></div>`; } }
